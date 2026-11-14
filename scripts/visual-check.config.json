@@ -148,9 +148,6 @@
     "BookingClientManage"
   ],
   "exceptions": {
-    "OrgSwitcher": "S147 — se aliniază în lotul F5 launcher+shell",
-    "AccessBadge": "S147 — se aliniază în lotul F5 launcher+shell",
-    "AppTile": "S147 — se aliniază în lotul F5 launcher+shell",
     "BookingMessageTemplates": "S148 — selectorul de limbă, lotul main",
     "BookingPublic": "S150 — lotul UI (telefonul în antet)"
   },
