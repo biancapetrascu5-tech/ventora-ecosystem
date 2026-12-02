@@ -76,4 +76,8 @@
 
 ## SHA-uri
 
-De completat la commit și push.
+PR #231. Toate pushed pe `origin/feat/b22b-booking-deposit` (`git status -sb` fără „ahead”):
+- `041e856` [SQL de revizuit] feat(booking): B.22b — avansul la rezervarea online
+- `428150c` docs(booking): raportul B.22b — locația pe interval NEFĂCUT
+- `cc0dca4` test(booking): deposit_checkout.appointment_id în UNTRIED; raportul după integrare
+- commit-ul acestei secțiuni (doar raportul)
