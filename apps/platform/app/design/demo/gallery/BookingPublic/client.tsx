@@ -127,10 +127,15 @@ function Time({ state, ...fr }: Frame & { state?: 'noday' | 'none' }) {
   );
 }
 
-function Details({
+/** Also BookingCustomForms frames 4–5 and 10–15: `extra` = the questions at the details step. */
+export function Details({
   state,
+  extra,
   ...fr
-}: Frame & { state?: 'errors' | 'taken' | 'network' | 'health' | 'healthErr' }) {
+}: Frame & {
+  state?: 'errors' | 'taken' | 'network' | 'health' | 'healthErr';
+  extra?: ReactNode;
+}) {
   const { frame, rows, p, t } = useData(fr);
   const h = useTranslations('booking.health.f');
   const health = state === 'health' || state === 'healthErr';
@@ -165,7 +170,8 @@ function Details({
       }
       network={state === 'network'}
       extra={
-        health ? (
+        extra ??
+        (health ? (
           <PublicHealthFields
             fields={[
               {
@@ -178,7 +184,7 @@ function Details({
             consent={state === 'health'}
             error={state === 'healthErr'}
           />
-        ) : undefined
+        ) : undefined)
       }
       captcha={{ state: 'ok' }}
       privacyHref="#"

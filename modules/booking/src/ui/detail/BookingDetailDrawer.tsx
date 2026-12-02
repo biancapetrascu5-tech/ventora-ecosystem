@@ -70,6 +70,8 @@ export type BookingDetailDrawerProps = {
   pill?: ReactNode;
   /** BookingMoney: „Plată” (MoneyBlock), after the notice. */
   money?: ReactNode;
+  /** B.12 (BookingCustomForms S127 · 6): „Răspunsuri la întrebări”; value null = „Fără răspuns”. */
+  answers?: { id: string; label: string; value: ReactNode | null }[];
   /** BookingMoney: the quiet button at the start of the footer („Nu a venit…”). */
   footerStart?: DetailButton | null;
   /** The panel's width (BookingMoney: 560). */
@@ -178,6 +180,21 @@ export function BookingDetailDrawer(p: BookingDetailDrawerProps) {
           </div>
         )}
         {p.money}
+        {p.answers && p.answers.length > 0 && (
+          <div>
+            <p className={`subheading ${s.histHead}`}>{t('forms.detail.section')}</p>
+            <dl className={s.kv}>
+              {p.answers.map((a) => (
+                <Fragment key={a.id}>
+                  <dt className="caption">{a.label}</dt>
+                  <dd className="body">
+                    {a.value ?? <span className={s.muted}>{t('forms.detail.empty')}</span>}
+                  </dd>
+                </Fragment>
+              ))}
+            </dl>
+          </div>
+        )}
         {p.note && (
           <FormField label={t('detail.notes')}>
             <Textarea

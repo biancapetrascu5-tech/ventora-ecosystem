@@ -146,7 +146,8 @@
     "BookingDeposit",
     "BookingPublic",
     "BookingClientManage",
-    "BookingClients"
+    "BookingClients",
+    "BookingCustomForms"
   ],
   "exceptions": {
     "BookingMessageTemplates": "S148 — selectorul de limbă, lotul main",

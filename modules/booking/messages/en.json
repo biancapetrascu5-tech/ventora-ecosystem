@@ -1416,7 +1416,66 @@
       "required": "Please answer this question."
     },
     "yes": "Yes",
-    "no": "No"
+    "no": "No",
+    "title": "Booking questions",
+    "lead": "Extra fields the client fills in when booking. You see them in the appointment details.",
+    "add": "Add a question",
+    "col": {
+      "label": "Question",
+      "type": "Type",
+      "services": "On",
+      "required": "Required"
+    },
+    "servicesAll": "All services",
+    "type": {
+      "short": "Short text",
+      "long": "Long text",
+      "yesno": "Yes / No",
+      "single": "Single choice",
+      "multi": "Multiple choice",
+      "number": "Number",
+      "date": "Date"
+    },
+    "order": "The order is how the client sees them. Drag the handle to change it.",
+    "healthNote": "For medical information use Medical fields: they have separate consent and are seen only by those who need to.",
+    "editTitle": "New question",
+    "editTitleEdit": "Edit question",
+    "label": "Question",
+    "labelHelp": "Short and clear. For example: “How did you hear about us?”",
+    "typeLabel": "Answer type",
+    "options": "Options",
+    "optionsHelp": "At least two. The client sees them in this order.",
+    "optionAdd": "Add an option",
+    "optionRemove": "Remove option",
+    "help": "Helper text",
+    "helpHelp": "Appears under the question. Optional.",
+    "required": "Answer required",
+    "services": "Which services it appears on",
+    "servicesHelp": "Leave empty for all services.",
+    "where": "Also appears when the team books from the Hub",
+    "save": "Save question",
+    "create": "Add question",
+    "err": {
+      "label": "Enter the question.",
+      "options": "Add at least two options.",
+      "summary": "Fix the highlighted fields, then save."
+    },
+    "detail": {
+      "section": "Answers to questions",
+      "empty": "No answer"
+    },
+    "health": {
+      "notice": "Don’t ask health questions here (allergies, conditions, treatments). Use the health fields for them, which ask for the client’s separate consent.",
+      "link": "Open health fields",
+      "off": "Health fields are off for your business."
+    },
+    "photo": {
+      "label": "The client can add a photo",
+      "help": "PNG or JPEG, max. 10 MB, one photo per question.",
+      "badge": "With photo",
+      "detail": "Client’s photo"
+    },
+    "remove": "Delete question"
   },
   "health": {
     "f": {

@@ -1416,7 +1416,66 @@
       "required": "Veuillez répondre à cette question."
     },
     "yes": "Oui",
-    "no": "Non"
+    "no": "Non",
+    "title": "Questions à la réservation",
+    "lead": "Des champs supplémentaires que le client remplit à la réservation. Vous les voyez dans le détail du rendez-vous.",
+    "add": "Ajouter une question",
+    "col": {
+      "label": "Question",
+      "type": "Type",
+      "services": "Sur",
+      "required": "Obligatoire"
+    },
+    "servicesAll": "Toutes les prestations",
+    "type": {
+      "short": "Texte court",
+      "long": "Texte long",
+      "yesno": "Oui / Non",
+      "single": "Choix unique",
+      "multi": "Choix multiple",
+      "number": "Nombre",
+      "date": "Date"
+    },
+    "order": "L’ordre est celui dans lequel le client les voit. Faites glisser la poignée pour le changer.",
+    "healthNote": "Pour les informations médicales, utilisez les Champs médicaux : ils ont un consentement distinct et ne sont vus que par les personnes concernées.",
+    "editTitle": "Nouvelle question",
+    "editTitleEdit": "Modifier la question",
+    "label": "Question",
+    "labelHelp": "Courte et claire. Par exemple : « Comment nous avez-vous connus ? »",
+    "typeLabel": "Type de réponse",
+    "options": "Choix",
+    "optionsHelp": "Au moins deux. Le client les voit dans cet ordre.",
+    "optionAdd": "Ajouter un choix",
+    "optionRemove": "Retirer le choix",
+    "help": "Texte d’aide",
+    "helpHelp": "Apparaît sous la question. Facultatif.",
+    "required": "Réponse obligatoire",
+    "services": "Prestations concernées",
+    "servicesHelp": "Laissez vide pour toutes les prestations.",
+    "where": "Apparaît aussi quand l’équipe réserve depuis le Hub",
+    "save": "Enregistrer la question",
+    "create": "Ajouter la question",
+    "err": {
+      "label": "Saisissez la question.",
+      "options": "Ajoutez au moins deux choix.",
+      "summary": "Corrigez les champs signalés, puis enregistrez."
+    },
+    "detail": {
+      "section": "Réponses aux questions",
+      "empty": "Pas de réponse"
+    },
+    "health": {
+      "notice": "Ne posez pas ici de questions de santé (allergies, affections, traitements). Utilisez pour cela les champs médicaux, qui demandent le consentement séparé du client.",
+      "link": "Ouvrir les champs médicaux",
+      "off": "Les champs médicaux sont désactivés pour votre entreprise."
+    },
+    "photo": {
+      "label": "Le client peut ajouter une photo",
+      "help": "PNG ou JPEG, 10 Mo max., une photo par question.",
+      "badge": "Avec photo",
+      "detail": "Photo du client"
+    },
+    "remove": "Supprimer la question"
   },
   "health": {
     "f": {
