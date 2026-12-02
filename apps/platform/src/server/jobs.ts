@@ -26,6 +26,7 @@ import './billing-config';
 import {
   bookingQuotaRefundConsumer,
   runClientEmailJob,
+  runDepositExpiryJob,
   runPublicHoldCleanupJob,
 } from '@ventora/booking';
 import { runCrmBinJob, runCrmImportJob } from '@ventora/crm';
@@ -318,6 +319,27 @@ export const platformJobs = new JobRegistry()
           report.failed.map((f) => f.error),
           `[booking] ${report.failed.length} of ${report.businesses} businesses not cleaned: ` +
             report.failed.map((f) => f.organizationId).join(', '),
+        );
+      }
+      return { ...report, failed: 0 };
+    },
+  })
+  // Lotul B.22b: avansurile neplătite la timp (ora ținută 15 minute, S116-D5) — sesiunea Stripe expirată,
+  // programarea anulată și ora eliberată; o plată ajunsă după expirare se rambursează integral. Pagina
+  // publică le închide și ea la fiecare cerere a afacerii; job-ul le prinde pe celelalte.
+  .register({
+    id: 'booking.deposit-expiry',
+    owner: 'Lot B.22b',
+    description: 'Avansurile neplătite la timp: ora eliberată; plățile întârziate rambursate',
+    trigger: { cron: '* * * * *', quietCron: '*/10 * * * *' },
+    retries: 0,
+    run: async () => {
+      const report = await runDepositExpiryJob();
+      if (report.failed.length) {
+        throw new AggregateError(
+          report.failed.map((f) => f.error),
+          `[booking] ${report.failed.length} of ${report.checkouts} deposits not settled: ` +
+            report.failed.map((f) => `${f.organizationId}/${f.checkoutId}`).join(', '),
         );
       }
       return { ...report, failed: 0 };

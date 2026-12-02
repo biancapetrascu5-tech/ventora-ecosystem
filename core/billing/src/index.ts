@@ -162,3 +162,14 @@ export {
   type ConnectAccountStatus,
   type ConnectAccountNotification,
 } from './stripe-connect';
+// Lot B.22b: the deposit at the online booking, paid on the salon's account (Checkout Session)
+export {
+  getDepositGateway,
+  setDepositGatewayForTests,
+  parseDepositEvent,
+  DepositEventSignatureError,
+  STRIPE_MINIMUM_MINOR,
+  type DepositGateway,
+  type DepositCheckoutState,
+  type DepositEvent,
+} from './stripe-connect';
