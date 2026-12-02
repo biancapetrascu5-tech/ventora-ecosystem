@@ -41,6 +41,7 @@
 - **Avansul la locurile din clase (B.9d2):** nu se cere încă. Locul se rezervă ca înainte. NECESITĂ DECIZIE dacă se vrea și acolo.
 - **E-mailul „ora s-a eliberat” la expirare și e-mailul „Am primit avansul”:** cer tipuri noi de mesaj (`client_message`). Propun să intre în B.22c, cu e-mailul de rambursare. Confirmarea obișnuită pleacă deja, pentru că programarea devine „Confirmată”.
 - **Test pentru programarea fără sesiune** (căderea între Stripe și bază): nu are încă un test automat.
+- **Locația pe interval** (`staff_weekly_hours.location_id` și regula „nu în două locații în același timp”): devine lot separat, după primul pachet (decizia fondatoarei, 02.12). Programul pe locație și zilele libere (BookingClosures) le face UI, împreună cu ecranele; au ieșit din coada mea.
 
 ## Abateri
 
