@@ -12,6 +12,11 @@ Se face rebase pe `main` după ce intră #227 și B.22b.
   - **Anulare târzie cu avans:** avansul se reține automat până la valoarea taxei. Diferența se rambursează automat. Echipa poate oricând să ramburseze manual.
   - **„Nu a venit”:** se folosește dialogul din design.
   - **„Rambursează…” pe o plată online:** banii se întorc prin Stripe.
+- **Fondatoarea, 02.12.2026, la raportul B.22c:**
+  - **Taxa de anulare târzie oprită:** se reține tot avansul doar dacă exact asta scrie în politica afișată la plată. Textul de la plată (`BookingDepositView`, `deposit.policy.late`, la fel în cele 6 limbi) spune: „Dacă anulați mai târziu sau nu veniți, salonul păstrează avansul.” Prin urmare, comportamentul rămâne neschimbat.
+  - **„Fără taxă” la neprezentare, cu `booking:write`:** acceptat, cu audit.
+  - **Taxele fără Stripe, ca sold restant:** acceptat.
+  - **E-mailurile avansului, al orei eliberate și al rambursării:** se fac în B.22d, imediat după B.22c, în primul pachet.
 - **Din design (S116 / S127):**
   - salonul anulează → rambursare integrală, automată;
   - fără card salvat (S116-D6);
@@ -27,7 +32,7 @@ Se face rebase pe `main` după ce intră #227 și B.22b.
 | Clientul anulează în fereastra gratuită (regula `window`) sau oricând înainte (regula `before`) → integral | `refunds.ts` | „the client cancels within …”, „the rule „any time before” …” |
 | Anulare târzie: avansul reținut până la taxă (cu taxa oprită, tot avansul), scris ca taxă; diferența rambursată automat | `refunds.ts`, `appointment_fee` | „late: the deposit kept up to …”, „late with the fee off …” |
 | Restul taxei peste avans → sold restant, doar la alegerea echipei; încasarea soldului pe programarea anulată | `fees.ts` (`chargeFeeInOrg`), `payments.ts` | „a fee above the deposit …” |
-| „Nu a venit”: taxa (din avans, restul ca sold, surplusul de avans înapoi) sau fără taxă (avansul înapoi); o singură alegere | `fees.ts`, `contract/fees.ts` (`chargeAppointmentFee`) | cele 4 teste „Nu a venit” |
+| „Nu a venit”: taxa (din avans, restul ca sold, surplusul de avans înapoi) sau fără taxă (avansul înapoi); o singură alegere; alegerea e auditată (cine, ce, sumele) | `fees.ts`, `contract/fees.ts` (`chargeAppointmentFee`) | cele 4 teste „Nu a venit”; „no fee: …” verifică rândul de audit |
 | Soldul: pe o programare anulată sau „Nu a venit”, se datorează taxele, nu prețul (`feesMinor`) | `payments.ts` (`balanceOf`) | testele de mai sus |
 | „Rambursează…” pe avans → prin Stripe, cu nota echipei; plafon: cât se mai poate întoarce; Stripe refuză → `stripe_refund_failed`, nu se scrie nimic | `payments.ts` (`recordRefundInOrg`), `refunds.ts` (`sendRefund`) | „to the card through Stripe …” |
 | Stripe căzut la anulare → rambursarea așteaptă, jobul o trimite o singură dată (cheie de idempotență = id-ul rândului); maximum 5 încercări | `refunds.ts` (`sendDueRefunds`), `deposits.ts` (`runDepositExpiryJob`), `apps/platform/src/server/jobs.ts` | „a cancellation while Stripe is down …” |
@@ -37,12 +42,7 @@ Se face rebase pe `main` după ce intră #227 și B.22b.
 
 ## NEFĂCUT
 
-- **E-mailurile „Am primit avansul”, „ora s-a eliberat” și „rambursare”.** Cer:
-  - tipuri noi în `client_message`;
-  - textele în cele 6 limbi;
-  - intrări în editorul de texte (B.14b).
-
-  Lotul are deja o migrare și o suprafață mare. Propun un lot separat, **B.22d**, cu migrarea lui. NECESITĂ DECIZIE: îl fac acum sau mai târziu?
+- **E-mailurile „Am primit avansul”, „ora s-a eliberat” și „rambursare”:** se fac în lotul **B.22d**, imediat după B.22c, în primul pachet (decizia fondatoarei, 02.12). Au migrarea lor (tipuri noi în `client_message`), textele în 6 limbi și intrări în editorul de texte (B.14b).
 - **Ecranele:** dialogul „Nu a venit”, câmpurile taxelor din „Plăți și avans”, „Rambursare pe card” din istoric. Le face UI. Datele sunt în acțiuni: `feesMinor`, `online` pe rând, eroarea `stripe_failed`.
 - **Rambursările la anularea unei vizite sau a unei serii:** se trimit prin job, în cel mult un minut, nu imediat. Avansul există doar pe programările simple, din pagina publică.
 - **Locația pe interval** (`staff_weekly_hours.location_id`, regula „nu în două locații în același timp”): devine lot separat, după primul pachet (decizia fondatoarei, 02.12). Programul pe locație și zilele libere (BookingClosures) le face UI.
@@ -51,8 +51,8 @@ Se face rebase pe `main` după ce intră #227 și B.22b.
 ## Abateri
 
 - **`booking-payments-actions.ts` aparține ecranului 5 (UI).** Am făcut doar adăugări: `online` pe rând, `feesMinor`, eroarea `stripe_failed`. De coordonat cu UI.
-- **Taxele nu cer Stripe activ.** Fără avans, o taxă devine doar sold restant. PROPUS.
-- **„Fără taxă” la „Nu a venit” rambursează avansul cu `booking:write`, nu doar cu `booking:admin`.** Rambursarea vine din politica afișată clientului, nu dintr-un gest al echipei. PROPUS. „Rambursează…” rămâne doar pentru owner și admin.
+- **Taxele nu cer Stripe activ.** Fără avans, o taxă devine doar sold restant. Acceptat de fondatoare (02.12).
+- **„Fără taxă” la „Nu a venit” rambursează avansul cu `booking:write`, nu doar cu `booking:admin`.** Acceptat de fondatoare (02.12), cu audit: cine a ales, ce a ales, taxa și suma rambursată. „Rambursează…” rămâne doar pentru owner și admin.
 - **Nota echipei la „Rambursează…” nu se păstrează în rândul de așteptare.** Se scrie doar pe rambursarea programării, care se șterge la ștergerea GDPR. Dacă Stripe reușește, dar baza cade, jobul finalizează rambursarea fără notă.
 - **Corectarea „Nu a venit” → „Încheiată”:** taxa rămâne scrisă, dar soldul se calculează din nou din preț. Starea decide ce se datorează.
 

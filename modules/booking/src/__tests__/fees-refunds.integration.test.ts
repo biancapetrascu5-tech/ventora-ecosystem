@@ -588,6 +588,23 @@ describe('B.22c — „Nu a venit”', () => {
     ).toEqual({ kind: 'no_show', feeMinor: 0, refundMinor: 7000 });
     expect(await refundsOf(id)).toMatchObject([{ reason: 'no_fee', state: 'done' }]);
     expect(await balance(A, id)).toMatchObject({ netMinor: 0, outstandingMinor: 0 });
+    // „Fără taxă” goes against the policy shown („salonul păstrează avansul”): who chose it, audited
+    const trail = await adminQuery<{
+      actor_id: string;
+      metadata: { fee: Record<string, unknown> };
+    }>(
+      `SELECT actor_id, metadata FROM audit.audit_log
+        WHERE target_id = $1 AND action = 'booking.appointment_updated' AND metadata ? 'fee'`,
+      [id],
+    );
+    expect(trail).toHaveLength(1);
+    expect(trail[0]!.actor_id).toBe(A.admin.userId);
+    expect(trail[0]!.metadata.fee).toEqual({
+      kind: 'no_show',
+      choice: 'none',
+      feeMinor: 0,
+      refundMinor: 7000,
+    });
   });
 
   it('a fee smaller than the deposit: the part above it back', async () => {
