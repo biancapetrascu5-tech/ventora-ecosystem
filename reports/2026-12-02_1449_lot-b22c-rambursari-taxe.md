@@ -1,9 +1,8 @@
 # Lot B.22c: rambursările avansului, taxa de anulare târzie și taxa de neprezentare
 
-**Branch:** `feat/b22c-booking-fees-refunds`, construit peste B.22b (`d5dec12`, local) și B.22a (#227).
-Se face rebase pe `main` după ce intră #227 și B.22b.
+**Branch:** `feat/b22c-booking-fees-refunds`, construit peste B.22b (PR #231, `42a2b99`), pe `main` `841f313`. După îmbinarea #231 fac rebase pe `main`.
 
-**Status:** PROPUS. L-am scris fără Docker, cum s-a cerut. Integrarea rulează când îmi vine rândul la Docker. Apoi deschid PR-ul „[SQL de revizuit] B.22c”, dar abia după PR-ul B.22b.
+**Status:** PROPUS. Integrarea e verde; PR „[SQL de revizuit] B.22c” deschis, după #231.
 
 ## Deciziile pe care se sprijină
 
@@ -46,7 +45,6 @@ Se face rebase pe `main` după ce intră #227 și B.22b.
 - **Ecranele:** dialogul „Nu a venit”, câmpurile taxelor din „Plăți și avans”, „Rambursare pe card” din istoric. Le face UI. Datele sunt în acțiuni: `feesMinor`, `online` pe rând, eroarea `stripe_failed`.
 - **Rambursările la anularea unei vizite sau a unei serii:** se trimit prin job, în cel mult un minut, nu imediat. Avansul există doar pe programările simple, din pagina publică.
 - **Locația pe interval** (`staff_weekly_hours.location_id`, regula „nu în două locații în același timp”): devine lot separat, după primul pachet (decizia fondatoarei, 02.12). Programul pe locație și zilele libere (BookingClosures) le face UI.
-- **Testele de integrare:** sunt scrise, dar nerulate (fără Docker).
 
 ## Abateri
 
@@ -56,6 +54,8 @@ Se face rebase pe `main` după ce intră #227 și B.22b.
 - **Nota echipei la „Rambursează…” nu se păstrează în rândul de așteptare.** Se scrie doar pe rambursarea programării, care se șterge la ștergerea GDPR. Dacă Stripe reușește, dar baza cade, jobul finalizează rambursarea fără notă.
 - **Corectarea „Nu a venit” → „Încheiată”:** taxa rămâne scrisă, dar soldul se calculează din nou din preț. Starea decide ce se datorează.
 
+- **`composite-fks.integration.test.ts`:** `appointment_fee.appointment_id`, `appointment_fee.client_id`, `stripe_refund.appointment_id`, `stripe_refund.payment_id`, `stripe_refund.refund_payment_id` adăugate în `UNTRIED` (fixture-ul nu are taxe și nici rambursări Stripe). Cheile lor sunt compuse, verificate de testul de catalog.
+
 ## DE VALIDAT TEHNIC
 
 - **Rambursarea reușită la Stripe, dar nescrisă în bază** (de exemplu, o cădere între cele două):
@@ -63,7 +63,7 @@ Se face rebase pe `main` după ce intră #227 și B.22b.
   - pentru „Rambursează…”, rândul devine `failed` doar dacă Stripe a refuzat.
 - **Rambursările făcute direct din dashboard-ul Stripe al salonului nu apar în EasyBook.** Ar cere webhook-ul `charge.refunded`. Propun un lot ulterior.
 
-## Verificări (fără Docker)
+## Verificări (pe B.22b `42a2b99`)
 
 | Comandă | Rezultat |
 | --- | --- |
@@ -75,7 +75,7 @@ Se face rebase pe `main` după ce intră #227 și B.22b.
 | `pnpm guards:verify` | verde |
 | `pnpm brand:check` | verde |
 | `pnpm build` | verde |
-| `pnpm test:integration -- --only booking,billing` | NERULAT: aștept rândul la Docker (coada: UI, F5, apoi eu) |
+| `pnpm test:integration -- --only booking,billing` | booking 48/48 fișiere, 497/497 teste (inclusiv `fees-refunds.integration.test.ts`); billing 85 trecute, 3 sărite; garda de drift verde |
 
 ## SHA-uri
 

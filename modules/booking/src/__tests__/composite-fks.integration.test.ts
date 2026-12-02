@@ -303,6 +303,9 @@ const UNTRIED = [
   'appointment.series_id (23514 first)',
   'appointment_answer.appointment_id',
   'appointment_answer.question_id',
+  // B.22c: the fixture has no fee and no Stripe refund
+  'appointment_fee.appointment_id',
+  'appointment_fee.client_id',
   'appointment_payment.refund_of_payment_id (23514 first)',
   'client.merged_into_client_id (23514 first)',
   // B.13: the fixture has no e-mail queued
@@ -322,6 +325,9 @@ const UNTRIED = [
   'public_hold.staff_member_id',
   'staff_day_override.staff_member_id (23505 first)',
   'staff_weekly_hours.staff_member_id',
+  'stripe_refund.appointment_id',
+  'stripe_refund.payment_id',
+  'stripe_refund.refund_payment_id',
   'waitlist_entry.accepted_appointment_id (23514 first)',
   'waitlist_entry.class_session_id',
   'waitlist_entry.class_session_id (23514 first)',
