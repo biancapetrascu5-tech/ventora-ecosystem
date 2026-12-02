@@ -8,6 +8,7 @@ import { withBookingTx } from './db';
 import { hubOnly } from './actor';
 import { bookingLocation } from './locations';
 import { isUuid } from './validation';
+import { cutMembersToWeek, type StaffCutToBusinessHours } from './staff';
 import {
   DEFAULT_BUSINESS_WEEK,
   daysBetween,
@@ -110,6 +111,9 @@ export type LocationSchedule = {
   business: BusinessDay[];
 };
 
+/** After a save: the members of the location whose own week or exceptions were cut to it. */
+export type LocationScheduleSaved = LocationSchedule & { affected: StaffCutToBusinessHours[] };
+
 export async function getLocationScheduleInOrg(
   ctx: TenantContext,
   rawLocationId: unknown,
@@ -166,13 +170,15 @@ export async function setLocationScheduleInOrg(
   ctx: TenantContext,
   rawLocationId: unknown,
   input: { ownHours: unknown; days?: unknown },
-): Promise<LocationSchedule> {
+): Promise<LocationScheduleSaved> {
   hubOnly(ctx);
   const locationId = await requireLocation(ctx, rawLocationId);
   if (typeof input.ownHours !== 'boolean') throw new InvalidInput('ownHours', 'invalid');
   const own = input.ownHours;
   const week = own ? validateBusinessWeek(input.days) : null;
-  await withBookingTx(ctx.organizationId, async (client, exec) => {
+  const timeZone = await getOrganizationTimeZone(ctx);
+  const affected = await withBookingTx(ctx.organizationId, async (client, exec) => {
+    const before = await readScheduleWeek(client, locationId);
     await client.query(
       `INSERT INTO booking.location_schedule (organization_id, location_id, own_hours, updated_by_user_id)
        VALUES ($1, $2, $3, $4)
@@ -211,8 +217,23 @@ export async function setLocationScheduleInOrg(
       targetId: locationId,
       metadata: { locationId, ownHours: own },
     });
+    // B.10b (founder, 02.12): the members of the location are cut to its week, like to the
+    // business's (S124), in the same transaction
+    const after = await readScheduleWeek(client, locationId);
+    const changed = after
+      .filter((d) => {
+        const b = before.find((x) => x.weekday === d.weekday);
+        return (
+          !b ||
+          b.isOpen !== d.isOpen ||
+          b.opensAtMin !== d.opensAtMin ||
+          b.closesAtMin !== d.closesAtMin
+        );
+      })
+      .map((d) => d.weekday);
+    return cutMembersToWeek(client, exec, ctx, timeZone, after, changed, locationId);
   });
-  return getLocationScheduleInOrg(ctx, locationId);
+  return { ...(await getLocationScheduleInOrg(ctx, locationId)), affected };
 }
 
 async function requireLocation(ctx: TenantContext, raw: unknown): Promise<string> {

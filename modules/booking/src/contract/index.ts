@@ -498,4 +498,4 @@ export {
 } from './closures';
 export type { ClosureFields, LocationScheduleParams, SetLocationScheduleParams } from './closures';
 export { CLOSURE_LIMITS } from '../server/closures';
-export type { Closure, LocationSchedule } from '../server/closures';
+export type { Closure, LocationSchedule, LocationScheduleSaved } from '../server/closures';

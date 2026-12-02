@@ -32,6 +32,8 @@ import {
   moveAppointment,
   setBusinessHours,
   setLocationSchedule,
+  setStaffDayOverride,
+  setStaffWeeklyHours,
   updateClosure,
   updateStaffMember,
 } from '../contract/index.js';
@@ -401,6 +403,82 @@ describe("B.10b — the location's own week", () => {
     expect(
       await refusal(getLocationSchedule({ sessionToken: B.owner.token, locationId: nord })),
     ).toBe('locationId:not_found');
+  });
+});
+
+describe("B.10b — a member's own schedule inside the location's week (founder, 02.12)", () => {
+  const oneDay = (weekday: number, startMin: number, endMin: number) =>
+    [1, 2, 3, 4, 5, 6, 7].map((w) =>
+      w === weekday
+        ? { weekday: w, isWorking: true, intervals: [{ startMin, endMin }] }
+        : { weekday: w, isWorking: false },
+    );
+  const setWeek = (staffMemberId: string, days: unknown) =>
+    setStaffWeeklyHours({ sessionToken: A.owner.token, staffMemberId, days: days as never });
+  const monday = (r: { weekly: Array<{ weekday: number; intervals: unknown }> }) =>
+    r.weekly.find((d) => d.weekday === 1)!.intervals;
+
+  it('the own week and a day are checked against the location; saving the location cuts them', async () => {
+    await setLocationSchedule({
+      sessionToken: A.owner.token,
+      locationId: nord,
+      ownHours: true,
+      days: NORD_NOON,
+    });
+    // Nord opens at 12:00: 10:00 is before opening for its member, not for Centru's
+    expect(await refusal(setWeek(staffAdmin, oneDay(1, 600, 780)))).toBe(
+      'days.1.intervals:before_open',
+    );
+    expect(monday(await setWeek(staffAdmin, oneDay(1, 720, 840)))).toEqual([
+      { startMin: 720, endMin: 840 },
+    ]);
+    expect(monday(await setWeek(staffOwner, oneDay(1, 480, 600)))).toEqual([
+      { startMin: 480, endMin: 600 },
+    ]);
+    expect(
+      await refusal(
+        setStaffDayOverride({
+          sessionToken: A.owner.token,
+          staffMemberId: staffAdmin,
+          date: dayAhead(6),
+          isWorking: true,
+          intervals: [{ startMin: 540, endMin: 660 }],
+        }),
+      ),
+    ).toBe('day.intervals:before_open');
+
+    // Nord now closes at 13:00 on Monday: its member is cut, in the same save
+    const shorter = NORD_NOON.map((d) => (d.weekday === 1 ? { ...d, closesAtMin: 780 } : d));
+    const saved = await setLocationSchedule({
+      sessionToken: A.owner.token,
+      locationId: nord,
+      ownHours: true,
+      days: shorter,
+    });
+    expect(saved.affected).toEqual([
+      expect.objectContaining({ staffMemberId: staffAdmin, weekdays: [1] }),
+    ]);
+    const staffList = async () => (await listStaff({ sessionToken: A.owner.token })).members;
+    const nordWeek = (await staffList()).find((m) => m.id === staffAdmin)!.week;
+    expect(nordWeek.find((d) => d.weekday === 1)!.intervals).toEqual([
+      { startMin: 720, endMin: 780 },
+    ]);
+
+    // the business's hours change: Centru's member is cut, Nord's (own week) is not
+    const narrower = WEEK_OPEN.map((d) => ({ ...d, opensAtMin: 540 }));
+    const cut = await setBusinessHours({ sessionToken: A.owner.token, days: narrower });
+    expect(cut.affected.map((a) => a.staffMemberId)).toEqual([staffOwner]);
+    await setBusinessHours({ sessionToken: A.owner.token, days: WEEK_OPEN });
+
+    // back to the defaults for the tests that follow
+    for (const id of [staffOwner, staffAdmin]) {
+      await updateStaffMember({
+        sessionToken: A.owner.token,
+        staffMemberId: id,
+        scheduleMode: 'business',
+      } as never);
+    }
+    await setLocationSchedule({ sessionToken: A.owner.token, locationId: nord, ownHours: false });
   });
 });
 

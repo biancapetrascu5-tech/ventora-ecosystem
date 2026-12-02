@@ -11,6 +11,7 @@ import {
   updateClosureInOrg,
   type Closure,
   type LocationSchedule,
+  type LocationScheduleSaved,
 } from '../server/closures';
 import type { BusinessDay } from '../server/schedule';
 
@@ -68,7 +69,7 @@ export async function listLocationSchedules(
 
 export async function setLocationSchedule(
   params: SetLocationScheduleParams,
-): Promise<LocationSchedule> {
+): Promise<LocationScheduleSaved> {
   return setLocationScheduleInOrg(await manage(params), params.locationId, {
     ownHours: params.ownHours,
     days: params.days,
