@@ -57,6 +57,89 @@ export interface ConnectGateway {
   ): ConnectAccountNotification;
 }
 
+// ── B.22b: the deposit, paid on the salon's account ────────────────────────────────────────
+
+/**
+ * Lot B.22b — the deposit at the online booking: a Checkout Session (ui_mode `elements`, the
+ * Payment Element in the page, S116-D4) created on the salon's account (direct charge, the
+ * Stripe-Account header). No Ventora Systems fee (S116-D14), the card never kept (S116-D6), the
+ * payment methods chosen by Stripe (no payment_method_types). The session lives at least 30 minutes
+ * at Stripe; EasyBook holds the time 15 minutes (S116-D5) and expires it itself.
+ */
+export interface DepositCheckoutState {
+  sessionId: string;
+  status: 'open' | 'complete' | 'expired';
+  /** The money is in (payment_status paid). */
+  paid: boolean;
+  paymentIntentId: string | null;
+  /** For the Payment Element while the session is open (resuming the payment), else null. */
+  clientSecret: string | null;
+}
+
+/** A payment event of a connected account (snapshot v1 event, the Connect endpoint). */
+export interface DepositEvent {
+  eventId: string;
+  type: string;
+  accountId: string | null;
+  /** The Checkout Session of the event, or null for another kind of object. */
+  sessionId: string | null;
+  paid: boolean;
+  paymentIntentId: string | null;
+}
+
+export interface DepositGateway {
+  createDepositCheckout(input: {
+    accountId: string;
+    amountMinor: number;
+    currency: 'RON' | 'EUR';
+    /** What the client pays for („Avans · Vopsit”), shown by Stripe. */
+    description: string;
+    customerEmail: string | null;
+    returnUrl: string;
+    metadata: Record<string, string>;
+    idempotencyKey: string;
+  }): Promise<{ sessionId: string; clientSecret: string }>;
+  retrieveDepositCheckout(accountId: string, sessionId: string): Promise<DepositCheckoutState>;
+  /** Ends an open session (the time ran out); a session already complete is returned as it is. */
+  expireDepositCheckout(accountId: string, sessionId: string): Promise<DepositCheckoutState>;
+  /** The whole payment back (a deposit paid after its time ran out). */
+  refundDeposit(input: {
+    accountId: string;
+    paymentIntentId: string;
+    idempotencyKey: string;
+  }): Promise<void>;
+  /** Verifies the signature of a Connect webhook event; throws on a bad one. */
+  parseDepositEvent(rawBody: string, signature: string, secret: string): DepositEvent;
+}
+
+/** Stripe's minimum charge per currency (minor units): below it no deposit is asked. */
+export const STRIPE_MINIMUM_MINOR = { RON: 200, EUR: 50 } as const;
+
+/** Tags the deposit sessions in the Stripe Dashboard (a label with an 8-letter suffix). */
+const DEPOSIT_INTEGRATION = 'easybook-deposit-kqzvmrta';
+
+/** Stripe keeps a Checkout Session at least 30 minutes; EasyBook expires it at 15. */
+const SESSION_MINUTES = 31;
+
+type CheckoutSessionLike = {
+  id: string;
+  status: string | null;
+  payment_status: string;
+  payment_intent: string | { id: string } | null;
+  client_secret?: string | null;
+};
+
+function sessionState(s: CheckoutSessionLike): DepositCheckoutState {
+  const pi = s.payment_intent;
+  return {
+    sessionId: s.id,
+    status: s.status === 'complete' ? 'complete' : s.status === 'expired' ? 'expired' : 'open',
+    paid: s.payment_status === 'paid',
+    paymentIntentId: typeof pi === 'string' ? pi : (pi?.id ?? null),
+    clientSecret: s.status === 'open' ? (s.client_secret ?? null) : null,
+  };
+}
+
 // ── The real gateway ───────────────────────────────────────────────────────────────────────
 
 const ACCOUNT_INCLUDE = ['configuration.merchant', 'requirements'] as const;
@@ -86,7 +169,7 @@ function accountState(a: V2Account): ConnectAccountState {
   };
 }
 
-export class SdkConnectGateway implements ConnectGateway {
+export class SdkConnectGateway implements ConnectGateway, DepositGateway {
   constructor(private readonly stripe: Stripe) {}
 
   async createAccount(input: {
@@ -154,6 +237,103 @@ export class SdkConnectGateway implements ConnectGateway {
       accountId: related?.type === 'v2.core.account' ? (related.id ?? null) : null,
     };
   }
+
+  async createDepositCheckout(input: {
+    accountId: string;
+    amountMinor: number;
+    currency: 'RON' | 'EUR';
+    description: string;
+    customerEmail: string | null;
+    returnUrl: string;
+    metadata: Record<string, string>;
+    idempotencyKey: string;
+  }): Promise<{ sessionId: string; clientSecret: string }> {
+    const session = await this.stripe.checkout.sessions.create(
+      {
+        mode: 'payment',
+        ui_mode: 'elements',
+        line_items: [
+          {
+            quantity: 1,
+            price_data: {
+              currency: input.currency.toLowerCase(),
+              unit_amount: input.amountMinor,
+              product_data: { name: input.description },
+            },
+          },
+        ],
+        ...(input.customerEmail ? { customer_email: input.customerEmail } : {}),
+        return_url: input.returnUrl,
+        expires_at: Math.floor(Date.now() / 1000) + SESSION_MINUTES * 60,
+        metadata: input.metadata,
+        payment_intent_data: { metadata: input.metadata, description: input.description },
+        integration_identifier: DEPOSIT_INTEGRATION,
+      },
+      { stripeAccount: input.accountId, idempotencyKey: input.idempotencyKey },
+    );
+    if (!session.client_secret) throw new Error('[billing] checkout session without client_secret');
+    return { sessionId: session.id, clientSecret: session.client_secret };
+  }
+
+  async retrieveDepositCheckout(
+    accountId: string,
+    sessionId: string,
+  ): Promise<DepositCheckoutState> {
+    const s = await this.stripe.checkout.sessions.retrieve(
+      sessionId,
+      {},
+      { stripeAccount: accountId },
+    );
+    return sessionState(s as unknown as CheckoutSessionLike);
+  }
+
+  async expireDepositCheckout(accountId: string, sessionId: string): Promise<DepositCheckoutState> {
+    const current = await this.retrieveDepositCheckout(accountId, sessionId);
+    if (current.status !== 'open') return current;
+    try {
+      const s = await this.stripe.checkout.sessions.expire(
+        sessionId,
+        {},
+        { stripeAccount: accountId },
+      );
+      return sessionState(s as unknown as CheckoutSessionLike);
+    } catch (err) {
+      // completed in the meantime: Stripe refuses to expire it, and its state decides
+      const again = await this.retrieveDepositCheckout(accountId, sessionId);
+      if (again.status !== 'open') return again;
+      throw err;
+    }
+  }
+
+  async refundDeposit(input: {
+    accountId: string;
+    paymentIntentId: string;
+    idempotencyKey: string;
+  }): Promise<void> {
+    await this.stripe.refunds.create(
+      { payment_intent: input.paymentIntentId },
+      { stripeAccount: input.accountId, idempotencyKey: input.idempotencyKey },
+    );
+  }
+
+  parseDepositEvent(rawBody: string, signature: string, secret: string): DepositEvent {
+    const event = this.stripe.webhooks.constructEvent(rawBody, signature, secret);
+    const object = event.data.object as unknown as Partial<CheckoutSessionLike> & {
+      object?: string;
+    };
+    const state =
+      object.object === 'checkout.session' && typeof object.id === 'string'
+        ? sessionState(object as CheckoutSessionLike)
+        : null;
+    return {
+      eventId: event.id,
+      type: event.type,
+      accountId: event.account ?? null,
+      sessionId: state?.sessionId ?? null,
+      paid: state?.paid ?? false,
+      paymentIntentId: state?.paymentIntentId ?? null,
+    };
+  }
 }
 
 // ── Which gateway ──────────────────────────────────────────────────────────────────────────
@@ -196,5 +376,41 @@ export function parseConnectNotification(
     return getConnectGateway().parseAccountNotification(rawBody, signature ?? '', secret);
   } catch {
     throw new ConnectNotificationSignatureError();
+  }
+}
+
+// ── B.22b: which deposit gateway ───────────────────────────────────────────────────────────
+
+let depositCurrent: DepositGateway | null = null;
+
+/** The deposit gateway: the tests set a fake; otherwise the same SDK gateway as the accounts. */
+export function getDepositGateway(): DepositGateway {
+  if (depositCurrent) return depositCurrent;
+  return getConnectGateway() as unknown as DepositGateway;
+}
+
+export function setDepositGatewayForTests(gateway: DepositGateway | null): void {
+  depositCurrent = gateway;
+}
+
+export class DepositEventSignatureError extends Error {
+  constructor() {
+    super('Invalid Stripe Connect payment event signature');
+    this.name = 'DepositEventSignatureError';
+  }
+}
+
+/**
+ * The webhook of the connected accounts' payment events (snapshot v1, STRIPE_CONNECT_PAYMENTS_
+ * WEBHOOK_SECRET; another endpoint than the accounts' thin v2 notifications). A bad signature →
+ * the error class.
+ */
+export function parseDepositEvent(rawBody: string, signature: string | null): DepositEvent {
+  const secret = process.env.STRIPE_CONNECT_PAYMENTS_WEBHOOK_SECRET;
+  if (!secret) throw new Error('[billing] STRIPE_CONNECT_PAYMENTS_WEBHOOK_SECRET is not set');
+  try {
+    return getDepositGateway().parseDepositEvent(rawBody, signature ?? '', secret);
+  } catch {
+    throw new DepositEventSignatureError();
   }
 }

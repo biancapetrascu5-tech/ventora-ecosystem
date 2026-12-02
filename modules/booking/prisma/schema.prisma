@@ -44,6 +44,8 @@ model Service {
   currency           String    @default("RON") @db.Char(3)
   capacity           Int       @default(1)
   bookableOnline     Boolean   @default(true) @map("bookable_online")
+  /// B.22b: „Doar serviciile alese” — this service asks the deposit online
+  depositRequired    Boolean   @default(false) @map("deposit_required")
   sortOrder          Int       @default(0) @map("sort_order")
   allStaff           Boolean   @default(true) @map("all_staff")
   archivedAt         DateTime? @map("archived_at") @db.Timestamptz
@@ -361,6 +363,7 @@ model Appointment {
   client      Client               @relation(fields: [organizationId, clientId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "appointment_client_org_fkey")
   history     AppointmentHistory[]
   payments    AppointmentPayment[]
+  depositCheckouts DepositCheckout[]
   resources   AppointmentResource[]
   manageTokens ManageToken[]
   moveHolds   PublicHold[]
@@ -652,9 +655,13 @@ model AppointmentPayment {
   note              String?   @db.VarChar(500)
   refundOfPaymentId String?   @map("refund_of_payment_id") @db.Uuid
   recordedAt        DateTime  @default(now()) @map("recorded_at") @db.Timestamptz
-  recordedByUserId  String    @map("recorded_by_user_id") @db.Uuid
+  /// B.22b: null for a deposit paid online (recorded by Stripe, stripePaymentIntentId set)
+  recordedByUserId  String?   @map("recorded_by_user_id") @db.Uuid
   /// B.21b: „Data încasării” — the day of the payment (today or up to 30 days back)
   paidOn            DateTime  @map("paid_on") @db.Date
+  /// B.22b: the Stripe PaymentIntent of a deposit paid online (unique per kind: a partial index
+  /// left to the migration, appointment_payment_stripe_payment_intent_id_key)
+  stripePaymentIntentId String? @map("stripe_payment_intent_id") @db.VarChar(255)
 
   appointment Appointment          @relation(fields: [organizationId, appointmentId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "appointment_payment_appointment_org_fkey")
   client      Client               @relation(fields: [organizationId, clientId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "appointment_payment_client_org_fkey")
@@ -1103,5 +1110,50 @@ model Closure {
   // the partial index on the active days off is left to the migration
   // (closure_organization_id_dates_idx)
   @@map("closure")
+  @@schema("booking")
+}
+
+/// Lot B.22b: the deposit at the online booking — one row per business (Setări · „Plăți și avans”).
+model DepositSettings {
+  organizationId  String   @id @map("organization_id") @db.Uuid
+  enabled         Boolean  @default(false)
+  kind            String   @default("fixed") @db.VarChar(7)
+  /// in the business's currency (minor units)
+  amountMinor     Int?     @map("amount_minor")
+  percent         Int?     @db.SmallInt
+  scope           String   @default("all") @db.VarChar(6)
+  highRisk        Boolean  @default(true) @map("high_risk")
+  refund          String   @default("window") @db.VarChar(6)
+  updatedByUserId String?  @map("updated_by_user_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime @default(now()) @map("updated_at") @db.Timestamptz
+
+  @@map("deposit_settings")
+  @@schema("booking")
+}
+
+/// Lot B.22b: the Stripe Checkout Session of an appointment waiting for its deposit. The partial
+/// indexes of the expiry job (deposit_checkout_due_idx, appointment_awaiting_payment_due_idx) are
+/// left to the migration.
+model DepositCheckout {
+  id                String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId    String    @map("organization_id") @db.Uuid
+  appointmentId     String    @map("appointment_id") @db.Uuid
+  stripeAccountId   String    @map("stripe_account_id") @db.VarChar(64)
+  checkoutSessionId String    @map("checkout_session_id") @db.VarChar(255)
+  amountMinor       Int       @map("amount_minor")
+  currency          String    @db.Char(3)
+  state             String    @default("open") @db.VarChar(10)
+  paymentIntentId   String?   @map("payment_intent_id") @db.VarChar(255)
+  dueAt             DateTime  @map("due_at") @db.Timestamptz
+  settledAt         DateTime? @map("settled_at") @db.Timestamptz
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime  @default(now()) @map("updated_at") @db.Timestamptz
+
+  appointment Appointment @relation(fields: [organizationId, appointmentId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "deposit_checkout_appointment_fkey")
+
+  @@unique([appointmentId], map: "deposit_checkout_appointment_id_key")
+  @@unique([checkoutSessionId], map: "deposit_checkout_checkout_session_id_key")
+  @@map("deposit_checkout")
   @@schema("booking")
 }

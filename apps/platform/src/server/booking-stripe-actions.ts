@@ -4,9 +4,13 @@ import './access-config';
 import { headers } from 'next/headers';
 import {
   disconnectStripe,
+  getDepositSettings,
   getStripeConnection,
   refreshStripeConnection,
+  setDepositSettings,
   startStripeConnection,
+  type DepositSettings,
+  type SetDepositSettingsParams,
   type StripeConnection,
 } from '@ventora/booking';
 import { getSession } from '@ventora/identity';
@@ -17,9 +21,10 @@ import { reportActionError } from './report-error';
    (booking:settings), iar conectarea și deconectarea sunt doar ale proprietarului. Ecranul îl leagă
    agentul UI. */
 
-export type PaymentsActionError = 'forbidden' | 'failed';
+/** B.22b: 'stripe_not_active' („Pornește Stripe întâi”), 'invalid' with the field that is wrong. */
+export type PaymentsActionError = 'forbidden' | 'failed' | 'stripe_not_active' | 'invalid';
 export type PaymentsActionResult<T> =
-  { ok: true; value: T } | { ok: false; error: PaymentsActionError };
+  { ok: true; value: T } | { ok: false; error: PaymentsActionError; field?: string };
 
 const codeOf = (err: unknown) => (err as { code?: string } | null)?.code;
 
@@ -36,6 +41,10 @@ async function run<T>(
     const code = codeOf(err);
     if (code === 'FORBIDDEN' || code === 'NOT_AUTHENTICATED' || code === 'APP_NOT_ENABLED')
       return { ok: false, error: 'forbidden' };
+    if (code === 'CONFLICT' && (err as Error).message === 'stripe_not_active')
+      return { ok: false, error: 'stripe_not_active' };
+    if (code === 'INVALID_INPUT')
+      return { ok: false, error: 'invalid', field: (err as { field?: string }).field };
     return { ok: false, error: 'failed' };
   }
 }
@@ -64,5 +73,22 @@ export async function refreshStripeConnectionAction(): Promise<
 > {
   return run('booking.payments.stripe.refresh', (sessionToken) =>
     refreshStripeConnection({ sessionToken }),
+  );
+}
+
+// ── Lotul B.22b: avansul la rezervarea online ───────────────────────────────────────────────
+
+export async function readDepositSettings(): Promise<PaymentsActionResult<DepositSettings>> {
+  return run('booking.payments.deposit.read', (sessionToken) =>
+    getDepositSettings({ sessionToken }),
+  );
+}
+
+/** „Salvează” (bara de schimbări nesalvate): doar câmpurile trimise se schimbă. */
+export async function saveDepositSettingsAction(
+  input: Omit<SetDepositSettingsParams, 'sessionToken'>,
+): Promise<PaymentsActionResult<DepositSettings>> {
+  return run('booking.payments.deposit.save', (sessionToken) =>
+    setDepositSettings({ sessionToken, ...input }),
   );
 }

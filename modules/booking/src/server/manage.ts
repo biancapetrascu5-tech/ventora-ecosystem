@@ -133,6 +133,9 @@ async function resolve(slug: unknown, token: unknown): Promise<Managed> {
   return { p, appointmentId: row.appointment_id };
 }
 
+/** B.22b: the same resolution for resuming the deposit from the client's link. */
+export const resolveManageLink = resolve;
+
 type BookingRow = {
   number: number;
   status: ManagedBooking['appointment']['status'];
