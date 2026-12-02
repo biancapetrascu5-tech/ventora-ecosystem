@@ -1,7 +1,7 @@
 # Lot B.22b: avansul la rezervarea online („Așteaptă plata”, expirarea, webhook-ul plății)
 
-**Branch:** `feat/b22b-booking-deposit`, construit peste B.22a (`2c5b670`, #227); rebase pe `main` după îmbinarea #227.
-**Status:** PROPUS. Scris fără Docker, cum s-a cerut. Integrarea rulează la rândul meu la Docker; PR-ul „[SQL de revizuit]” se deschide apoi.
+**Branch:** `feat/b22b-booking-deposit`, rebased pe `main` `841f313` (după #227, #228, #224).
+**Status:** PROPUS. Integrarea e verde; PR „[SQL de revizuit]” deschis.
 
 ## Deciziile pe care se sprijină
 
@@ -56,7 +56,7 @@
 - `STRIPE_PUBLISHABLE_KEY` setată (pagina o primește prin acțiune).
 - Nu ating cheile.
 
-## Verificări (fără Docker)
+## Verificări (după rebase pe `841f313`)
 
 | Comandă | Rezultat |
 | --- | --- |
@@ -68,7 +68,11 @@
 | `pnpm guards:verify` | verde |
 | `pnpm brand:check` | verde |
 | `pnpm build` | verde |
-| `pnpm test:integration -- --only booking,billing` | NERULAT: aștept rândul la Docker (coada: UI, F5, apoi eu) |
+| `pnpm test:integration -- --only booking,billing` | prima rulare: 1 eșec din 480 (`composite-fks`: legătura nouă `deposit_checkout.appointment_id` lipsea din `UNTRIED`); după corectură: booking 47/47 fișiere, 480/480 teste; billing 85 trecute, 3 sărite; garda de drift verde |
+
+## Abatere după rebase
+
+- `composite-fks.integration.test.ts`: `deposit_checkout.appointment_id` adăugată în `UNTRIED` (fixture-ul nu are avans online), ca la loturile B.13 și B.9d2. Cheia ei e compusă, verificată de testul de catalog.
 
 ## SHA-uri
 
