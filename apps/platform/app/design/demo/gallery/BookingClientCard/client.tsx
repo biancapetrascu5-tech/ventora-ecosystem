@@ -136,7 +136,8 @@ function Health({ lang, member }: { lang: Lang; member: boolean }) {
 
 type Item = 'owner' | 'member' | 'clear' | 'cleared';
 
-function Card({ mode, lang, item }: { mode: ScreenMode; lang: Lang; item: Item }) {
+/** Also BookingClients frame 9 (a click on „Dan Stoica”). */
+export function Card({ mode, lang, item }: { mode: ScreenMode; lang: Lang; item: Item }) {
   const t = useTranslations('booking');
   const member = item === 'member';
   const risk = item !== 'cleared';

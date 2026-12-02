@@ -83,7 +83,7 @@ export function ClientScreen({ initial }: { initial: ClientCardData }) {
       <BookingClientCardView
         mode={mode}
         name={data.name}
-        backHref="/booking/appointments"
+        backHref="/booking/clients"
         onNew={() => router.push(`/booking/new?client=${data.id}`)}
         stats={
           data.stats

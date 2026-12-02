@@ -1432,5 +1432,54 @@
       "consentHelp": "Obligatoriu doar dacă ați completat un câmp. Puteți retrage acordul oricând, din e-mailul de confirmare sau cerând salonului.",
       "err": "Ați completat informații medicale. Bifați acordul sau goliți câmpurile."
     }
+  },
+  "clients": {
+    "title": "Clienți",
+    "lead": "Toți clienții afacerii, cu ultima vizită și următoarea programare.",
+    "leadMember": "Clienții cu care ai avut sau ai programări.",
+    "new": "Client nou",
+    "import": "Importă clienți",
+    "search": "Caută după nume, telefon sau e-mail",
+    "f": {
+      "all": "Toți",
+      "upcoming": "Cu programări viitoare",
+      "blocked": "Blocați",
+      "inactive": "Fără vizite de 6 luni"
+    },
+    "col": {
+      "name": "Client",
+      "phone": "Telefon",
+      "last": "Ultima vizită",
+      "next": "Următoarea programare",
+      "visits": "Vizite",
+      "note": "Notă"
+    },
+    "never": "Încă nu a venit",
+    "noNext": "Nicio programare",
+    "blocked": "Blocat",
+    "count": "Clienți: {n}",
+    "sortBy": "Sortează după",
+    "sort": {
+      "name": "Nume (A–Z)",
+      "visits": "Cele mai multe vizite"
+    },
+    "memberNote": "Vezi doar clienții cu care ai avut sau ai programări. Lista completă o văd proprietarul, adminii și recepția.",
+    "empty": {
+      "title": "Niciun client încă",
+      "body": "Clienții apar aici la prima programare. Îi poți adăuga și de mână sau din fișierul pe care îl folosești acum."
+    },
+    "emptyMember": {
+      "title": "Niciun client al tău încă",
+      "body": "Clienții apar aici după prima ta programare cu ei."
+    },
+    "noResults": "Niciun client pentru „{q}”",
+    "noResultsBody": "Verifică scrierea sau caută după telefon.",
+    "clearFilters": "Șterge filtrele",
+    "error": {
+      "title": "Nu am putut încărca clienții",
+      "body": "Datele clienților nu sunt afectate. Încearcă din nou peste câteva secunde."
+    },
+    "retry": "Încearcă din nou",
+    "open": "Deschide fișa"
   }
 }

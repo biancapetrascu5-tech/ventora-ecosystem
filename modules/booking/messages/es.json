@@ -1432,5 +1432,54 @@
       "consentHelp": "Obligatorio solo si ha rellenado un campo. Puede retirarlo cuando quiera, desde el correo de confirmación o pidiéndolo al salón.",
       "err": "Ha rellenado información médica. Marque el consentimiento o vacíe los campos."
     }
+  },
+  "clients": {
+    "title": "Clientes",
+    "lead": "Todos los clientes de su negocio, con la última visita y la próxima cita.",
+    "leadMember": "Los clientes con los que ha tenido o tiene citas.",
+    "new": "Cliente nuevo",
+    "import": "Importar clientes",
+    "search": "Buscar por nombre, teléfono o correo",
+    "f": {
+      "all": "Todos",
+      "upcoming": "Con citas próximas",
+      "blocked": "Bloqueados",
+      "inactive": "Sin visitas en 6 meses"
+    },
+    "col": {
+      "name": "Cliente",
+      "phone": "Teléfono",
+      "last": "Última visita",
+      "next": "Próxima cita",
+      "visits": "Visitas",
+      "note": "Nota"
+    },
+    "never": "Aún no ha venido",
+    "noNext": "Ninguna",
+    "blocked": "Bloqueado",
+    "count": "Clientes: {n}",
+    "sortBy": "Ordenar por",
+    "sort": {
+      "name": "Nombre (A–Z)",
+      "visits": "Más visitas"
+    },
+    "memberNote": "Solo ve los clientes con los que ha tenido o tiene citas. El propietario, los administradores y la recepción ven la lista completa.",
+    "empty": {
+      "title": "Aún no hay clientes",
+      "body": "Los clientes aparecen aquí con su primera cita. También puede añadirlos a mano o importar el archivo que usa ahora."
+    },
+    "emptyMember": {
+      "title": "Aún no tiene clientes",
+      "body": "Los clientes aparecen aquí después de su primera cita con ellos."
+    },
+    "noResults": "Ningún cliente para «{q}»",
+    "noResultsBody": "Revise la ortografía o busque por teléfono.",
+    "clearFilters": "Borrar filtros",
+    "error": {
+      "title": "No hemos podido cargar los clientes",
+      "body": "Los datos de los clientes no se ven afectados. Vuelva a intentarlo en unos segundos."
+    },
+    "retry": "Reintentar",
+    "open": "Abrir ficha"
   }
 }

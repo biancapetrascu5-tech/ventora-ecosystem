@@ -304,3 +304,14 @@ export {
   type PublicLocation,
   type PublicSession,
 } from './public/PublicExtras';
+// BookingClients (S149, Lot B.7c): the list of clients
+export {
+  BookingClientsView,
+  CLIENTS_PAGE_SIZE,
+  defaultDir,
+  type BookingClientsViewProps,
+  type ClientsCounts,
+  type ClientsFilter,
+  type ClientsRow,
+  type ClientsSort,
+} from './clients/BookingClientsView';

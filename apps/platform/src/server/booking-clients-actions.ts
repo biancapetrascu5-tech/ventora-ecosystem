@@ -7,9 +7,11 @@ import {
   getClientCard,
   getClientPaymentTotals,
   listClientAppointments,
+  listClients,
   listStaff,
   removeBehaviorNote,
   type AppointmentStatus,
+  type ClientList,
 } from '@ventora/booking';
 import { getSession } from '@ventora/identity';
 import { getOrganizationTimeZone } from '@ventora/organizations';
@@ -176,5 +178,104 @@ export async function clearBehaviorNoteAction(
       ok: false,
       error: (err as { field?: string }).field === 'reason' ? 'reason' : 'failed',
     };
+  }
+}
+
+/* Lot B.7c — EasyBook · „Clienți” (BookingClients, S149). Who sees which clients is decided by
+   listClients on the server (a member: only their clients, without the note and the blocks); the
+   page only receives the rows, with the instants as local dates and times of the business. */
+
+export type ClientsFilterParam = 'all' | 'upcoming' | 'high_risk' | 'blocked' | 'inactive';
+export type ClientsSortParam = 'last_visit' | 'name' | 'visits' | 'next';
+
+export type ClientsQuery = {
+  query: string;
+  filter: ClientsFilterParam;
+  sort: ClientsSortParam;
+  dir: 'asc' | 'desc';
+  page: number;
+};
+
+export type ClientsListRow = {
+  id: string;
+  name: string;
+  phone: string | null;
+  /** The local date of the last visit (YYYY-MM-DD). */
+  lastVisit: string | null;
+  /** The local date and time of the next appointment. */
+  next: { date: string; time: string } | null;
+  visits: number;
+  highRisk: boolean;
+  blocked: boolean;
+};
+
+export type ClientsPageData = {
+  scope: ClientList['scope'];
+  items: ClientsListRow[];
+  total: number;
+  page: number;
+  counts: ClientList['counts'];
+  today: string;
+};
+
+export type ClientsPageResult =
+  | { kind: 'ok'; data: ClientsPageData }
+  | { kind: 'signedOut' }
+  | { kind: 'notEnabled' }
+  | { kind: 'forbidden' }
+  | { kind: 'failed' };
+
+export async function readClientsPage(q: ClientsQuery): Promise<ClientsPageResult> {
+  const token = await sessionToken();
+  if (!token) return { kind: 'signedOut' };
+  let ctx: Awaited<ReturnType<typeof authorize>>;
+  try {
+    ctx = await authorize({
+      sessionToken: token,
+      applicationId: 'booking',
+      permission: 'booking:read',
+    });
+  } catch (err) {
+    const code = codeOf(err);
+    if (code === 'APP_NOT_ENABLED') return { kind: 'notEnabled' };
+    if (code === 'NOT_AUTHENTICATED') return { kind: 'signedOut' };
+    reportActionError('booking.clients.read', err, { quietIfExpected: true });
+    return { kind: 'forbidden' };
+  }
+  try {
+    const [list, timeZone] = await Promise.all([
+      listClients({
+        sessionToken: token,
+        query: q.query,
+        filter: q.filter,
+        sort: q.sort,
+        dir: q.dir,
+        page: q.page,
+      }),
+      getOrganizationTimeZone({ organizationId: ctx.organizationId }),
+    ]);
+    return {
+      kind: 'ok',
+      data: {
+        scope: list.scope,
+        items: list.items.map((r) => ({
+          id: r.id,
+          name: r.name,
+          phone: r.phone,
+          lastVisit: r.lastVisitAt ? localOf(r.lastVisitAt, timeZone).date : null,
+          next: r.nextAppointmentAt ? localOf(r.nextAppointmentAt, timeZone) : null,
+          visits: r.visits,
+          highRisk: r.highRisk,
+          blocked: r.blocked,
+        })),
+        total: list.total,
+        page: list.page,
+        counts: list.counts,
+        today: localOf(new Date(), timeZone).date,
+      },
+    };
+  } catch (err) {
+    reportActionError('booking.clients.read', err, { quietIfExpected: true });
+    return { kind: 'failed' };
   }
 }

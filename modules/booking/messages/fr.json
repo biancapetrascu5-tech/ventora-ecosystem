@@ -1432,5 +1432,54 @@
       "consentHelp": "Obligatoire seulement si vous avez rempli un champ. Vous pouvez le retirer à tout moment, depuis l’e-mail de confirmation ou auprès du salon.",
       "err": "Vous avez rempli des informations médicales. Cochez l’accord ou videz les champs."
     }
+  },
+  "clients": {
+    "title": "Clients",
+    "lead": "Tous les clients de votre entreprise, avec leur dernière visite et leur prochain rendez-vous.",
+    "leadMember": "Les clients avec qui vous avez eu ou avez des rendez-vous.",
+    "new": "Nouveau client",
+    "import": "Importer des clients",
+    "search": "Rechercher par nom, téléphone ou e-mail",
+    "f": {
+      "all": "Tous",
+      "upcoming": "Avec rendez-vous à venir",
+      "blocked": "Bloqués",
+      "inactive": "Aucune visite depuis 6 mois"
+    },
+    "col": {
+      "name": "Client",
+      "phone": "Téléphone",
+      "last": "Dernière visite",
+      "next": "Prochain rendez-vous",
+      "visits": "Visites",
+      "note": "Note"
+    },
+    "never": "Pas encore venu",
+    "noNext": "Aucun",
+    "blocked": "Bloqué",
+    "count": "Clients : {n}",
+    "sortBy": "Trier par",
+    "sort": {
+      "name": "Nom (A–Z)",
+      "visits": "Le plus de visites"
+    },
+    "memberNote": "Vous ne voyez que les clients avec qui vous avez eu ou avez des rendez-vous. Le propriétaire, les administrateurs et l’accueil voient la liste complète.",
+    "empty": {
+      "title": "Aucun client pour l’instant",
+      "body": "Les clients apparaissent ici dès leur premier rendez-vous. Vous pouvez aussi les ajouter à la main ou importer le fichier que vous utilisez aujourd’hui."
+    },
+    "emptyMember": {
+      "title": "Aucun de vos clients pour l’instant",
+      "body": "Les clients apparaissent ici après votre premier rendez-vous avec eux."
+    },
+    "noResults": "Aucun client pour « {q} »",
+    "noResultsBody": "Vérifiez l’orthographe ou recherchez par téléphone.",
+    "clearFilters": "Effacer les filtres",
+    "error": {
+      "title": "Impossible de charger les clients",
+      "body": "Les données des clients ne sont pas touchées. Réessayez dans quelques secondes."
+    },
+    "retry": "Réessayer",
+    "open": "Ouvrir la fiche"
   }
 }

@@ -1432,5 +1432,54 @@
       "consentHelp": "Obbligatorio solo se ha compilato un campo. Può revocarlo in qualsiasi momento, dall’e-mail di conferma o chiedendolo al salone.",
       "err": "Ha inserito informazioni sanitarie. Spunti il consenso o svuoti i campi."
     }
+  },
+  "clients": {
+    "title": "Clienti",
+    "lead": "Tutti i clienti della Sua attività, con l’ultima visita e il prossimo appuntamento.",
+    "leadMember": "I clienti con cui ha avuto o ha appuntamenti.",
+    "new": "Nuovo cliente",
+    "import": "Importa clienti",
+    "search": "Cerca per nome, telefono o e-mail",
+    "f": {
+      "all": "Tutti",
+      "upcoming": "Con appuntamenti futuri",
+      "blocked": "Bloccati",
+      "inactive": "Nessuna visita da 6 mesi"
+    },
+    "col": {
+      "name": "Cliente",
+      "phone": "Telefono",
+      "last": "Ultima visita",
+      "next": "Prossimo appuntamento",
+      "visits": "Visite",
+      "note": "Nota"
+    },
+    "never": "Non ancora venuto",
+    "noNext": "Nessuno",
+    "blocked": "Bloccato",
+    "count": "Clienti: {n}",
+    "sortBy": "Ordina per",
+    "sort": {
+      "name": "Nome (A–Z)",
+      "visits": "Più visite"
+    },
+    "memberNote": "Vede solo i clienti con cui ha avuto o ha appuntamenti. Il titolare, gli amministratori e la reception vedono l’elenco completo.",
+    "empty": {
+      "title": "Ancora nessun cliente",
+      "body": "I clienti compaiono qui al primo appuntamento. Può anche aggiungerli a mano o importare il file che usa oggi."
+    },
+    "emptyMember": {
+      "title": "Ancora nessun Suo cliente",
+      "body": "I clienti compaiono qui dopo il Suo primo appuntamento con loro."
+    },
+    "noResults": "Nessun cliente per «{q}»",
+    "noResultsBody": "Controlli l’ortografia o cerchi per telefono.",
+    "clearFilters": "Cancella i filtri",
+    "error": {
+      "title": "Non siamo riusciti a caricare i clienti",
+      "body": "I dati dei clienti non sono interessati. Riprovi tra qualche secondo."
+    },
+    "retry": "Riprova",
+    "open": "Apri la scheda"
   }
 }
