@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { depositAmount } from '../server/deposit-amount.js';
+import { depositAmount, feeAmount, lateCancelSplit } from '../server/deposit-amount.js';
 
 // Lot B.22b: how much deposit a service asks (decisions of the founder, 02.12.2026).
 describe('depositAmount', () => {
@@ -40,5 +40,30 @@ describe('depositAmount', () => {
     expect(depositAmount({ kind: 'fixed', amountMinor: 200, currency: 'EUR' }, 40, 'EUR')).toBe(
       null,
     );
+  });
+});
+
+// Lot B.22c: the fees (decisions of the founder, 02.12.2026).
+describe('feeAmount', () => {
+  it('fixed in the business currency, capped at the price; nothing in the other currency', () => {
+    const fixed = { kind: 'fixed', amountMinor: 10000, currency: 'RON' } as const;
+    expect(feeAmount(fixed, 35000, 'RON')).toBe(10000);
+    expect(feeAmount(fixed, 6000, 'RON')).toBe(6000);
+    expect(feeAmount(fixed, 6000, 'EUR')).toBe(null);
+  });
+
+  it('a percentage of the price, to the whole unit, up to 100%; free → none', () => {
+    expect(feeAmount({ kind: 'percent', percent: 100 }, 12345, 'RON')).toBe(12345);
+    expect(feeAmount({ kind: 'percent', percent: 30 }, 12300, 'RON')).toBe(3700);
+    expect(feeAmount({ kind: 'percent', percent: 10 }, 400, 'EUR')).toBe(null);
+    expect(feeAmount({ kind: 'percent', percent: 50 }, 0, 'RON')).toBe(null);
+  });
+});
+
+describe('lateCancelSplit', () => {
+  it('the fee off keeps the whole deposit; a smaller fee sends the rest back', () => {
+    expect(lateCancelSplit(7000, null)).toEqual({ keptMinor: 7000, refundMinor: 0 });
+    expect(lateCancelSplit(7000, 5000)).toEqual({ keptMinor: 5000, refundMinor: 2000 });
+    expect(lateCancelSplit(7000, 10000)).toEqual({ keptMinor: 7000, refundMinor: 0 });
   });
 });

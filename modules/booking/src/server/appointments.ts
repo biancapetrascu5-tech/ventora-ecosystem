@@ -26,6 +26,7 @@ import { staffDayIntervals, staffEligibility } from './staff';
 import { isUuid, LIMITS } from './validation';
 import { SEND_TIMING_LIMITS, THANKS_WHEN, type ThanksWhen } from './send-timing';
 import { DEPOSIT_LIMITS, depositAmount, type DepositRule } from './deposit-amount';
+import { sendPendingRefunds, settleCancellationMoney } from './refunds';
 
 /*
  * Lot B.4a — the appointments and their 7 states (BOOKING.md §3 B.4; plan
@@ -1918,7 +1919,7 @@ async function cancelAppointment(
 ): Promise<Appointment> {
   const id = requireId(appointmentId);
   if (by !== 'client' && by !== 'business') throw new InvalidInput('by', 'invalid');
-  return tx(ctx, async (client, exec) => {
+  const cancelled = await tx(ctx, async (client, exec) => {
     const row = await readAppointment(client, id, true);
     requireScope(ctx, scope, { user_id: row.staff_user_id });
     // B.9a (D-9a-1): a step of a visit is changed only by the team
@@ -1926,6 +1927,10 @@ async function cancelAppointment(
     const settings = await readSettings(client);
     return toAppointment(await cancelRow(client, exec, ctx, row, by, settings));
   });
+  // B.22c: the deposit back to the card (or its part above the fee), right after the commit
+  // (a failure here leaves them to the job booking.deposit-expiry; the cancellation stands)
+  await sendPendingRefunds(ctx.organizationId, id).catch(() => undefined);
+  return cancelled;
 }
 
 /**
@@ -1959,6 +1964,8 @@ export async function cancelRow(
   );
   const updated = rows[0]!;
   await history(client, ctx, id, { kind: 'status', from: row.status, to: 'cancelled' });
+  // B.22c: what was paid online goes back, or is kept up to the late-cancellation fee
+  const money = await settleCancellationMoney(client, ctx.organizationId, updated, by);
   await writeOutboxEvent(client, 'booking', BookingAppointmentCancelledV1, {
     organizationId: ctx.organizationId,
     sourceApp: 'platform',
@@ -1981,6 +1988,9 @@ export async function cancelRow(
     by,
     minutesBefore: updated.cancel_minutes_before,
     late: updated.cancel_late,
+    ...(money.refundMinor || money.keptMinor
+      ? { deposit: { refundMinor: money.refundMinor, keptMinor: money.keptMinor } }
+      : {}),
     ...auditExtra,
   });
   return updated;

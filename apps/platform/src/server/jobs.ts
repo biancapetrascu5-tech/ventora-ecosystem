@@ -329,8 +329,9 @@ export const platformJobs = new JobRegistry()
   // publică le închide și ea la fiecare cerere a afacerii; job-ul le prinde pe celelalte.
   .register({
     id: 'booking.deposit-expiry',
-    owner: 'Lot B.22b',
-    description: 'Avansurile neplătite la timp: ora eliberată; plățile întârziate rambursate',
+    owner: 'Lot B.22b / B.22c',
+    description:
+      'Avansurile neplătite la timp: ora eliberată; plățile întârziate rambursate; rambursările pe card în așteptare',
     trigger: { cron: '* * * * *', quietCron: '*/10 * * * *' },
     retries: 0,
     run: async () => {
