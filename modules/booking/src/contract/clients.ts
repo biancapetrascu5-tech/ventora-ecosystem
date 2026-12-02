@@ -13,6 +13,13 @@ import {
   type ClientCardAppointment,
 } from '../server/clients';
 import {
+  listClientsInOrg,
+  type ClientList,
+  type ClientListFilter,
+  type ClientListScope,
+  type ClientListSort,
+} from '../server/client-list';
+import {
   getBehaviorNoteSettingsInOrg,
   removeBehaviorNoteInOrg,
   setBehaviorNoteSettingsInOrg,
@@ -138,5 +145,36 @@ export async function removeBehaviorNote(params: RemoveBehaviorNoteParams): Prom
   return removeBehaviorNoteInOrg(await auth(params, 'booking:admin'), {
     clientId: params.clientId,
     reason: params.reason,
+  });
+}
+
+// ── Lot B.7c: the list of clients (BookingClients, S149) ────────────────────────────────────
+
+export type ListClientsParams = Session & {
+  /** Name, phone (at least 3 digits) or e-mail. */
+  query?: string;
+  filter?: ClientListFilter;
+  sort?: ClientListSort;
+  dir?: 'asc' | 'desc';
+  /** 1-based; 20 a page. */
+  page?: number;
+};
+
+/**
+ * `/booking/clients` (booking:read). The owner, the admins and the application manager see every
+ * client with the note and the „Risc ridicat” / „Blocați” filters; a member only the clients they
+ * had or have an appointment with (and those they added), without the note or the blocks — checked
+ * here, on the server; a support session sees every client, without the note.
+ */
+export async function listClients(params: ListClientsParams): Promise<ClientList> {
+  const ctx = await auth(params, 'booking:read');
+  const scope: ClientListScope =
+    ctx.role === 'support' ? 'support' : (await seesReasons(ctx)) ? 'all' : 'own';
+  return listClientsInOrg(ctx, scope, {
+    query: params.query,
+    filter: params.filter,
+    sort: params.sort,
+    dir: params.dir,
+    page: params.page,
   });
 }

@@ -217,6 +217,17 @@ export type {
   ClientCard,
   ClientCardAppointment,
 } from '../server/clients';
+// Lot B.7c: the list of clients (BookingClients, S149; a member sees only their clients)
+export { listClients } from './clients';
+export type { ListClientsParams } from './clients';
+export { CLIENT_LIST_FILTERS, CLIENT_LIST_LIMITS, CLIENT_LIST_SORTS } from '../server/client-list';
+export type {
+  ClientList,
+  ClientListFilter,
+  ClientListRow,
+  ClientListScope,
+  ClientListSort,
+} from '../server/client-list';
 // Lot B.7b: the behaviour note (S139; only „Risc ridicat”, never outside EasyBook)
 export { getBehaviorNoteSettings, setBehaviorNoteSettings, removeBehaviorNote } from './clients';
 export type { SetBehaviorNoteSettingsParams, RemoveBehaviorNoteParams } from './clients';

@@ -1,0 +1,48 @@
+/* BookingClients: the inline styles of preview.html (.cl-body / .cl-tools / .cl-row / .cl-search /
+   .cl-sort / .cl-name), as classes */
+.body {
+  padding: 0 0 var(--space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.noticeM {
+  margin: 0 var(--space-4);
+}
+.tools {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+  min-width: 0;
+}
+.tools :global(.v-tabs) {
+  overflow-x: auto;
+  max-width: 100%;
+}
+.row {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  flex-wrap: wrap;
+}
+.search {
+  flex: 1 1 calc(var(--search-width) * 0.8);
+  min-width: 0;
+}
+.sort {
+  flex: 0 1 auto;
+  min-width: calc(var(--space-16) * 3);
+}
+.toolsM .sort {
+  flex: 1 1 100%;
+}
+.name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.muted {
+  color: var(--ink-muted);
+}

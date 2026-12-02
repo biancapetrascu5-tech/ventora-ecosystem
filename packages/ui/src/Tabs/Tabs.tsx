@@ -62,6 +62,8 @@ export function Tabs({
                 {item.count != null && (
                   <Badge
                     count={item.count}
+                    // bundle.js: the tab shows the whole number (no „99+”)
+                    max={Number.POSITIVE_INFINITY}
                     tone={item.countTone === 'attention' ? 'attention' : 'neutral'}
                   />
                 )}

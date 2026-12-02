@@ -1432,5 +1432,54 @@
       "consentHelp": "Required only if you filled in a field. You can withdraw it any time, from the confirmation email or by asking the salon.",
       "err": "You’ve filled in health information. Tick the consent box or clear the fields."
     }
+  },
+  "clients": {
+    "title": "Clients",
+    "lead": "All your business’s clients, with their last visit and next appointment.",
+    "leadMember": "The clients you’ve had or have appointments with.",
+    "new": "New client",
+    "import": "Import clients",
+    "search": "Search by name, phone or email",
+    "f": {
+      "all": "All",
+      "upcoming": "With upcoming appointments",
+      "blocked": "Blocked",
+      "inactive": "No visit in 6 months"
+    },
+    "col": {
+      "name": "Client",
+      "phone": "Phone",
+      "last": "Last visit",
+      "next": "Next appointment",
+      "visits": "Visits",
+      "note": "Note"
+    },
+    "never": "Not yet visited",
+    "noNext": "None booked",
+    "blocked": "Blocked",
+    "count": "Clients: {n}",
+    "sortBy": "Sort by",
+    "sort": {
+      "name": "Name (A–Z)",
+      "visits": "Most visits"
+    },
+    "memberNote": "You only see clients you’ve had or have appointments with. The owner, admins and reception see the full list.",
+    "empty": {
+      "title": "No clients yet",
+      "body": "Clients appear here with their first appointment. You can also add them by hand or import the file you use today."
+    },
+    "emptyMember": {
+      "title": "None of your clients yet",
+      "body": "Clients appear here after your first appointment with them."
+    },
+    "noResults": "No clients for “{q}”",
+    "noResultsBody": "Check the spelling or search by phone.",
+    "clearFilters": "Clear filters",
+    "error": {
+      "title": "We couldn’t load the clients",
+      "body": "Client data isn’t affected. Try again in a few seconds."
+    },
+    "retry": "Try again",
+    "open": "Open profile"
   }
 }

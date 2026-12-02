@@ -1432,5 +1432,54 @@
       "consentHelp": "Nur nötig, wenn Sie ein Feld ausgefüllt haben. Sie können sie jederzeit widerrufen, über die Bestätigungs-E-Mail oder beim Salon.",
       "err": "Sie haben Gesundheitsangaben gemacht. Setzen Sie das Häkchen oder leeren Sie die Felder."
     }
+  },
+  "clients": {
+    "title": "Kunden",
+    "lead": "Alle Kunden Ihres Unternehmens mit letztem Besuch und nächstem Termin.",
+    "leadMember": "Die Kunden, mit denen Sie Termine hatten oder haben.",
+    "new": "Neuer Kunde",
+    "import": "Kunden importieren",
+    "search": "Nach Name, Telefon oder E-Mail suchen",
+    "f": {
+      "all": "Alle",
+      "upcoming": "Mit kommenden Terminen",
+      "blocked": "Gesperrt",
+      "inactive": "Seit 6 Monaten kein Besuch"
+    },
+    "col": {
+      "name": "Kunde",
+      "phone": "Telefon",
+      "last": "Letzter Besuch",
+      "next": "Nächster Termin",
+      "visits": "Besuche",
+      "note": "Hinweis"
+    },
+    "never": "Noch kein Besuch",
+    "noNext": "Keiner",
+    "blocked": "Gesperrt",
+    "count": "Kunden: {n}",
+    "sortBy": "Sortieren nach",
+    "sort": {
+      "name": "Name (A–Z)",
+      "visits": "Meiste Besuche"
+    },
+    "memberNote": "Sie sehen nur Kunden, mit denen Sie Termine hatten oder haben. Inhaber, Admins und Empfang sehen die vollständige Liste.",
+    "empty": {
+      "title": "Noch keine Kunden",
+      "body": "Kunden erscheinen hier mit dem ersten Termin. Sie können sie auch von Hand anlegen oder Ihre bisherige Datei importieren."
+    },
+    "emptyMember": {
+      "title": "Noch keine eigenen Kunden",
+      "body": "Kunden erscheinen hier nach Ihrem ersten Termin mit ihnen."
+    },
+    "noResults": "Keine Kunden für „{q}“",
+    "noResultsBody": "Prüfen Sie die Schreibweise oder suchen Sie nach Telefonnummer.",
+    "clearFilters": "Filter zurücksetzen",
+    "error": {
+      "title": "Kunden konnten nicht geladen werden",
+      "body": "Die Kundendaten sind nicht betroffen. Versuchen Sie es in ein paar Sekunden erneut."
+    },
+    "retry": "Erneut versuchen",
+    "open": "Kundenkarte öffnen"
   }
 }
