@@ -15,9 +15,13 @@ import {
  * with booking:read; „Încasează” with booking:write (a member only on their own appointments,
  * D-B4-6 = a); a refund with booking:admin.
  *
+ * B.22c: a refund of a payment made online (the deposit) goes back to the card through Stripe; a
+ * cancelled appointment takes a payment toward its fees (late cancellation, no-show).
+ *
  * Errors: InvalidInput (amountMinor, method, note, refundOfPaymentId, paidOn: invalid | future |
  * too_old); Conflict
- * (appointment_cancelled, refund_exceeds_paid); ResourceNotFound; Forbidden; AppNotEnabled.
+ * (appointment_cancelled, refund_exceeds_paid, stripe_refund_failed); ResourceNotFound; Forbidden;
+ * AppNotEnabled.
  */
 
 type Session = { sessionToken: string };

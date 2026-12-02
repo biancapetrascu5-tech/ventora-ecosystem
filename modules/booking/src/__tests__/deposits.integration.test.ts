@@ -49,7 +49,13 @@ const orgs: string[] = [];
 class FakeDeposit implements DepositGateway {
   sessions = new Map<string, DepositCheckoutState & { accountId: string; amountMinor: number }>();
   created: Array<{ accountId: string; amountMinor: number; currency: string; key: string }> = [];
-  refunds: Array<{ accountId: string; paymentIntentId: string; key: string }> = [];
+  refunds: Array<{
+    accountId: string;
+    paymentIntentId: string;
+    amountMinor: number | null;
+    key: string;
+    refundId: string;
+  }> = [];
   failNext = false;
   async createDepositCheckout(input: {
     accountId: string;
@@ -90,16 +96,27 @@ class FakeDeposit implements DepositGateway {
       this.sessions.set(sessionId, { ...s, status: 'expired', clientSecret: null });
     return this.sessions.get(sessionId)!;
   }
+  /** B.22c: the next refunds fail (Stripe down). */
+  failRefunds = false;
   async refundDeposit(input: {
     accountId: string;
     paymentIntentId: string;
+    amountMinor?: number;
     idempotencyKey: string;
   }) {
+    if (this.failRefunds) throw new Error('stripe down');
+    // the same key → the same refund (Stripe's idempotency)
+    const known = this.refunds.find((r) => r.key === input.idempotencyKey);
+    if (known) return { refundId: known.refundId };
+    const refundId = `re_test${this.refunds.length + 1}`;
     this.refunds.push({
       accountId: input.accountId,
       paymentIntentId: input.paymentIntentId,
+      amountMinor: input.amountMinor ?? null,
       key: input.idempotencyKey,
+      refundId,
     });
+    return { refundId };
   }
   parseDepositEvent(): never {
     throw new Error('not used');
@@ -516,7 +533,13 @@ describe('B.22b — the deposit on the public page', () => {
     expect(report.refunded).toBe(1);
     await runDepositExpiryJob();
     expect(stripe.refunds.filter((r) => r.paymentIntentId === pi)).toEqual([
-      { accountId: A.account, paymentIntentId: pi, key: `booking-deposit-refund-${c.id}` },
+      {
+        accountId: A.account,
+        paymentIntentId: pi,
+        amountMinor: null,
+        key: `booking-deposit-refund-${c.id}`,
+        refundId: expect.stringMatching(/^re_test/) as unknown as string,
+      },
     ]);
     expect((await checkout(result.appointmentId))!.state).toBe('refunded');
     expect((await appointment(result.appointmentId)).status).toBe('cancelled');

@@ -9,6 +9,7 @@ import { withBookingTx } from './db';
 import { isUuid } from './validation';
 import { hubOnly } from './actor';
 import { appointmentPackageSale } from './packages';
+import { onlinePayments, queueRefund, RefundSendError, sendRefund } from './refunds';
 
 /*
  * Lot B.21 — the payments of an appointment, without a provider (BOOKING.md §3 B.21): „Încasează”,
@@ -38,7 +39,8 @@ export type AppointmentPayment = {
   recordedByUserId: string | null;
   /** B.21b: „Data încasării”, YYYY-MM-DD in the business's zone (today or up to 30 days back). */
   paidOn: string;
-  /** B.22b: the deposit paid online, through the salon's Stripe account. */
+  /** B.22b: the deposit paid online, through the salon's Stripe account; B.22c: a refund to the
+   * card through Stripe. */
   online: boolean;
 };
 
@@ -54,7 +56,15 @@ export type AppointmentBalance = {
   paidMinor: number;
   refundedMinor: number;
   netMinor: number;
-  /** Fixed price: what is still due; „de la” / interval: null (the salon sets the final amount). */
+  /**
+   * B.22c: the fees of a cancelled / „Nu a venit” appointment (late cancellation, no-show); on such
+   * an appointment what is due is the fees, not the price.
+   */
+  feesMinor: number;
+  /**
+   * Fixed price: what is still due; „de la” / interval: null (the salon sets the final amount).
+   * Cancelled / „Nu a venit”: the fees not yet covered by what was paid.
+   */
   outstandingMinor: number | null;
   /** B.9e „Din pachet”: the sale it is paid from; then nothing is outstanding. */
   packageSaleId: string | null;
@@ -80,7 +90,7 @@ type PaymentRow = {
 // paid_on as text: pg turns a DATE into a Date at local midnight, which shifts the day
 const PAYMENT_COLUMNS = `id, appointment_id, kind, amount_minor, currency, method, note,
   refund_of_payment_id, recorded_at, recorded_by_user_id, to_char(paid_on, 'YYYY-MM-DD') AS paid_on,
-  stripe_payment_intent_id IS NOT NULL AS online`;
+  (stripe_payment_intent_id IS NOT NULL OR stripe_refund_id IS NOT NULL) AS online`;
 
 function toPayment(r: PaymentRow): AppointmentPayment {
   return {
@@ -114,12 +124,17 @@ type AppointmentForPayment = {
   staff_user_id: string;
 };
 
-async function readAppointment(client: PoolClient, id: string): Promise<AppointmentForPayment> {
+async function readAppointment(
+  client: PoolClient,
+  id: string,
+  lock = false,
+): Promise<AppointmentForPayment> {
+  // B.22c: locked for a refund through Stripe (what can still go back counts the ones waiting)
   const { rows } = await client.query<AppointmentForPayment>(
     `SELECT a.id, a.client_id, a.currency, a.price_kind, a.price_minor, a.status,
             m.user_id AS staff_user_id
        FROM booking.appointment a JOIN booking.staff_member m ON m.id = a.staff_member_id
-      WHERE a.id = $1`,
+      WHERE a.id = $1${lock ? ' FOR UPDATE OF a' : ''}`,
     [id],
   );
   if (!rows[0]) throw new ResourceNotFound();
@@ -130,15 +145,19 @@ async function balanceOf(
   client: PoolClient,
   a: AppointmentForPayment,
 ): Promise<AppointmentBalance> {
-  const { rows } = await client.query<{ paid: string; refunded: string }>(
+  const { rows } = await client.query<{ paid: string; refunded: string; fees: string }>(
     `SELECT COALESCE(sum(amount_minor) FILTER (WHERE kind = 'payment'), 0) AS paid,
-            COALESCE(sum(amount_minor) FILTER (WHERE kind = 'refund'), 0) AS refunded
+            COALESCE(sum(amount_minor) FILTER (WHERE kind = 'refund'), 0) AS refunded,
+            (SELECT COALESCE(sum(f.amount_minor), 0) FROM booking.appointment_fee f
+              WHERE f.appointment_id = $1) AS fees
        FROM booking.appointment_payment WHERE appointment_id = $1`,
     [a.id],
   );
   const paid = Number(rows[0]!.paid);
   const refunded = Number(rows[0]!.refunded);
   const net = paid - refunded;
+  const missed = a.status === 'cancelled' || a.status === 'no_show';
+  const fees = missed ? Number(rows[0]!.fees) : 0;
   const packageSaleId = await appointmentPackageSale(client, a.id);
   return {
     appointmentId: a.id,
@@ -148,11 +167,14 @@ async function balanceOf(
     paidMinor: paid,
     refundedMinor: refunded,
     netMinor: net,
-    outstandingMinor: packageSaleId
-      ? 0
-      : a.price_kind === 'fixed'
-        ? Math.max(0, a.price_minor - net)
-        : null,
+    feesMinor: fees,
+    outstandingMinor: missed
+      ? Math.max(0, fees - net)
+      : packageSaleId
+        ? 0
+        : a.price_kind === 'fixed'
+          ? Math.max(0, a.price_minor - net)
+          : null,
     packageSaleId,
   };
 }
@@ -310,7 +332,10 @@ export async function recordPaymentInOrg(
     return await withBookingTx(ctx.organizationId, async (client, exec) => {
       const a = await readAppointment(client, appointmentId);
       if (scope === 'own' && a.staff_user_id !== ctx.userId) throw new Forbidden();
-      if (a.status === 'cancelled') throw new Conflict('appointment_cancelled');
+      // B.22c: a cancelled appointment takes a payment only toward its fees
+      if (a.status === 'cancelled' && (await balanceOf(client, a)).outstandingMinor === 0) {
+        throw new Conflict('appointment_cancelled');
+      }
       const payment = await insertMovement(client, exec, ctx, a, {
         kind: 'payment',
         amount,
@@ -326,7 +351,13 @@ export async function recordPaymentInOrg(
   }
 }
 
-/** A refund recorded (booking:admin); never more than what was paid (refund_exceeds_paid). */
+/**
+ * A refund recorded (booking:admin); never more than what was paid (refund_exceeds_paid).
+ * B.22c: the refund of a payment made online (the deposit) goes back to the card through Stripe —
+ * the refund of the appointment is written once Stripe has made it (method card); Stripe refusing
+ * → Conflict('stripe_refund_failed'), nothing written. Never more than what of that payment can
+ * still go back (refund_exceeds_paid).
+ */
 export async function recordRefundInOrg(
   ctx: TenantContext,
   params: {
@@ -349,17 +380,34 @@ export async function recordRefundInOrg(
       ? null
       : requireId(params.refundOfPaymentId);
   try {
-    return await withBookingTx(ctx.organizationId, async (client, exec) => {
-      const a = await readAppointment(client, appointmentId);
+    type Done =
+      { payment: AppointmentPayment; balance: AppointmentBalance } | { stripeRefundId: string };
+    const done = await withBookingTx<Done>(ctx.organizationId, async (client, exec) => {
+      const a = await readAppointment(client, appointmentId, true);
       if (refundOf) {
         const of = (
-          await client.query<{ appointment_id: string; kind: string }>(
-            `SELECT appointment_id, kind FROM booking.appointment_payment WHERE id = $1`,
+          await client.query<{ appointment_id: string; kind: string; online: boolean }>(
+            `SELECT appointment_id, kind, stripe_payment_intent_id IS NOT NULL AS online
+               FROM booking.appointment_payment WHERE id = $1`,
             [refundOf],
           )
         ).rows[0];
         if (!of || of.appointment_id !== a.id || of.kind !== 'payment') {
           throw new InvalidInput('refundOfPaymentId', 'invalid');
+        }
+        if (of.online) {
+          const online = (await onlinePayments(client, a.id)).find((p) => p.id === refundOf);
+          if (!online || amount > online.refundableMinor) throw new Conflict('refund_exceeds_paid');
+          const stripeRefundId = await queueRefund(
+            client,
+            ctx.organizationId,
+            a.id,
+            online,
+            amount,
+            'manual',
+            ctx.userId,
+          );
+          return { stripeRefundId };
         }
       }
       const payment = await insertMovement(client, exec, ctx, a, {
@@ -372,6 +420,20 @@ export async function recordRefundInOrg(
       });
       return { payment, balance: await balanceOf(client, a) };
     });
+    if (!('stripeRefundId' in done)) return done;
+    let paymentId: string | null;
+    try {
+      paymentId = (
+        await sendRefund(ctx.organizationId, done.stripeRefundId, { failFast: true, note })
+      ).paymentId;
+    } catch (err) {
+      if (err instanceof RefundSendError) throw new Conflict('stripe_refund_failed');
+      throw err;
+    }
+    const { payments, balance } = await getAppointmentPaymentsInOrg(ctx, appointmentId);
+    const payment = payments.find((p) => p.id === paymentId);
+    if (!payment) throw new Conflict('stripe_refund_failed');
+    return { payment, balance };
   } catch (err) {
     translate(err);
   }

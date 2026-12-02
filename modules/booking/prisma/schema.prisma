@@ -291,6 +291,7 @@ model Client {
   medicalConsents MedicalConsent[]
   medicalAnswers  MedicalAnswer[]
   payments        AppointmentPayment[]
+  fees            AppointmentFee[]
 
   @@index([organizationId, name], map: "client_organization_id_name_idx")
   @@index([mergedIntoClientId], map: "client_merged_into_client_id_idx")
@@ -364,6 +365,8 @@ model Appointment {
   history     AppointmentHistory[]
   payments    AppointmentPayment[]
   depositCheckouts DepositCheckout[]
+  fees        AppointmentFee[]
+  stripeRefunds StripeRefund[]
   resources   AppointmentResource[]
   manageTokens ManageToken[]
   moveHolds   PublicHold[]
@@ -662,11 +665,16 @@ model AppointmentPayment {
   /// B.22b: the Stripe PaymentIntent of a deposit paid online (unique per kind: a partial index
   /// left to the migration, appointment_payment_stripe_payment_intent_id_key)
   stripePaymentIntentId String? @map("stripe_payment_intent_id") @db.VarChar(255)
+  /// B.22c: a refund made through Stripe (unique: a partial index left to the migration,
+  /// appointment_payment_stripe_refund_id_key)
+  stripeRefundId    String?   @map("stripe_refund_id") @db.VarChar(255)
 
   appointment Appointment          @relation(fields: [organizationId, appointmentId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "appointment_payment_appointment_org_fkey")
   client      Client               @relation(fields: [organizationId, clientId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "appointment_payment_client_org_fkey")
   refundOf    AppointmentPayment?  @relation("PaymentRefund", fields: [organizationId, refundOfPaymentId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "appointment_payment_refund_of_payment_org_fkey")
   refunds     AppointmentPayment[] @relation("PaymentRefund")
+  stripeRefundsOf StripeRefund[]   @relation("StripeRefundOf")
+  stripeRefundRecorded StripeRefund[] @relation("StripeRefundRecorded")
 
   @@index([appointmentId, recordedAt], map: "appointment_payment_appointment_id_idx")
   @@index([clientId, recordedAt], map: "appointment_payment_client_id_idx")
@@ -1104,5 +1112,77 @@ model DepositCheckout {
   @@unique([appointmentId], map: "deposit_checkout_appointment_id_key")
   @@unique([checkoutSessionId], map: "deposit_checkout_checkout_session_id_key")
   @@map("deposit_checkout")
+  @@schema("booking")
+}
+
+/// Lot B.22c: the late-cancellation and no-show fees of a business (Setări · „Plăți și avans”).
+/// Migration only: the CHECKs (kinds, amounts 1–100 000 in the business's currency, 10–100%).
+model FeeSettings {
+  organizationId     String   @id @map("organization_id") @db.Uuid
+  lateEnabled        Boolean  @default(false) @map("late_enabled")
+  lateKind           String   @default("fixed") @map("late_kind") @db.VarChar(7)
+  lateAmountMinor    Int?     @map("late_amount_minor")
+  latePercent        Int?     @map("late_percent") @db.SmallInt
+  noShowEnabled      Boolean  @default(false) @map("no_show_enabled")
+  noShowKind         String   @default("fixed") @map("no_show_kind") @db.VarChar(7)
+  noShowAmountMinor  Int?     @map("no_show_amount_minor")
+  noShowPercent      Int?     @map("no_show_percent") @db.SmallInt
+  currency           String   @db.Char(3)
+  updatedByUserId    String?  @map("updated_by_user_id") @db.Uuid
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt          DateTime @default(now()) @map("updated_at") @db.Timestamptz
+
+  @@map("fee_settings")
+  @@schema("booking")
+}
+
+/// Lot B.22c: a fee on a cancelled / „Nu a venit” appointment (insert only).
+model AppointmentFee {
+  id               String   @id @db.Uuid
+  organizationId   String   @map("organization_id") @db.Uuid
+  appointmentId    String   @map("appointment_id") @db.Uuid
+  clientId         String   @map("client_id") @db.Uuid
+  kind             String   @db.VarChar(11)
+  amountMinor      Int      @map("amount_minor")
+  currency         String   @db.Char(3)
+  createdByUserId  String?  @map("created_by_user_id") @db.Uuid
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  appointment Appointment @relation(fields: [organizationId, appointmentId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "appointment_fee_appointment_fkey")
+  client      Client      @relation(fields: [organizationId, clientId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "appointment_fee_client_fkey")
+
+  @@index([appointmentId], map: "appointment_fee_appointment_id_idx")
+  @@index([clientId], map: "appointment_fee_client_id_idx")
+  @@map("appointment_fee")
+  @@schema("booking")
+}
+
+/// Lot B.22c: a refund to the card waiting for Stripe (pending → done | failed). The pending index
+/// is partial and left to the migration (stripe_refund_pending_idx).
+model StripeRefund {
+  id                 String    @id @db.Uuid
+  organizationId     String    @map("organization_id") @db.Uuid
+  appointmentId      String    @map("appointment_id") @db.Uuid
+  paymentId          String    @map("payment_id") @db.Uuid
+  stripeAccountId    String    @map("stripe_account_id") @db.VarChar(64)
+  paymentIntentId    String    @map("payment_intent_id") @db.VarChar(255)
+  amountMinor        Int       @map("amount_minor")
+  currency           String    @db.Char(3)
+  reason             String    @db.VarChar(16)
+  requestedByUserId  String?   @map("requested_by_user_id") @db.Uuid
+  state              String    @default("pending") @db.VarChar(8)
+  attempts           Int       @default(0) @db.SmallInt
+  stripeRefundId     String?   @map("stripe_refund_id") @db.VarChar(255)
+  refundPaymentId    String?   @map("refund_payment_id") @db.Uuid
+  settledAt          DateTime? @map("settled_at") @db.Timestamptz
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt          DateTime  @default(now()) @map("updated_at") @db.Timestamptz
+
+  appointment   Appointment         @relation(fields: [organizationId, appointmentId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "stripe_refund_appointment_fkey")
+  payment       AppointmentPayment  @relation("StripeRefundOf", fields: [organizationId, paymentId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "stripe_refund_payment_fkey")
+  refundPayment AppointmentPayment? @relation("StripeRefundRecorded", fields: [organizationId, refundPaymentId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "stripe_refund_refund_payment_fkey")
+
+  @@index([appointmentId], map: "stripe_refund_appointment_id_idx")
+  @@map("stripe_refund")
   @@schema("booking")
 }

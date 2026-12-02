@@ -12,6 +12,7 @@ import { hubOnly, makePublicContext } from './actor';
 import { audit, history, tx } from './appointments';
 import { withBookingJobTx, withBookingTx } from './db';
 import { DEPOSIT_LIMITS, type DepositCurrency, type DepositRule } from './deposit-amount';
+import { sendDueRefunds } from './refunds';
 import { activeStripeAccount } from './stripe-connect';
 import { isUuid } from './validation';
 
@@ -773,6 +774,9 @@ export type DepositExpiryReport = {
   expired: number;
   paid: number;
   refunded: number;
+  /** B.22c: the refunds to the card still waiting (a cancellation, a fee, „Rambursează…”). */
+  stripeRefunds: number;
+  stripeRefundsDone: number;
   failed: Array<{ organizationId: string; checkoutId: string; error: unknown }>;
 };
 
@@ -783,8 +787,9 @@ function count(report: DepositExpiryReport, outcome: SettleOutcome | 'refunded')
 }
 
 /**
- * The job booking.deposit-expiry: every business's checkouts past their time and refunds due; one
- * that fails does not stop the others (the platform throws them together, Sentry, retry).
+ * The job booking.deposit-expiry: every business's checkouts past their time and refunds due, and
+ * (B.22c) the refunds to the card still waiting; one that fails does not stop the others (the
+ * platform throws them together, Sentry, retry).
  */
 export async function runDepositExpiryJob(): Promise<DepositExpiryReport> {
   const due = await withBookingJobTx(
@@ -806,6 +811,8 @@ export async function runDepositExpiryJob(): Promise<DepositExpiryReport> {
     expired: 0,
     paid: 0,
     refunded: 0,
+    stripeRefunds: 0,
+    stripeRefundsDone: 0,
     failed: [],
   };
   for (const row of due) {
@@ -824,6 +831,17 @@ export async function runDepositExpiryJob(): Promise<DepositExpiryReport> {
     } catch (error) {
       report.failed.push({ organizationId, checkoutId, error });
     }
+  }
+  // B.22c: the refunds to the card still waiting (the id of the refund in place of the checkout)
+  const refunds = await sendDueRefunds();
+  report.stripeRefunds = refunds.pending;
+  report.stripeRefundsDone = refunds.done;
+  for (const f of refunds.failed) {
+    report.failed.push({
+      organizationId: f.organizationId,
+      checkoutId: f.refundId,
+      error: f.error,
+    });
   }
   return report;
 }
