@@ -323,13 +323,16 @@ export const GROWTH_LOG_ACTIONS: readonly string[] = (
 ).filter((a) => a.startsWith('growth.'));
 
 export async function listGrowthLogForFounder(
-  params: FounderParams & { limit?: number; before?: string },
+  params: FounderParams & {
+    limit?: number;
+    /** the last row's `cursor` (next page) */ cursor?: string;
+  },
 ): Promise<AuditLogEntry[]> {
   const founder = await requireFounderSession(params.founderHeaders);
   return readAuditLogAsFounder(founder.userId, {
     actions: [...GROWTH_LOG_ACTIONS],
     limit: params.limit ?? 50,
-    ...(params.before ? { before: new Date(params.before) } : {}),
+    ...(params.cursor ? { beforeCursor: params.cursor } : {}),
   });
 }
 

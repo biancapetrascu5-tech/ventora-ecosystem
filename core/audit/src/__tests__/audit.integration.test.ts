@@ -3,7 +3,9 @@ import crypto from 'node:crypto';
 import { Pool } from 'pg';
 import {
   AuditActions,
+  appendAuditEventInTx,
   closeAuditPools,
+  pgExecutor,
   readAuditLogAsFounder,
   readOrganizationAuditLog,
   runWithRequestContext,
@@ -334,9 +336,11 @@ describe('C.10 — the target filter: the history of one record', () => {
     expect((await readOrganizationAuditLog(orgA, { target, limit: 1 })).map((r) => r.id)).toEqual([
       ids.updated,
     ]);
+    // the next page goes by the cursor (microseconds + id), not by `before: createdAt` (a JS Date
+    // keeps milliseconds: with both rows in the same millisecond, the older one was skipped)
     const [newest] = await readOrganizationAuditLog(orgA, { target, limit: 1 });
     expect(
-      (await readOrganizationAuditLog(orgA, { target, before: newest!.createdAt })).map(
+      (await readOrganizationAuditLog(orgA, { target, beforeCursor: newest!.cursor })).map(
         (r) => r.id,
       ),
     ).toEqual([ids.created]);
@@ -799,5 +803,74 @@ describe('TA.14 — ip, user agent and request id come from the request context'
     );
     const row = await adminRow(id!);
     expect(row.user_agent).toHaveLength(512);
+  });
+});
+
+describe('keyset pagination: rows of the same millisecond are neither skipped nor repeated', () => {
+  const org = crypto.randomUUID();
+  const written: string[] = [];
+
+  beforeAll(async () => {
+    // one transaction: the three rows get the same created_at (CURRENT_TIMESTAMP), the extreme
+    // case of rows written within the same millisecond
+    const client = await appPool.connect();
+    try {
+      await client.query('BEGIN');
+      for (let i = 0; i < 3; i++) {
+        written.push(
+          await appendAuditEventInTx(
+            pgExecutor(client),
+            event({ category: 'crm', action: 'crm.contact_updated', organizationId: org }),
+          ),
+        );
+      }
+      await client.query('COMMIT');
+    } catch (err) {
+      await client.query('ROLLBACK').catch(() => {});
+      throw err;
+    } finally {
+      client.release();
+    }
+  });
+
+  it('reproduces the defect: `before: createdAt` (milliseconds) skips the rows of that instant', async () => {
+    const [first] = await readOrganizationAuditLog(org, { limit: 1 });
+    expect(first!.cursor).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z\|/);
+    expect(await readOrganizationAuditLog(org, { before: first!.createdAt })).toEqual([]);
+  });
+
+  it('organization view: page by page with beforeCursor, every row once', async () => {
+    const seen: string[] = [];
+    let cursor: string | undefined;
+    for (let page = 0; page < 5; page++) {
+      const rows = await readOrganizationAuditLog(org, { limit: 1, beforeCursor: cursor });
+      if (rows.length === 0) break;
+      seen.push(rows[0]!.id);
+      cursor = rows[0]!.cursor;
+    }
+    expect(seen).toHaveLength(3);
+    expect([...seen].sort()).toEqual([...written].sort());
+    // the same order as one read of everything (created_at DESC, id DESC)
+    expect(seen).toEqual((await readOrganizationAuditLog(org)).map((r) => r.id));
+  });
+
+  it('founder view: the same cursor', async () => {
+    const founderId = crypto.randomUUID();
+    const all = await readAuditLogAsFounder(founderId, { organizationId: org });
+    expect(all.map((r) => r.id).sort()).toEqual([...written].sort());
+    const next = await readAuditLogAsFounder(founderId, {
+      organizationId: org,
+      beforeCursor: all[0]!.cursor,
+    });
+    expect(next.map((r) => r.id)).toEqual(all.slice(1).map((r) => r.id));
+  });
+
+  it('a malformed cursor is refused before the query', async () => {
+    await expect(readOrganizationAuditLog(org, { beforeCursor: "x' OR '1'='1" })).rejects.toThrow(
+      /beforeCursor/,
+    );
+    await expect(
+      readAuditLogAsFounder(crypto.randomUUID(), { beforeCursor: '2026-12-02T10:00:00Z|abc' }),
+    ).rejects.toThrow(/beforeCursor/);
   });
 });
