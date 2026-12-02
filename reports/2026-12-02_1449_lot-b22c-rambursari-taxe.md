@@ -79,4 +79,8 @@
 
 ## SHA-uri
 
-De completat la push. Commit-ul e doar local; push-ul se face după integrare și după B.22b.
+PR #232 (bază `feat/b22b-booking-deposit`, #231). Toate pushed pe `origin/feat/b22c-booking-fees-refunds` (`git status -sb` fără „ahead”):
+- `9658db7` [SQL de revizuit] feat(booking): B.22c — rambursările avansului, taxele de anulare târzie și neprezentare
+- `03bd7fa` test(booking): auditul alegerii „fără taxă”; raportul cu deciziile din 02.12
+- `6888d7e` test(booking): legăturile taxelor și rambursărilor în UNTRIED; raportul după integrare
+- commit-ul acestei secțiuni (doar raportul)
