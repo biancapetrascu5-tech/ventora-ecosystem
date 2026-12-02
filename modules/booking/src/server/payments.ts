@@ -34,9 +34,12 @@ export type AppointmentPayment = {
   note: string | null;
   refundOfPaymentId: string | null;
   recordedAt: Date;
-  recordedByUserId: string;
+  /** null for a deposit paid online (B.22b: recorded by Stripe). */
+  recordedByUserId: string | null;
   /** B.21b: „Data încasării”, YYYY-MM-DD in the business's zone (today or up to 30 days back). */
   paidOn: string;
+  /** B.22b: the deposit paid online, through the salon's Stripe account. */
+  online: boolean;
 };
 
 /** B.21b (the founder, 14.11): how far back a payment can be dated. */
@@ -69,13 +72,15 @@ type PaymentRow = {
   note: string | null;
   refund_of_payment_id: string | null;
   recorded_at: Date;
-  recorded_by_user_id: string;
+  recorded_by_user_id: string | null;
   paid_on: string;
+  online: boolean;
 };
 
 // paid_on as text: pg turns a DATE into a Date at local midnight, which shifts the day
 const PAYMENT_COLUMNS = `id, appointment_id, kind, amount_minor, currency, method, note,
-  refund_of_payment_id, recorded_at, recorded_by_user_id, to_char(paid_on, 'YYYY-MM-DD') AS paid_on`;
+  refund_of_payment_id, recorded_at, recorded_by_user_id, to_char(paid_on, 'YYYY-MM-DD') AS paid_on,
+  stripe_payment_intent_id IS NOT NULL AS online`;
 
 function toPayment(r: PaymentRow): AppointmentPayment {
   return {
@@ -90,6 +95,7 @@ function toPayment(r: PaymentRow): AppointmentPayment {
     recordedAt: r.recorded_at,
     recordedByUserId: r.recorded_by_user_id,
     paidOn: r.paid_on,
+    online: r.online,
   };
 }
 

@@ -308,6 +308,8 @@ const UNTRIED = [
   // B.13: the fixture has no e-mail queued
   'client_message.appointment_id',
   'client_note_removal.client_id',
+  // B.22b: the fixture has no online deposit
+  'deposit_checkout.appointment_id',
   'manage_token.appointment_id',
   'medical_answer.client_id',
   'medical_answer.field_id',

@@ -485,3 +485,26 @@ export {
   STRIPE_CONNECT_PATHS,
 } from './stripe-connect';
 export type { StripeConnection, StripeConnectionStatus } from './stripe-connect';
+// Lot B.22b: the deposit at the online booking (settings, resuming the payment, webhook, job)
+export {
+  getDepositSettings,
+  setDepositSettings,
+  resumePublicDeposit,
+  handleDepositEvent,
+  runDepositExpiryJob,
+  DEPOSIT_LIMITS,
+  DEPOSIT_MINIMUM_MINOR,
+  depositAmount,
+} from './deposits';
+export type {
+  SetDepositSettingsParams,
+  DepositCurrency,
+  DepositExpiryReport,
+  DepositKind,
+  DepositPayment,
+  DepositRefund,
+  DepositRule,
+  DepositScope,
+  DepositSettings,
+  SettleOutcome,
+} from './deposits';
