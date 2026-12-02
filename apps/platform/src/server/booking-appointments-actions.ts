@@ -10,6 +10,7 @@ import {
   correctAppointmentStatus,
   exportAppointmentsCsv,
   getAppointment,
+  getAppointmentAnswers,
   getClientCard,
   listAppointmentHistory,
   listAppointments,
@@ -249,6 +250,13 @@ export type AppointmentDetailData = {
   deposit: { minor: number; currency: 'RON' | 'EUR'; until: string } | null;
   history: HistoryData[];
   historyCount: number;
+  /** B.12: „Răspunsuri la întrebări” (value null = „Fără răspuns”). */
+  answers: {
+    questionId: string;
+    label: string;
+    kind: string;
+    value: string | string[] | number | null;
+  }[];
 };
 
 export type DetailResult =
@@ -293,11 +301,15 @@ export async function readAppointmentDetail(id: string, all = false): Promise<De
       getOrganizationTimeZone({ organizationId: ctx.organizationId }),
     ]);
     const a = detail.appointment;
-    const [card, history] = await Promise.all([
+    const [card, history, answers] = await Promise.all([
       getClientCard({ sessionToken: token, clientId: a.clientId }).catch(() => null),
       all
         ? listAppointmentHistory({ sessionToken: token, appointmentId: id })
         : Promise.resolve(detail.history),
+      getAppointmentAnswers({ sessionToken: token, appointmentId: id }).catch((err: unknown) => {
+        reportActionError('booking.appointments.answers', err, { quietIfExpected: true });
+        return [];
+      }),
     ]);
     const names = new Map(
       [...staff.members, ...staff.removed].map((m) => [m.userId, m.displayName] as const),
@@ -330,6 +342,12 @@ export async function readAppointmentDetail(id: string, all = false): Promise<De
           : null,
         history: historyOf(history, timeZone, names),
         historyCount: detail.historyCount,
+        answers: answers.map((x) => ({
+          questionId: x.questionId,
+          label: x.label,
+          kind: x.kind,
+          value: x.value,
+        })),
       },
     };
   } catch (err) {

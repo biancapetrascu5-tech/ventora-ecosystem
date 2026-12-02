@@ -526,6 +526,20 @@ export function AppointmentsScreen({
           [t('detail.kv.staff'), r.staff],
           [t('detail.kv.client'), detail.phone ? `${r.client} · ${detail.phone}` : r.client],
         ]}
+        answers={detail.answers.map((x) => ({
+          id: x.questionId,
+          label: x.label,
+          value:
+            x.value === null
+              ? null
+              : x.kind === 'yes_no'
+                ? t(x.value === 'yes' ? 'forms.yes' : 'forms.no')
+                : x.kind === 'date' && typeof x.value === 'string'
+                  ? dayText(x.value, locale)
+                  : Array.isArray(x.value)
+                    ? x.value.join(', ')
+                    : String(x.value),
+        }))}
         finalNote={final ? t('status.final') : null}
         notice={
           unconfirmed
