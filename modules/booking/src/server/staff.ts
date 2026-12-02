@@ -8,6 +8,7 @@ import { getOrganizationTimeZone, listMembers, resolveOrgContext } from '@ventor
 import { servicesOfMembers, type MemberServices } from './staff-services';
 import { withBookingTx } from './db';
 import { bookingLocation } from './locations';
+import { readClosedDates, readScheduleWeek } from './closures';
 import { isUuid } from './validation';
 import {
   DEFAULT_BUSINESS_WEEK,
@@ -1064,7 +1065,7 @@ export async function getStaffAvailabilityInOrg(
       if (only && staff.length === 0) throw new ResourceNotFound();
       const local = await staffLocalDays(
         client,
-        staff.map((s) => ({ id: s.id, scheduleMode: s.scheduleMode })),
+        staff.map((s) => ({ id: s.id, scheduleMode: s.scheduleMode, locationId: s.locationId })),
         from,
         to,
       );
@@ -1144,11 +1145,23 @@ export async function readCalendarStaff(
  */
 export async function staffLocalDays(
   client: PoolClient,
-  staff: ReadonlyArray<{ id: string; scheduleMode: 'business' | 'custom' }>,
+  staff: ReadonlyArray<{
+    id: string;
+    scheduleMode: 'business' | 'custom';
+    /** B.10b: the member's location (its own week and days off); null = every location. */
+    locationId?: string | null;
+  }>,
   from: string,
   to: string,
 ): Promise<Array<{ staffMemberId: string; date: string; intervals: Interval[] }>> {
-  const business = await readBusinessWeek(client);
+  // B.10b: each location's week (its own, or the business's) and the days off that touch the range
+  const places = [...new Set(staff.map((s) => s.locationId ?? null))];
+  const weeks = new Map<string | null, BusinessDay[]>();
+  const closed = new Map<string | null, Map<string, string | null>>();
+  for (const loc of places) {
+    weeks.set(loc, await readScheduleWeek(client, loc));
+    closed.set(loc, await readClosedDates(client, [loc], from, to));
+  }
   const ids = staff.map((s) => s.id);
   const weekly = (
     await client.query<DayRow & { staff_member_id: string; weekday: number }>(
@@ -1179,7 +1192,13 @@ export async function staffLocalDays(
     const week = new Map<number, WorkDay>(
       weekly.filter((w) => w.staff_member_id === s.id).map((w) => [w.weekday, toWorkDay(w)]),
     );
+    const business = weeks.get(s.locationId ?? null)!;
+    const off = closed.get(s.locationId ?? null)!;
     for (const date of eachDate(from, to)) {
+      if (off.has(date)) {
+        local.push({ staffMemberId: s.id, date, intervals: [] });
+        continue;
+      }
       const o = overrides.find((x) => x.staff_member_id === s.id && x.on_date === date);
       const onLeave = leaves.some(
         (l) => l.staff_member_id === s.id && l.starts_on <= date && l.ends_on >= date,
@@ -1214,7 +1233,9 @@ export async function staffDayIntervals(
   date: string,
 ): Promise<Interval[]> {
   const staff = await readStaff(client, staffMemberId);
-  const business = await readBusinessWeek(client);
+  // B.10b: the location's week (its own, or the business's); nothing on a day off
+  if ((await readClosedDates(client, [staff.location_id], date, date)).has(date)) return [];
+  const business = await readScheduleWeek(client, staff.location_id);
   const weekday = weekdayOf(date);
   const weekly = (
     await client.query<DayRow & { weekday: number }>(

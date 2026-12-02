@@ -460,7 +460,9 @@ export async function confirmManagedMove(
     );
     if (
       err instanceof Conflict &&
-      ['appointment_overlap', 'staff_unavailable', 'resource_unavailable'].includes(err.message)
+      ['appointment_overlap', 'staff_unavailable', 'resource_unavailable', 'closed_day'].includes(
+        err.message,
+      )
     ) {
       throw new Conflict('slot_taken');
     }

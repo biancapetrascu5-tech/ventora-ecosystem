@@ -378,7 +378,8 @@ export async function createClassSessionsInOrg(
         const pg = err as PgError;
         if (
           pg?.code === '23P01' ||
-          (err instanceof Conflict && err.message === 'staff_unavailable')
+          (err instanceof Conflict &&
+            (err.message === 'staff_unavailable' || err.message === 'closed_day'))
         ) {
           throw new Conflict(`class_session_unavailable:${n}`);
         }

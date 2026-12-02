@@ -485,3 +485,17 @@ export {
   STRIPE_CONNECT_PATHS,
 } from './stripe-connect';
 export type { StripeConnection, StripeConnectionStatus } from './stripe-connect';
+// Lot B.10b: the location's week and the days off (BookingLocations S150, BookingClosures S150)
+export {
+  getLocationSchedule,
+  listLocationSchedules,
+  setLocationSchedule,
+  listClosures,
+  createClosure,
+  updateClosure,
+  archiveClosure,
+  countClosureAppointments,
+} from './closures';
+export type { ClosureFields, LocationScheduleParams, SetLocationScheduleParams } from './closures';
+export { CLOSURE_LIMITS } from '../server/closures';
+export type { Closure, LocationSchedule } from '../server/closures';

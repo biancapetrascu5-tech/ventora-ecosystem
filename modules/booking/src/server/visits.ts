@@ -181,7 +181,9 @@ function stepConflict(n: number, err: unknown): never {
   if (
     pg?.code === '23P01' ||
     (err instanceof Conflict &&
-      (err.message === 'staff_unavailable' || err.message === 'resource_unavailable'))
+      (err.message === 'staff_unavailable' ||
+        err.message === 'resource_unavailable' ||
+        err.message === 'closed_day'))
   ) {
     throw new Conflict(`visit_step_unavailable:${n}`);
   }
