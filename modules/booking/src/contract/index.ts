@@ -523,3 +523,21 @@ export type {
   DepositSettings,
   SettleOutcome,
 } from './deposits';
+// Lot B.22c: the late-cancellation and no-show fees; the refunds to the card
+export {
+  getFeeSettings,
+  setFeeSettings,
+  chargeAppointmentFee,
+  FEE_LIMITS,
+  feeAmount,
+} from './fees';
+export type {
+  ChargeAppointmentFeeParams,
+  FeeChoice,
+  FeeKind,
+  FeeOutcome,
+  FeeSetting,
+  FeeSettingParams,
+  FeeSettings,
+  SetFeeSettingsParams,
+} from './fees';
