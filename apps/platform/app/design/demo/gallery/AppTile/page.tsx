@@ -11,10 +11,10 @@ const noop = () => {};
 const L = APPTILE_RO;
 const OWNER = 'Bianca Petrașcu';
 const D = {
-  booking: 'Programări, calendar și reamintiri.',
-  crm: 'Clienți, istoric și oportunități.',
-  hr: 'Echipă, prezență și concedii.',
-  finance: 'Facturi, scadențe și restanțe.',
+  booking: 'Programări, calendare și reamintiri, mereu organizate..',
+  crm: 'Clienți, contacte și oportunități, într-un singur loc..',
+  hr: 'Angajați, concedii și informații de echipă, organizate..',
+  finance: 'Facturi, plăți și bugete, cu o imagine clară..',
 };
 const Lab = ({ children }: { children: React.ReactNode }) => (
   <p className={`caption ${f.lab}`}>{children}</p>
@@ -43,7 +43,7 @@ function Set() {
         <AppTile app="marketing" access="notInPlan" onWriteUs={noop} labels={L} />
         <AppTile app="projects" access="notInRole" labels={L} />
       </div>
-      <Lab>Layout „row” · Alte aplicații Ventora Systems</Lab>
+      <Lab>Layout „row” · Descoperă mai mult din Ventora Systems</Lab>
       <div
         className={f.sheetlike}
         style={{
@@ -84,7 +84,7 @@ function Set() {
         <AppTile
           layout="icon"
           app="contracts"
-          description="Contracte, semnături și termene."
+          description="Contracte, termene și obligații, mereu la îndemână.."
           onOpen={noop}
           labels={L}
         />

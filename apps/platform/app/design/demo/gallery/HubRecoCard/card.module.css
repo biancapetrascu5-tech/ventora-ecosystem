@@ -1,0 +1,7 @@
+/* .x-body din preview.html (HubMyRecommendations) */
+.body {
+  padding: 0 0 var(--space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
