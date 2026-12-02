@@ -25,7 +25,8 @@
       "online": "Rezervări online",
       "messages": "Messages",
       "payments": "Paiements et acompte",
-      "promo": "Promotions"
+      "promo": "Promotions",
+      "locations": "Établissements"
     }
   },
   "services": {
@@ -592,7 +593,8 @@
       "who": "Avec qui",
       "when": "Quand",
       "price": "Prix",
-      "none": "—"
+      "none": "—",
+      "where": "Où"
     },
     "book": "Réserver",
     "bookAt": "Réserver · {time}",
@@ -620,7 +622,8 @@
       "serviceArchived": "La prestation a été archivée entre-temps.",
       "phoneTaken": "Un client avec ce téléphone existe déjà. Cherchez-le dans la liste.",
       "limit": "Vous avez atteint la limite de rendez-vous du mois.",
-      "anyTaken": "Plus personne n'est libre à cette heure. Choisissez une autre heure."
+      "anyTaken": "Plus personne n'est libre à cette heure. Choisissez une autre heure.",
+      "closedDay": "Aucun rendez-vous possible ce jour-là."
     },
     "overlap": {
       "title": "{name} a déjà un rendez-vous à {time}",
@@ -1304,7 +1307,10 @@
       "errCount": "Vous avez déjà ajouté 5 photos à ce rendez-vous. Supprimez-en une pour en ajouter une autre.",
       "retry": "Réessayer",
       "privacy": "Seul le salon voit la photo ; elle est supprimée 30 jours après le rendez-vous."
-    }
+    },
+    "closedTitle": "Fermé ce jour-là",
+    "closedBody": "{reason}. Choisissez un autre jour.",
+    "closedBodyNoReason": "Choisissez un autre jour."
   },
   "manage": {
     "title": "Votre rendez-vous",
@@ -1407,8 +1413,59 @@
   "locations": {
     "pub": {
       "title": "Choisissez le salon",
-      "hours": "Aujourd’hui : {hours}"
-    }
+      "hours": "Aujourd’hui : {hours}",
+      "closedToday": "Fermé aujourd’hui"
+    },
+    "label": "Établissement",
+    "all": "Tous les établissements",
+    "title": "Établissements",
+    "lead": "Chaque établissement a son adresse, ses horaires et son équipe. Les clients choisissent l’établissement sur la page de réservation.",
+    "add": "Nouvel établissement",
+    "col": {
+      "name": "Établissement",
+      "address": "Adresse",
+      "hours": "Horaires",
+      "team": "Équipe"
+    },
+    "team": {
+      "one": "1 membre",
+      "few": "{n} membres",
+      "many": "{n} membres"
+    },
+    "editTitle": "Modifier l’établissement",
+    "name": "Nom de l’établissement",
+    "nameHelp": "C’est ainsi que les clients le voient. Par exemple : Centre, Turnișor.",
+    "address": "Adresse",
+    "phone": "Téléphone de l’établissement",
+    "hours": "Horaires de l’établissement",
+    "members": "Qui travaille ici",
+    "membersHelp": "Un membre peut travailler dans plusieurs établissements, des jours différents. Les jours se choisissent dans Planning de l’équipe.",
+    "days": "{days} ici",
+    "memberOther": "{days} à {location}",
+    "pickerNote": "Les membres du calendrier sont ceux qui travaillent aujourd’hui à {location}.",
+    "newNote": "La liste des membres et les heures libres sont celles de {location}.",
+    "sched": {
+      "where": "Où"
+    },
+    "twoPlaces": "Un même membre ne peut pas être dans deux établissements le même jour à la même heure.",
+    "phoneHelp": "Avec l’indicatif du pays. Sinon, la page publique affiche le numéro de l’entreprise.",
+    "phonePh": "+33 6 xx xx xx xx",
+    "phoneErr": "Saisissez le numéro avec l’indicatif du pays, par exemple +40 722 123 456.",
+    "sameHours": "Comme les horaires de l’entreprise",
+    "sameHoursHelp": "Les horaires de l’entreprise se modifient dans Paramètres › Général. Désactivez pour donner d’autres horaires à l’établissement.",
+    "ownHours": "Horaires propres",
+    "bizHours": "Horaires de l’entreprise",
+    "hoursErr": "L’heure de fermeture doit être après l’heure d’ouverture.",
+    "closed": "Fermé",
+    "save": "Enregistrer",
+    "nameErr": "Saisissez le nom de l’établissement.",
+    "addressErr": "Saisissez l’adresse de l’établissement.",
+    "saveErr": {
+      "failed": "Impossible d’enregistrer l’établissement. Rien n’a été modifié.",
+      "limit": "Vous avez atteint le nombre d’établissements de votre abonnement.",
+      "forbidden": "Seuls le propriétaire et les administrateurs peuvent modifier les établissements."
+    },
+    "saved": "Établissement enregistré"
   },
   "forms": {
     "pub": {
@@ -1540,5 +1597,46 @@
     },
     "retry": "Réessayer",
     "open": "Ouvrir la fiche"
+  },
+  "closures": {
+    "title": "Jours de fermeture",
+    "lead": "Jours fériés, congés ou jours où l’entreprise ou un établissement est fermé. Aucune réservation n’est possible ces jours-là, ni en ligne ni depuis l’agenda.",
+    "add": "Ajouter des jours de fermeture",
+    "upcoming": "À venir",
+    "past": "Passés",
+    "col": {
+      "when": "Période",
+      "where": "Où",
+      "reason": "Motif"
+    },
+    "whereAll": "Toute l’entreprise",
+    "daysOne": "1 jour",
+    "daysFew": "{n} jours",
+    "daysMany": "{n} jours",
+    "newTitle": "Nouveaux jours de fermeture",
+    "editTitle": "Modifier les jours de fermeture",
+    "from": "Du",
+    "to": "Au (inclus)",
+    "toHelp": "Pour un seul jour, choisissez la même date.",
+    "where": "Où",
+    "reason": "Motif",
+    "reasonPh": "Par exemple : Noël, congés d’été",
+    "reasonHelp": "Facultatif, 60 caractères maximum. Les clients voient « Fermé » et le motif, si vous l’indiquez.",
+    "save": "Enregistrer",
+    "remove": "Supprimer",
+    "conflictTitle": "Vous avez {n} rendez-vous ces jours-là",
+    "conflictBody": "Ils ne sont pas annulés automatiquement. Déplacez-les ou annulez-les ; les clients reçoivent le message habituel.",
+    "conflictOpen": "Voir les rendez-vous",
+    "errOrder": "La date de fin doit être le même jour ou après la date de début.",
+    "errOverlap": "Chevauche « {reason} » ({range}). Modifiez la période ou l’existante.",
+    "emptyTitle": "Aucun jour de fermeture",
+    "emptyBody": "Ajoutez à l’avance les jours fériés et les congés pour que personne ne puisse réserver ces jours-là.",
+    "errorTitle": "Impossible d’enregistrer les jours de fermeture",
+    "errorBody": "Rien n’a changé. Réessayez dans quelques secondes.",
+    "saved": "Jours de fermeture enregistrés",
+    "removeTitle": "Supprimer les jours de fermeture « {reason} » ?",
+    "removeBody": "Les réservations seront à nouveau possibles pour {range}, selon les horaires habituels.",
+    "closedDay": "Fermé · {reason}",
+    "calNote": "Aucun rendez-vous possible ce jour-là."
   }
 }

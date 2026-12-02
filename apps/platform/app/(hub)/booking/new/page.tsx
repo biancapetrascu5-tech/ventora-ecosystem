@@ -25,6 +25,7 @@ export default async function BookingNewPage({ searchParams }: { searchParams: P
         staffId: one(q.staff),
         date: one(q.date),
         time: one(q.time),
+        locationId: one(q.location),
       }}
     />
   );

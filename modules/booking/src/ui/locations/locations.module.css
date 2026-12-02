@@ -1,0 +1,60 @@
+/* BookingLocations / BookingClosures (S150): preview.html .cx-col, .cx-rows.lh-rows, .lh-*. */
+
+.col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border: var(--border-width) solid var(--line);
+  border-radius: var(--radius-md);
+}
+.rows > li {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--border-width) solid var(--line);
+}
+.rows > li:last-child {
+  border-bottom: 0;
+}
+.rows.ro {
+  opacity: 0.8;
+}
+
+.day {
+  width: calc(var(--space-16) * 2.2);
+  flex: none;
+}
+
+.time {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.pair {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.picker {
+  width: 112px;
+}
+
+.err {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--danger);
+  margin: 0;
+}

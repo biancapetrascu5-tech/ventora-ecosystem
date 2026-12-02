@@ -52,6 +52,8 @@ export type NewStart = {
   staffId?: string;
   date?: string;
   time?: string;
+  /** BookingLocations S150: from the calendar of one location. */
+  locationId?: string;
 };
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -65,6 +67,28 @@ export function NewScreen({ initial, start }: { initial: NewPageData; start: New
   const ui = useTranslations('ui');
   const data = initial;
   const own = data.scope === 'own';
+
+  // BookingLocations S150 (frame 3): „Locație” first with several locations; the members and the
+  // free times are those of the chosen one (its members and those of every location)
+  const myLocation = data.staff.find((m) => m.id === data.myStaffId)?.locationId ?? null;
+  const pickLocation = data.locations.length > 1 && !(own && myLocation);
+  const firstLocation = (): string | null => {
+    if (data.locations.length === 0) return null;
+    if (own && myLocation) return myLocation;
+    const ids = data.locations.map((l) => l.id);
+    if (start.locationId && ids.includes(start.locationId)) return start.locationId;
+    const of = data.staff.find((m) => m.id === start.staffId)?.locationId;
+    if (of && ids.includes(of)) return of;
+    return data.locations.length > 1 ? ids[0]! : null;
+  };
+  const [locationId, setLocationId] = useState<string | null>(firstLocation);
+  const team = locationId
+    ? data.staff.filter((m) => m.locationId === locationId || m.locationId === null)
+    : data.staff;
+  const locationName = (id: string | null) => {
+    const l = data.locations.find((x) => x.id === id);
+    return l ? `${data.businessName} · ${l.name}` : null;
+  };
 
   const firstStaff = (): string | null => {
     if (own) return data.myStaffId;
@@ -144,21 +168,25 @@ export function NewScreen({ initial, start }: { initial: NewPageData; start: New
   useEffect(() => {
     if (!serviceId || !staffId || !date) return;
     let live = true;
-    void readNewSlots({ serviceId, staffId, date, durationMinutes: duration ?? undefined }).then(
-      (r) => {
-        if (!live) return;
-        const list = r.ok ? r.slots : [];
-        setSlots(list);
-        // a time that came with the link (calendar) or was picked stays only while it is free
-        setForm((f) =>
-          f.time && !list.some((s) => s.time === f.time && s.available) ? { ...f, time: null } : f,
-        );
-      },
-    );
+    void readNewSlots({
+      serviceId,
+      staffId,
+      date,
+      durationMinutes: duration ?? undefined,
+      locationId: locationId ?? undefined,
+    }).then((r) => {
+      if (!live) return;
+      const list = r.ok ? r.slots : [];
+      setSlots(list);
+      // a time that came with the link (calendar) or was picked stays only while it is free
+      setForm((f) =>
+        f.time && !list.some((s) => s.time === f.time && s.available) ? { ...f, time: null } : f,
+      );
+    });
     return () => {
       live = false;
     };
-  }, [serviceId, staffId, date, duration]);
+  }, [serviceId, staffId, date, duration, locationId]);
 
   const change = (patch: Partial<NewForm>) => {
     if ('serviceId' in patch || 'staffId' in patch || 'date' in patch) {
@@ -199,6 +227,7 @@ export function NewScreen({ initial, start }: { initial: NewPageData; start: New
       durationMinutes: duration ?? undefined,
       ...(form.newClient ? { newClient: form.newClient } : { clientId: form.clientId! }),
       note: form.note,
+      locationId: locationId ?? undefined,
     });
     setSaving(false);
     if (!r.ok) {
@@ -212,6 +241,7 @@ export function NewScreen({ initial, start }: { initial: NewPageData; start: New
           staffId: form.staffId!,
           date: form.date!,
           durationMinutes: duration ?? undefined,
+          locationId: locationId ?? undefined,
         }).then((x) => setSlots(x.ok ? x.slots : []));
       } else if (r.error === 'limit') void openLimit();
       else setFailure(r.error);
@@ -255,7 +285,30 @@ export function NewScreen({ initial, start }: { initial: NewPageData; start: New
             : undefined
         }
         services={data.services}
-        staff={own ? data.staff.filter((m) => m.id === data.myStaffId) : data.staff}
+        staff={own ? data.staff.filter((m) => m.id === data.myStaffId) : team}
+        location={
+          pickLocation
+            ? {
+                options: data.locations.map((l) => ({
+                  value: l.id,
+                  label: `${data.businessName} · ${l.name}`,
+                  description: l.address ?? undefined,
+                })),
+                value: locationId,
+                name: locationName(locationId),
+                onChange: (id) => {
+                  setLocationId(id);
+                  const stays =
+                    form.staffId === 'any' ||
+                    data.staff.some(
+                      (m) =>
+                        m.id === form.staffId && (m.locationId === id || m.locationId === null),
+                    );
+                  change(stays ? { time: null, date: form.date } : { staffId: null, time: null });
+                },
+              }
+            : undefined
+        }
         terms={data.terms}
         anyAllowed={!own}
         form={form}

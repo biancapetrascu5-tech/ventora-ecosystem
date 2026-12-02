@@ -25,7 +25,8 @@
       "online": "Rezervări online",
       "messages": "Messages",
       "payments": "Payments and deposit",
-      "promo": "Promotions"
+      "promo": "Promotions",
+      "locations": "Locations"
     }
   },
   "services": {
@@ -592,7 +593,8 @@
       "who": "With whom",
       "when": "When",
       "price": "Price",
-      "none": "—"
+      "none": "—",
+      "where": "Where"
     },
     "book": "Book",
     "bookAt": "Book · {time}",
@@ -620,7 +622,8 @@
       "serviceArchived": "The service was archived meanwhile.",
       "phoneTaken": "A client with this phone already exists. Search for them in the list.",
       "limit": "You've reached this month's appointment limit.",
-      "anyTaken": "Nobody is free at the chosen time any more. Choose another time."
+      "anyTaken": "Nobody is free at the chosen time any more. Choose another time.",
+      "closedDay": "No bookings can be made on this day."
     },
     "overlap": {
       "title": "{name} already has an appointment at {time}",
@@ -1304,7 +1307,10 @@
       "errCount": "You’ve already added 5 photos to this appointment. Remove one to add another.",
       "retry": "Try again",
       "privacy": "Only the salon sees the photo; it’s deleted 30 days after the appointment."
-    }
+    },
+    "closedTitle": "Closed on this day",
+    "closedBody": "{reason}. Please choose another day.",
+    "closedBodyNoReason": "Please choose another day."
   },
   "manage": {
     "title": "Your appointment",
@@ -1407,8 +1413,59 @@
   "locations": {
     "pub": {
       "title": "Choose the salon",
-      "hours": "Today: {hours}"
-    }
+      "hours": "Today: {hours}",
+      "closedToday": "Closed today"
+    },
+    "label": "Location",
+    "all": "All locations",
+    "title": "Locations",
+    "lead": "Each location has its own address, hours and team. Clients choose the location on the booking page.",
+    "add": "New location",
+    "col": {
+      "name": "Location",
+      "address": "Address",
+      "hours": "Hours",
+      "team": "Team"
+    },
+    "team": {
+      "one": "1 member",
+      "few": "{n} members",
+      "many": "{n} members"
+    },
+    "editTitle": "Edit location",
+    "name": "Location name",
+    "nameHelp": "This is how clients see it. For example: Centre, Turnișor.",
+    "address": "Address",
+    "phone": "Location phone",
+    "hours": "Location hours",
+    "members": "Who works here",
+    "membersHelp": "A member can work in several locations, on different days. You choose the days in Team schedule.",
+    "days": "{days} here",
+    "memberOther": "{days} at {location}",
+    "pickerNote": "The members in the calendar are those working today at {location}.",
+    "newNote": "The member list and free times are those of {location}.",
+    "sched": {
+      "where": "Where"
+    },
+    "twoPlaces": "The same member can’t be in two locations on the same day at the same time.",
+    "phoneHelp": "With the country code. Without it, the public page shows the business’s phone.",
+    "phonePh": "+44 7xxx xxx xxx",
+    "phoneErr": "Enter the number with the country code, for example +40 722 123 456.",
+    "sameHours": "Same as the business hours",
+    "sameHoursHelp": "You change the business hours in Settings › General. Turn this off to give the location its own hours.",
+    "ownHours": "Own hours",
+    "bizHours": "Business hours",
+    "hoursErr": "Closing time must be after opening time.",
+    "closed": "Closed",
+    "save": "Save",
+    "nameErr": "Enter the location name.",
+    "addressErr": "Enter the location address.",
+    "saveErr": {
+      "failed": "We couldn’t save the location. Nothing was changed.",
+      "limit": "You’ve reached the number of locations in your plan.",
+      "forbidden": "Only the owner and admins can change locations."
+    },
+    "saved": "Location saved"
   },
   "forms": {
     "pub": {
@@ -1540,5 +1597,46 @@
     },
     "retry": "Try again",
     "open": "Open profile"
+  },
+  "closures": {
+    "title": "Days off",
+    "lead": "Holidays, leave or days when the business or a location is closed. No bookings can be made on these days, online or from the calendar.",
+    "add": "Add days off",
+    "upcoming": "Upcoming",
+    "past": "Past",
+    "col": {
+      "when": "Dates",
+      "where": "Where",
+      "reason": "Reason"
+    },
+    "whereAll": "Whole business",
+    "daysOne": "1 day",
+    "daysFew": "{n} days",
+    "daysMany": "{n} days",
+    "newTitle": "New days off",
+    "editTitle": "Edit days off",
+    "from": "From",
+    "to": "To (inclusive)",
+    "toHelp": "For a single day, choose the same date.",
+    "where": "Where",
+    "reason": "Reason",
+    "reasonPh": "For example: Christmas, Summer leave",
+    "reasonHelp": "Optional, up to 60 characters. Clients see “Closed” and the reason, if you add one.",
+    "save": "Save",
+    "remove": "Delete",
+    "conflictTitle": "You have {n} bookings on these days",
+    "conflictBody": "They are not cancelled automatically. Move or cancel them, and clients get the usual message.",
+    "conflictOpen": "See bookings",
+    "errOrder": "The end date must be the same day as or after the start date.",
+    "errOverlap": "Overlaps with “{reason}” ({range}). Change the dates or edit the existing one.",
+    "emptyTitle": "No days off",
+    "emptyBody": "Add holidays and leave in advance so nobody can book on those days.",
+    "errorTitle": "We couldn’t save the days off",
+    "errorBody": "Nothing has changed. Try again in a few seconds.",
+    "saved": "Days off saved",
+    "removeTitle": "Delete the days off “{reason}”?",
+    "removeBody": "Bookings can be made again for {range}, following the usual hours.",
+    "closedDay": "Closed · {reason}",
+    "calNote": "No bookings can be made on this day."
   }
 }

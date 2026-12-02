@@ -49,7 +49,17 @@ export function CalendarScreen({ initial }: { initial: CalendarPageData }) {
   const [view, setView] = useState<CalendarView | null>(null);
   const shown: CalendarView = view ?? (mode === 'desktop' ? 'res' : 'day');
   const [date, setDate] = useState(initial.today);
-  const [staffId, setStaffId] = useState(initial.staff[0]?.id);
+  // BookingLocations S150 (frames 1–2): with several locations, the calendar of one of them; its
+  // columns are the members who work there (and those of every location)
+  const many = initial.locations.length > 1;
+  const [locationId, setLocationId] = useState(many ? initial.locations[0]!.id : null);
+  const teamOf = (loc: string | null) =>
+    loc
+      ? initial.staff.filter((m) => m.locationId === loc || m.locationId === null)
+      : initial.staff;
+  const team = useMemo(() => teamOf(locationId), [locationId]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [staffId, setStaffId] = useState(team[0]?.id);
+  const lt = useTranslations('booking.closures');
   const [range, setRange] = useState<CalendarRangeData>(initial.week);
   const [clock, setClock] = useState({ today: initial.today, now: initial.now });
   const [failed, setFailed] = useState(false);
@@ -119,12 +129,25 @@ export function CalendarScreen({ initial }: { initial: CalendarPageData }) {
     });
   };
 
+  const location = initial.locations.find((l) => l.id === locationId) ?? null;
   const openOf = (iso: string) =>
-    initial.business.find((b) => b.weekday === weekdayOf(iso))?.open ?? null;
-  const staffById = useMemo(() => new Map(initial.staff.map((m) => [m.id, m])), [initial.staff]);
+    (location?.week ?? initial.business).find((b) => b.weekday === weekdayOf(iso))?.open ?? null;
+  // BookingClosures S150: a day off of the business or of this location
+  const closureOn = (iso: string) =>
+    initial.closures.find(
+      (x) =>
+        x.startsOn <= iso &&
+        iso <= x.endsOn &&
+        (x.locationId === null || locationId === null || x.locationId === locationId),
+    ) ?? null;
+  const staffById = useMemo(() => new Map(team.map((m) => [m.id, m])), [team]);
   const dayAppointments = range.appointments.filter((a) => a.date === date);
   const blockTitle = (b: CalendarBlock) => b.reason ?? t('block.default');
-  const closed = (iso: string) => (openOf(iso) ? undefined : t('closedDay'));
+  const closed = (iso: string) => {
+    const off = closureOn(iso);
+    if (off) return off.reason ? lt('closedDay', { reason: off.reason }) : t('closedDay');
+    return openOf(iso) ? undefined : t('closedDay');
+  };
 
   let columns: ScheduleColumn[];
   let columnOf: (item: { staffId: string; date: string }) => string | null;
@@ -141,7 +164,7 @@ export function CalendarScreen({ initial }: { initial: CalendarPageData }) {
       staffById.has(x.staffId) && days.includes(x.date) ? dayColumn(x.date) : null;
     minColumnWidth = mode === 'desktop' ? 120 : 100;
   } else if (shown === 'res') {
-    columns = initial.staff.map((m) => ({
+    columns = team.map((m) => ({
       id: m.id,
       label: m.name,
       sub: roles.has(m.role) ? roles(m.role) : m.role,
@@ -244,7 +267,7 @@ export function CalendarScreen({ initial }: { initial: CalendarPageData }) {
   }
 
   let notice = null;
-  if (hint && !failed && shown !== 'week' && initial.staff.length > 0) {
+  if (hint && !failed && shown !== 'week' && team.length > 0) {
     // BookingStates „Calendar · indiciu la prima folosire”
     notice = <CalendarHint className={hs.hint} onDismiss={dismissHint} />;
   }
@@ -260,7 +283,7 @@ export function CalendarScreen({ initial }: { initial: CalendarPageData }) {
         }
       />
     );
-  } else if (initial.staff.length === 0) {
+  } else if (team.length === 0) {
     notice = <Notice tone="neutral" title={t('empty')} />;
   } else if (none) {
     const s = initial.services.find((x) => x.id === none);
@@ -287,7 +310,7 @@ export function CalendarScreen({ initial }: { initial: CalendarPageData }) {
             ? t('ff.desc', { service: service.name })
             : c.summary({
                 appointments: activeCount(dayAppointments),
-                staff: initial.staff.length,
+                staff: team.length,
                 isToday: date === clock.today,
                 open: openOf(date),
               })
@@ -300,7 +323,7 @@ export function CalendarScreen({ initial }: { initial: CalendarPageData }) {
         nowColumn={shown === 'week' && holdsToday ? dayColumn(clock.today) : undefined}
         height={shown === 'day' ? height - 60 : height}
         minColumnWidth={minColumnWidth}
-        staffOptions={initial.staff.map((m) => ({
+        staffOptions={team.map((m) => ({
           value: m.id,
           label: m.name,
           description: roles.has(m.role) ? roles(m.role) : m.role,
@@ -323,9 +346,28 @@ export function CalendarScreen({ initial }: { initial: CalendarPageData }) {
         onSlotClick={
           shown === 'week'
             ? undefined
-            : (col, time) => router.push(`/booking/new?staff=${col}&date=${date}&time=${time}`)
+            : (col, time) =>
+                router.push(
+                  `/booking/new?staff=${col}&date=${date}&time=${time}${locationId ? `&location=${locationId}` : ''}`,
+                )
         }
         notice={notice}
+        locations={
+          many
+            ? {
+                options: initial.locations.map((l) => ({
+                  value: l.id,
+                  label: `${initial.businessName} · ${l.name}`,
+                  description: l.address ?? undefined,
+                })),
+              }
+            : undefined
+        }
+        locationId={locationId ?? undefined}
+        onLocationChange={(id) => {
+          setLocationId(id);
+          setStaffId(teamOf(id)[0]?.id);
+        }}
       />
       <DialogTrigger isOpen={picking} onOpenChange={(o) => !o && setPicking(false)}>
         {picking ? (

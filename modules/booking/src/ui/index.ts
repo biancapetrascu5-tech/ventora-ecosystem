@@ -69,10 +69,13 @@ export {
   dayForm,
   dayInput,
   leaveDays,
+  minToTime,
+  timeToMin,
   validateDay,
   validateTimeOff,
   validateWeek,
   weekdayOfDate,
+  weekText,
   WEEKDAYS,
   type BusinessDayData,
   type DayError,
@@ -201,7 +204,7 @@ export {
   type WhenOption,
 } from './messages/MessageEditorDrawer';
 export { EmailPreview, type EmailPreviewData } from './messages/EmailPreview';
-export { SETTINGS_TABS_S127 } from './services/BookingSettingsHeader';
+export { SETTINGS_TABS_S127, SETTINGS_TABS_S150 } from './services/BookingSettingsHeader';
 export {
   TEMPLATE_LIMITS,
   TEMPLATE_VARS,
@@ -334,3 +337,26 @@ export {
   type QuestionErrors,
   type QuestionForm,
 } from './forms/FormQuestionDrawer';
+// BookingLocations / BookingClosures (S150; screen 7, lot C): Setări › Locații and „Zile libere”
+export {
+  BookingLocationsView,
+  LocationDrawer,
+  type BookingLocationsViewProps,
+  type LocationDayForm,
+  type LocationDrawerProps,
+  type LocationErrors,
+  type LocationForm,
+  type LocationsRow,
+} from './locations/BookingLocationsView';
+export {
+  BookingClosuresView,
+  ClosureDialog,
+  RemoveClosureDialog,
+  CLOSURE_REASON_MAX,
+  useClosureTexts,
+  type BookingClosuresViewProps,
+  type ClosureDialogProps,
+  type ClosureForm,
+  type ClosureFormError,
+  type ClosureRow,
+} from './locations/BookingClosuresView';

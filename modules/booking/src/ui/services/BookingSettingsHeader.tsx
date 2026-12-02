@@ -33,7 +33,15 @@ export const SETTINGS_TABS_S127 = [
   'payments',
   'promo',
 ] as const;
-export type SettingsTab = (typeof SETTINGS_TABS)[number] | (typeof SETTINGS_TABS_S127)[number];
+/**
+ * Screen 7, lot C: the tabs drawn in BookingLocations / BookingClosures (S150): „General”,
+ * „Locații”, „Servicii”, „Echipa”; the page title is the tab's („Locații”, „General”).
+ */
+export const SETTINGS_TABS_S150 = ['general', 'locations', 'services', 'team'] as const;
+export type SettingsTab =
+  | (typeof SETTINGS_TABS)[number]
+  | (typeof SETTINGS_TABS_S127)[number]
+  | (typeof SETTINGS_TABS_S150)[number];
 
 export function BookingSettingsHeader({
   mode,
@@ -41,7 +49,10 @@ export function BookingSettingsHeader({
   description,
   onTabChange,
   tabs = SETTINGS_TABS,
+  title,
 }: {
+  /** S150: the tab's name as the page title; „Setările EasyBook” by default. */
+  title?: string;
   mode: ScreenMode;
   tab?: SettingsTab;
   /** The tabs of the page's design (S127 for „Mesaje”). */
@@ -54,7 +65,7 @@ export function BookingSettingsHeader({
   const services = useTranslations('booking.services');
   return (
     <PageHeader
-      title={t('title')}
+      title={title ?? t('title')}
       description={
         mode === 'mobile' || description === null ? undefined : (description ?? services('lead'))
       }

@@ -452,7 +452,16 @@ export function PublicScreen({ slug, page }: { slug: string; page: PublicPageDat
   }
   if (step === 'time' && service) {
     const free = (slots ?? []).some((x) => x.available);
-    const state = !isClass && slots && !free ? (next === null ? 'none' : 'noday') : 'slots';
+    // BookingClosures S150: a day off of the business or of the chosen location
+    const closedDays = location?.closedDays ?? page.closedDays;
+    const closedOn = closedDays.find((x) => x.date === date) ?? null;
+    const state = closedOn
+      ? 'closed'
+      : !isClass && slots && !free
+        ? next === null
+          ? 'none'
+          : 'noday'
+        : 'slots';
     return (
       <PublicTimeStep
         {...frame}
@@ -465,10 +474,20 @@ export function PublicScreen({ slug, page }: { slug: string; page: PublicPageDat
             date: d,
             label: stripLabel(d, locale),
           })),
-          isDisabled: (d) => d > addDays(page.localToday, 29),
+          isDisabled: (d) =>
+            d > addDays(page.localToday, 29) || closedDays.some((x) => x.date === d),
           onDate: (d) => void loadDay(d),
         }}
         state={state}
+        closed={
+          closedOn
+            ? {
+                reason: closedOn.reason,
+                nextShort: next ? dayShort(next, locale) : null,
+                onNext: next ? () => void loadDay(next) : undefined,
+              }
+            : undefined
+        }
         slots={(slots ?? []).map((x) => ({ time: x.time, available: x.available }))}
         time={chosen?.time ?? null}
         onTime={pickSlot}

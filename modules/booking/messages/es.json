@@ -25,7 +25,8 @@
       "online": "Rezervări online",
       "messages": "Mensajes",
       "payments": "Pagos y señal",
-      "promo": "Promociones"
+      "promo": "Promociones",
+      "locations": "Locales"
     }
   },
   "services": {
@@ -592,7 +593,8 @@
       "who": "Con quién",
       "when": "Cuándo",
       "price": "Precio",
-      "none": "—"
+      "none": "—",
+      "where": "Dónde"
     },
     "book": "Reservar",
     "bookAt": "Reservar · {time}",
@@ -620,7 +622,8 @@
       "serviceArchived": "El servicio se ha archivado mientras tanto.",
       "phoneTaken": "Ya existe un cliente con este teléfono. Búscalo en la lista.",
       "limit": "Has alcanzado el límite de citas del mes.",
-      "anyTaken": "Ya no queda nadie libre a esa hora. Elige otra hora."
+      "anyTaken": "Ya no queda nadie libre a esa hora. Elige otra hora.",
+      "closedDay": "No se pueden hacer citas este día."
     },
     "overlap": {
       "title": "{name} ya tiene una cita a las {time}",
@@ -1304,7 +1307,10 @@
       "errCount": "Ya ha añadido 5 fotos a esta cita. Quite una para añadir otra.",
       "retry": "Reintentar",
       "privacy": "Solo el salón ve la foto; se borra 30 días después de la cita."
-    }
+    },
+    "closedTitle": "Cerrado este día",
+    "closedBody": "{reason}. Elija otro día.",
+    "closedBodyNoReason": "Elija otro día."
   },
   "manage": {
     "title": "Su cita",
@@ -1407,8 +1413,59 @@
   "locations": {
     "pub": {
       "title": "Elija el salón",
-      "hours": "Hoy: {hours}"
-    }
+      "hours": "Hoy: {hours}",
+      "closedToday": "Cerrado hoy"
+    },
+    "label": "Local",
+    "all": "Todos los locales",
+    "title": "Locales",
+    "lead": "Cada local tiene su dirección, horario y equipo. Los clientes eligen el local en la página de reservas.",
+    "add": "Nuevo local",
+    "col": {
+      "name": "Local",
+      "address": "Dirección",
+      "hours": "Horario",
+      "team": "Equipo"
+    },
+    "team": {
+      "one": "1 miembro",
+      "few": "{n} miembros",
+      "many": "{n} miembros"
+    },
+    "editTitle": "Editar local",
+    "name": "Nombre del local",
+    "nameHelp": "Así lo ven los clientes. Por ejemplo: Centro, Turnișor.",
+    "address": "Dirección",
+    "phone": "Teléfono del local",
+    "hours": "Horario del local",
+    "members": "Quién trabaja aquí",
+    "membersHelp": "Un miembro puede trabajar en varios locales, en días distintos. Los días se eligen en Horario del equipo.",
+    "days": "{days} aquí",
+    "memberOther": "{days} en {location}",
+    "pickerNote": "Los miembros del calendario son quienes trabajan hoy en {location}.",
+    "newNote": "La lista de miembros y las horas libres son las de {location}.",
+    "sched": {
+      "where": "Dónde"
+    },
+    "twoPlaces": "Un mismo miembro no puede estar en dos locales el mismo día a la misma hora.",
+    "phoneHelp": "Con el prefijo del país. Si no lo indica, la página pública muestra el teléfono del negocio.",
+    "phonePh": "+34 6xx xxx xxx",
+    "phoneErr": "Escriba el número con el prefijo del país, por ejemplo +40 722 123 456.",
+    "sameHours": "Igual que el horario del negocio",
+    "sameHoursHelp": "El horario del negocio se cambia en Ajustes › General. Desactívelo para dar al local otro horario.",
+    "ownHours": "Horario propio",
+    "bizHours": "Horario del negocio",
+    "hoursErr": "La hora de cierre debe ser posterior a la de apertura.",
+    "closed": "Cerrado",
+    "save": "Guardar",
+    "nameErr": "Escriba el nombre del local.",
+    "addressErr": "Escriba la dirección del local.",
+    "saveErr": {
+      "failed": "No hemos podido guardar el local. No se ha cambiado nada.",
+      "limit": "Ha alcanzado el número de locales de su suscripción.",
+      "forbidden": "Solo el propietario y los administradores pueden cambiar los locales."
+    },
+    "saved": "Local guardado"
   },
   "forms": {
     "pub": {
@@ -1540,5 +1597,46 @@
     },
     "retry": "Reintentar",
     "open": "Abrir ficha"
+  },
+  "closures": {
+    "title": "Días de cierre",
+    "lead": "Festivos, vacaciones o días en que el negocio o un local está cerrado. Esos días no se pueden hacer reservas, ni en línea ni desde el calendario.",
+    "add": "Añadir días de cierre",
+    "upcoming": "Próximos",
+    "past": "Pasados",
+    "col": {
+      "when": "Periodo",
+      "where": "Dónde",
+      "reason": "Motivo"
+    },
+    "whereAll": "Todo el negocio",
+    "daysOne": "1 día",
+    "daysFew": "{n} días",
+    "daysMany": "{n} días",
+    "newTitle": "Nuevos días de cierre",
+    "editTitle": "Editar días de cierre",
+    "from": "Desde",
+    "to": "Hasta (incluido)",
+    "toHelp": "Para un solo día, elija la misma fecha.",
+    "where": "Dónde",
+    "reason": "Motivo",
+    "reasonPh": "Por ejemplo: Navidad, vacaciones de verano",
+    "reasonHelp": "Opcional, máximo 60 caracteres. Los clientes ven «Cerrado» y el motivo, si lo indica.",
+    "save": "Guardar",
+    "remove": "Eliminar",
+    "conflictTitle": "Tiene {n} citas en estos días",
+    "conflictBody": "No se cancelan solas. Muévalas o cancélelas y los clientes recibirán el mensaje habitual.",
+    "conflictOpen": "Ver citas",
+    "errOrder": "La fecha de fin debe ser el mismo día o posterior a la de inicio.",
+    "errOverlap": "Se solapa con «{reason}» ({range}). Cambie el periodo o edite el existente.",
+    "emptyTitle": "Ningún día de cierre",
+    "emptyBody": "Añada con antelación los festivos y las vacaciones para que nadie pueda reservar esos días.",
+    "errorTitle": "No hemos podido guardar los días de cierre",
+    "errorBody": "No ha cambiado nada. Vuelva a intentarlo en unos segundos.",
+    "saved": "Días de cierre guardados",
+    "removeTitle": "¿Eliminar los días de cierre «{reason}»?",
+    "removeBody": "Se podrán volver a hacer reservas para {range}, según el horario habitual.",
+    "closedDay": "Cerrado · {reason}",
+    "calNote": "No se pueden hacer citas este día."
   }
 }

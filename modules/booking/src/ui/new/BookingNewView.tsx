@@ -7,6 +7,7 @@ import {
   Combobox,
   DatePicker,
   FormField,
+  Icon,
   Input,
   Notice,
   PageHeader,
@@ -21,6 +22,7 @@ import {
 } from '@ventora/ui';
 import type { ScreenMode } from '../services/BookingServicesView';
 import { amountText } from '../services/format';
+import sv from '../services/services.module.css';
 import {
   CLIENT_NAME_MAX,
   NOTE_MAX,
@@ -94,6 +96,18 @@ export type BookingNewViewProps = {
   saving?: boolean;
   onSubmit?: () => void;
   onCancel?: () => void;
+  /**
+   * BookingLocations (S150, frame 3): with several locations, „Locație” comes first; the members
+   * and the free times are then those of that location (the page passes them), and the summary
+   * starts with „Unde”.
+   */
+  location?: {
+    options: Array<{ value: string; label: string; description?: string }>;
+    value: string | null;
+    onChange?: (id: string) => void;
+    /** „Salon Aurora · Turnișor” in the summary and the note. */
+    name: string | null;
+  };
 };
 
 export function useNewTexts() {
@@ -122,6 +136,7 @@ export function useNewTexts() {
 export function BookingNewView(p: BookingNewViewProps) {
   const { t, locale, price, duration } = useNewTexts();
   const ui = useTranslations('ui');
+  const lt = useTranslations('booking.locations');
   const f = p.form;
   const set = (patch: Partial<NewForm>) => p.onChange?.(patch);
   const e = p.errors ?? {};
@@ -265,8 +280,32 @@ export function BookingNewView(p: BookingNewViewProps) {
       : undefined;
   const variable = !!terms && terms.durationMin !== terms.durationMax && !any;
 
+  const locationSection = p.location ? (
+    <SheetSection title={lt('label')}>
+      <div className={sv.stack}>
+        <FormField label={lt('label')} required>
+          <Select
+            value={p.location.value ?? undefined}
+            aria-label={lt('label')}
+            options={p.location.options}
+            onChange={(v) => p.location?.onChange?.(String(v))}
+          />
+        </FormField>
+        {p.location.name ? (
+          <div className={sv.xline}>
+            <Icon icon="info" size={16} />
+            <p className="body-small">
+              {lt('newNote', { location: p.location.name.split(' · ').pop() ?? '' })}
+            </p>
+          </div>
+        ) : null}
+      </div>
+    </SheetSection>
+  ) : null;
+
   const form = (
     <Sheet>
+      {locationSection}
       {p.start === 'client' && clientSection}
       <SheetSection title={t('sec.service')}>
         <div className={s.g2f}>
@@ -380,6 +419,12 @@ export function BookingNewView(p: BookingNewViewProps) {
     <div className={s.sumcard}>
       <p className="subheading">{t('sum.title')}</p>
       <dl className={s.kv}>
+        {p.location ? (
+          <>
+            <dt className="caption">{t('sum.where')}</dt>
+            <dd className="body">{p.location.name ?? dash}</dd>
+          </>
+        ) : null}
         <dt className="caption">{t('sum.client')}</dt>
         <dd className="body">{clientName ?? dash}</dd>
         <dt className="caption">{t('sum.service')}</dt>

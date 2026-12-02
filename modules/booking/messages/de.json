@@ -25,7 +25,8 @@
       "online": "Rezervări online",
       "messages": "Nachrichten",
       "payments": "Zahlungen und Anzahlung",
-      "promo": "Aktionen"
+      "promo": "Aktionen",
+      "locations": "Standorte"
     }
   },
   "services": {
@@ -592,7 +593,8 @@
       "who": "Mit wem",
       "when": "Wann",
       "price": "Preis",
-      "none": "—"
+      "none": "—",
+      "where": "Wo"
     },
     "book": "Buchen",
     "bookAt": "Buchen · {time}",
@@ -620,7 +622,8 @@
       "serviceArchived": "Die Leistung wurde inzwischen archiviert.",
       "phoneTaken": "Es gibt bereits einen Kunden mit dieser Telefonnummer. Suchen Sie ihn in der Liste.",
       "limit": "Sie haben das Terminlimit für diesen Monat erreicht.",
-      "anyTaken": "Zu dieser Uhrzeit ist niemand mehr frei. Wählen Sie eine andere Uhrzeit."
+      "anyTaken": "Zu dieser Uhrzeit ist niemand mehr frei. Wählen Sie eine andere Uhrzeit.",
+      "closedDay": "An diesem Tag sind keine Termine möglich."
     },
     "overlap": {
       "title": "{name} hat um {time} bereits einen Termin",
@@ -1304,7 +1307,10 @@
       "errCount": "Sie haben diesem Termin bereits 5 Fotos hinzugefügt. Entfernen Sie eines, um ein weiteres hinzuzufügen.",
       "retry": "Erneut versuchen",
       "privacy": "Nur der Salon sieht das Foto; es wird 30 Tage nach dem Termin gelöscht."
-    }
+    },
+    "closedTitle": "An diesem Tag geschlossen",
+    "closedBody": "{reason}. Bitte wählen Sie einen anderen Tag.",
+    "closedBodyNoReason": "Bitte wählen Sie einen anderen Tag."
   },
   "manage": {
     "title": "Ihr Termin",
@@ -1407,8 +1413,59 @@
   "locations": {
     "pub": {
       "title": "Wählen Sie den Salon",
-      "hours": "Heute: {hours}"
-    }
+      "hours": "Heute: {hours}",
+      "closedToday": "Heute geschlossen"
+    },
+    "label": "Standort",
+    "all": "Alle Standorte",
+    "title": "Standorte",
+    "lead": "Jeder Standort hat eigene Adresse, Öffnungszeiten und Team. Kunden wählen den Standort auf der Buchungsseite.",
+    "add": "Neuer Standort",
+    "col": {
+      "name": "Standort",
+      "address": "Adresse",
+      "hours": "Öffnungszeiten",
+      "team": "Team"
+    },
+    "team": {
+      "one": "1 Mitglied",
+      "few": "{n} Mitglieder",
+      "many": "{n} Mitglieder"
+    },
+    "editTitle": "Standort bearbeiten",
+    "name": "Name des Standorts",
+    "nameHelp": "So sehen Kunden ihn. Zum Beispiel: Zentrum, Turnișor.",
+    "address": "Adresse",
+    "phone": "Telefon des Standorts",
+    "hours": "Öffnungszeiten des Standorts",
+    "members": "Wer hier arbeitet",
+    "membersHelp": "Ein Mitglied kann an verschiedenen Tagen an mehreren Standorten arbeiten. Die Tage wählen Sie im Teamplan.",
+    "days": "{days} hier",
+    "memberOther": "{days} in {location}",
+    "pickerNote": "Im Kalender stehen die Mitglieder, die heute in {location} arbeiten.",
+    "newNote": "Mitgliederliste und freie Zeiten gelten für {location}.",
+    "sched": {
+      "where": "Wo"
+    },
+    "twoPlaces": "Ein Mitglied kann nicht am selben Tag zur selben Zeit an zwei Standorten sein.",
+    "phoneHelp": "Mit Ländervorwahl. Ohne sie zeigt die öffentliche Seite die Nummer des Unternehmens.",
+    "phonePh": "+49 15x xxxxxxx",
+    "phoneErr": "Geben Sie die Nummer mit Ländervorwahl ein, zum Beispiel +40 722 123 456.",
+    "sameHours": "Wie die Öffnungszeiten des Unternehmens",
+    "sameHoursHelp": "Die Öffnungszeiten des Unternehmens ändern Sie unter Einstellungen › Allgemein. Schalten Sie das aus, um dem Standort eigene Zeiten zu geben.",
+    "ownHours": "Eigene Zeiten",
+    "bizHours": "Öffnungszeiten des Unternehmens",
+    "hoursErr": "Die Schließzeit muss nach der Öffnungszeit liegen.",
+    "closed": "Geschlossen",
+    "save": "Speichern",
+    "nameErr": "Geben Sie den Namen des Standorts ein.",
+    "addressErr": "Geben Sie die Adresse des Standorts ein.",
+    "saveErr": {
+      "failed": "Der Standort konnte nicht gespeichert werden. Es wurde nichts geändert.",
+      "limit": "Sie haben die Anzahl der Standorte Ihres Abos erreicht.",
+      "forbidden": "Nur der Inhaber und die Admins können Standorte ändern."
+    },
+    "saved": "Standort gespeichert"
   },
   "forms": {
     "pub": {
@@ -1540,5 +1597,46 @@
     },
     "retry": "Erneut versuchen",
     "open": "Kundenkarte öffnen"
+  },
+  "closures": {
+    "title": "Schließtage",
+    "lead": "Feiertage, Urlaub oder Tage, an denen das Unternehmen oder ein Standort geschlossen ist. An diesen Tagen sind keine Buchungen möglich, weder online noch im Kalender.",
+    "add": "Schließtage hinzufügen",
+    "upcoming": "Kommende",
+    "past": "Vergangene",
+    "col": {
+      "when": "Zeitraum",
+      "where": "Wo",
+      "reason": "Grund"
+    },
+    "whereAll": "Gesamtes Unternehmen",
+    "daysOne": "1 Tag",
+    "daysFew": "{n} Tage",
+    "daysMany": "{n} Tage",
+    "newTitle": "Neue Schließtage",
+    "editTitle": "Schließtage bearbeiten",
+    "from": "Von",
+    "to": "Bis (einschließlich)",
+    "toHelp": "Für einen einzelnen Tag wählen Sie dasselbe Datum.",
+    "where": "Wo",
+    "reason": "Grund",
+    "reasonPh": "Zum Beispiel: Weihnachten, Sommerurlaub",
+    "reasonHelp": "Optional, höchstens 60 Zeichen. Kunden sehen „Geschlossen“ und den Grund, wenn Sie einen angeben.",
+    "save": "Speichern",
+    "remove": "Löschen",
+    "conflictTitle": "Sie haben {n} Termine an diesen Tagen",
+    "conflictBody": "Sie werden nicht automatisch storniert. Verschieben oder stornieren Sie sie; die Kunden erhalten die übliche Nachricht.",
+    "conflictOpen": "Termine ansehen",
+    "errOrder": "Das Enddatum muss am selben Tag oder nach dem Startdatum liegen.",
+    "errOverlap": "Überschneidet sich mit „{reason}“ ({range}). Ändern Sie den Zeitraum oder bearbeiten Sie den bestehenden.",
+    "emptyTitle": "Keine Schließtage",
+    "emptyBody": "Tragen Sie Feiertage und Urlaub rechtzeitig ein, damit an diesen Tagen niemand buchen kann.",
+    "errorTitle": "Die Schließtage konnten nicht gespeichert werden",
+    "errorBody": "Es wurde nichts geändert. Versuchen Sie es in ein paar Sekunden erneut.",
+    "saved": "Schließtage gespeichert",
+    "removeTitle": "Schließtage „{reason}“ löschen?",
+    "removeBody": "Für {range} sind wieder Buchungen nach den üblichen Zeiten möglich.",
+    "closedDay": "Geschlossen · {reason}",
+    "calNote": "An diesem Tag sind keine Termine möglich."
   }
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import {
   Button,
@@ -67,6 +68,13 @@ export type BookingCalendarViewProps = {
   onSlotClick?: (columnId: string, time: string) => void;
   /** A Notice above the grid (a load error, nobody in the calendar). */
   notice?: ReactNode;
+  /**
+   * BookingLocations (S150, frames 1–2): with several locations, the location's Select in the page
+   * header; the columns are then the members who work there.
+   */
+  locations?: { options: Array<{ value: string; label: string; description?: string }> };
+  locationId?: string;
+  onLocationChange?: (id: string) => void;
 };
 
 export function BookingCalendarView({
@@ -95,9 +103,13 @@ export function BookingCalendarView({
   onEventClick,
   onSlotClick,
   notice,
+  locations,
+  locationId,
+  onLocationChange,
 }: BookingCalendarViewProps) {
   const c = useCalendarTexts();
   const { t } = c;
+  const lt = useTranslations('booking.locations');
   const mobile = mode === 'mobile';
   const week = view === 'week';
   const dateText = week ? c.weekRange(date) : mobile ? c.dateShort(date) : c.dateLong(date);
@@ -160,10 +172,25 @@ export function BookingCalendarView({
         title={t('title')}
         description={mobile ? undefined : description}
         actions={
-          mobile && showFirstFree ? (
-            <Button size="sm" variant="secondary" icon="search" onPress={onFirstFree}>
-              {t('firstFree')}
-            </Button>
+          locations || (mobile && showFirstFree) ? (
+            <>
+              {locations ? (
+                <div className={mobile ? s.locpickM : s.locpick}>
+                  <Select
+                    size="sm"
+                    aria-label={lt('label')}
+                    value={locationId}
+                    onChange={(v) => onLocationChange?.(String(v))}
+                    options={locations.options}
+                  />
+                </div>
+              ) : null}
+              {mobile && showFirstFree && !locations ? (
+                <Button size="sm" variant="secondary" icon="search" onPress={onFirstFree}>
+                  {t('firstFree')}
+                </Button>
+              ) : null}
+            </>
           ) : null
         }
       />

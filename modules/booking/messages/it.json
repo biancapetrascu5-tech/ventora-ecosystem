@@ -25,7 +25,8 @@
       "online": "Rezervări online",
       "messages": "Messaggi",
       "payments": "Pagamenti e acconto",
-      "promo": "Promozioni"
+      "promo": "Promozioni",
+      "locations": "Sedi"
     }
   },
   "services": {
@@ -592,7 +593,8 @@
       "who": "Con chi",
       "when": "Quando",
       "price": "Prezzo",
-      "none": "—"
+      "none": "—",
+      "where": "Dove"
     },
     "book": "Prenota",
     "bookAt": "Prenota · {time}",
@@ -620,7 +622,8 @@
       "serviceArchived": "Il servizio è stato archiviato nel frattempo.",
       "phoneTaken": "Esiste già un cliente con questo telefono. Lo cerchi nella lista.",
       "limit": "Ha raggiunto il limite di appuntamenti del mese.",
-      "anyTaken": "All'orario scelto non è più libero nessuno. Scelga un altro orario."
+      "anyTaken": "All'orario scelto non è più libero nessuno. Scelga un altro orario.",
+      "closedDay": "In questo giorno non si possono fissare appuntamenti."
     },
     "overlap": {
       "title": "{name} ha già un appuntamento alle {time}",
@@ -1304,7 +1307,10 @@
       "errCount": "Ha già aggiunto 5 foto a questo appuntamento. Ne elimini una per aggiungerne un’altra.",
       "retry": "Riprova",
       "privacy": "La foto la vede solo il salone e viene cancellata 30 giorni dopo l’appuntamento."
-    }
+    },
+    "closedTitle": "Chiuso in questo giorno",
+    "closedBody": "{reason}. Scelga un altro giorno.",
+    "closedBodyNoReason": "Scelga un altro giorno."
   },
   "manage": {
     "title": "Il Suo appuntamento",
@@ -1407,8 +1413,59 @@
   "locations": {
     "pub": {
       "title": "Scelga il salone",
-      "hours": "Oggi: {hours}"
-    }
+      "hours": "Oggi: {hours}",
+      "closedToday": "Chiuso oggi"
+    },
+    "label": "Sede",
+    "all": "Tutte le sedi",
+    "title": "Sedi",
+    "lead": "Ogni sede ha indirizzo, orari e team propri. I clienti scelgono la sede sulla pagina di prenotazione.",
+    "add": "Nuova sede",
+    "col": {
+      "name": "Sede",
+      "address": "Indirizzo",
+      "hours": "Orari",
+      "team": "Team"
+    },
+    "team": {
+      "one": "1 membro",
+      "few": "{n} membri",
+      "many": "{n} membri"
+    },
+    "editTitle": "Modifica sede",
+    "name": "Nome della sede",
+    "nameHelp": "Così la vedono i clienti. Per esempio: Centro, Turnișor.",
+    "address": "Indirizzo",
+    "phone": "Telefono della sede",
+    "hours": "Orari della sede",
+    "members": "Chi lavora qui",
+    "membersHelp": "Un membro può lavorare in più sedi, in giorni diversi. I giorni si scelgono in Orari del team.",
+    "days": "{days} qui",
+    "memberOther": "{days} a {location}",
+    "pickerNote": "I membri nel calendario sono quelli che lavorano oggi a {location}.",
+    "newNote": "L’elenco dei membri e gli orari liberi sono quelli di {location}.",
+    "sched": {
+      "where": "Dove"
+    },
+    "twoPlaces": "Lo stesso membro non può essere in due sedi lo stesso giorno alla stessa ora.",
+    "phoneHelp": "Con il prefisso internazionale. Senza, la pagina pubblica mostra il numero dell’attività.",
+    "phonePh": "+39 3xx xxx xxxx",
+    "phoneErr": "Scriva il numero con il prefisso internazionale, per esempio +40 722 123 456.",
+    "sameHours": "Come l’orario dell’attività",
+    "sameHoursHelp": "L’orario dell’attività si cambia in Impostazioni › Generale. Lo disattivi per dare alla sede un orario diverso.",
+    "ownHours": "Orario proprio",
+    "bizHours": "Orario dell’attività",
+    "hoursErr": "L’ora di chiusura deve essere successiva all’ora di apertura.",
+    "closed": "Chiuso",
+    "save": "Salva",
+    "nameErr": "Scriva il nome della sede.",
+    "addressErr": "Scriva l’indirizzo della sede.",
+    "saveErr": {
+      "failed": "Non è stato possibile salvare la sede. Non è cambiato nulla.",
+      "limit": "Ha raggiunto il numero di sedi del Suo abbonamento.",
+      "forbidden": "Solo il titolare e gli amministratori possono modificare le sedi."
+    },
+    "saved": "Sede salvata"
   },
   "forms": {
     "pub": {
@@ -1540,5 +1597,46 @@
     },
     "retry": "Riprova",
     "open": "Apri la scheda"
+  },
+  "closures": {
+    "title": "Giorni di chiusura",
+    "lead": "Festività, ferie o giorni in cui l’attività o una sede è chiusa. In questi giorni non si possono fare prenotazioni, né online né dal calendario.",
+    "add": "Aggiungi giorni di chiusura",
+    "upcoming": "Prossimi",
+    "past": "Passati",
+    "col": {
+      "when": "Periodo",
+      "where": "Dove",
+      "reason": "Motivo"
+    },
+    "whereAll": "Tutta l’attività",
+    "daysOne": "1 giorno",
+    "daysFew": "{n} giorni",
+    "daysMany": "{n} giorni",
+    "newTitle": "Nuovi giorni di chiusura",
+    "editTitle": "Modifica i giorni di chiusura",
+    "from": "Dal",
+    "to": "Al (incluso)",
+    "toHelp": "Per un solo giorno, scelga la stessa data.",
+    "where": "Dove",
+    "reason": "Motivo",
+    "reasonPh": "Per esempio: Natale, ferie estive",
+    "reasonHelp": "Facoltativo, massimo 60 caratteri. I clienti vedono «Chiuso» e il motivo, se lo indica.",
+    "save": "Salva",
+    "remove": "Elimina",
+    "conflictTitle": "Ha {n} appuntamenti in questi giorni",
+    "conflictBody": "Non vengono annullati da soli. Li sposti o li annulli; i clienti ricevono il messaggio abituale.",
+    "conflictOpen": "Vedi gli appuntamenti",
+    "errOrder": "La data di fine deve essere lo stesso giorno o successiva a quella di inizio.",
+    "errOverlap": "Si sovrappone a «{reason}» ({range}). Cambi il periodo o modifichi quello esistente.",
+    "emptyTitle": "Nessun giorno di chiusura",
+    "emptyBody": "Aggiunga per tempo festività e ferie, così nessuno potrà prenotare in quei giorni.",
+    "errorTitle": "Non siamo riusciti a salvare i giorni di chiusura",
+    "errorBody": "Non è cambiato nulla. Riprovi tra qualche secondo.",
+    "saved": "Giorni di chiusura salvati",
+    "removeTitle": "Eliminare i giorni di chiusura «{reason}»?",
+    "removeBody": "Per {range} si potrà di nuovo prenotare, secondo l’orario abituale.",
+    "closedDay": "Chiuso · {reason}",
+    "calNote": "In questo giorno non si possono fissare appuntamenti."
   }
 }
