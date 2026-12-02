@@ -972,7 +972,8 @@
         "sampleClient": "Martin",
         "sampleFirst": "Anne",
         "samplePhone": "0722 123 456",
-        "sampleService": "coupe et coiffage"
+        "sampleService": "coupe et coiffage",
+        "sampleWhen": "{day} à {time}"
       },
       "sig": {
         "title": "Signature d’e-mail",
@@ -993,7 +994,16 @@
         "services": "Choisissez une prestation",
         "emailTitle": "Votre rendez-vous de demain",
         "emailCta": "Voir le rendez-vous"
-      }
+      },
+      "contact": {
+        "title": "Coordonnées de l’entreprise",
+        "lead": "Affichées sur la page de réservation et dans les messages aux clients."
+      },
+      "phone": "Téléphone",
+      "phoneHelp": "Avec l’indicatif du pays. Un établissement peut avoir son propre numéro dans EasyBook › Paramètres › Établissements.",
+      "phonePh": "+33 6 xx xx xx xx",
+      "phoneErr": "Saisissez le numéro avec l’indicatif du pays, par exemple +40 722 123 456.",
+      "phoneNone": "Sans téléphone, aucun numéro n’apparaît sur la page de réservation."
     }
   },
   "roles": {

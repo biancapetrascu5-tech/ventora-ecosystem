@@ -972,7 +972,8 @@
         "sampleClient": "Rossi",
         "sampleFirst": "Anna",
         "samplePhone": "0722 123 456",
-        "sampleService": "taglio e piega"
+        "sampleService": "taglio e piega",
+        "sampleWhen": "{day} alle {time}"
       },
       "sig": {
         "title": "Firma e-mail",
@@ -993,7 +994,16 @@
         "services": "Scelga il servizio",
         "emailTitle": "L’appuntamento di domani",
         "emailCta": "Vedi l’appuntamento"
-      }
+      },
+      "contact": {
+        "title": "Dati dell’attività",
+        "lead": "Compaiono nella pagina di prenotazione e nei messaggi ai clienti."
+      },
+      "phone": "Telefono",
+      "phoneHelp": "Con il prefisso internazionale. Una sede può avere il proprio numero in EasyBook › Impostazioni › Sedi.",
+      "phonePh": "+39 3xx xxx xxxx",
+      "phoneErr": "Scriva il numero con il prefisso internazionale, per esempio +40 722 123 456.",
+      "phoneNone": "Senza telefono, nella pagina di prenotazione non compare nessun numero."
     }
   },
   "roles": {

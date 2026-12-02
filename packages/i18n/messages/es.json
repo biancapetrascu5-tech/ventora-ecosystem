@@ -972,7 +972,8 @@
         "sampleClient": "García",
         "sampleFirst": "Ana",
         "samplePhone": "0722 123 456",
-        "sampleService": "corte y peinado"
+        "sampleService": "corte y peinado",
+        "sampleWhen": "{day} a las {time}"
       },
       "sig": {
         "title": "Firma de correo",
@@ -993,7 +994,16 @@
         "services": "Elija el servicio",
         "emailTitle": "Su cita de mañana",
         "emailCta": "Ver la cita"
-      }
+      },
+      "contact": {
+        "title": "Datos del negocio",
+        "lead": "Aparecen en la página de reservas y en los mensajes a tus clientes."
+      },
+      "phone": "Teléfono",
+      "phoneHelp": "Con el prefijo del país. Un local puede tener su propio teléfono en EasyBook › Ajustes › Locales.",
+      "phonePh": "+34 6xx xxx xxx",
+      "phoneErr": "Escribe el número con el prefijo del país, por ejemplo +40 722 123 456.",
+      "phoneNone": "Sin teléfono, no aparece ningún número en la página de reservas."
     }
   },
   "roles": {

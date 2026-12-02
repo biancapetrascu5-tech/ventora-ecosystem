@@ -972,7 +972,8 @@
         "sampleClient": "Müller",
         "sampleFirst": "Anna",
         "samplePhone": "0722 123 456",
-        "sampleService": "Schneiden und Föhnen"
+        "sampleService": "Schneiden und Föhnen",
+        "sampleWhen": "{day}, {time}"
       },
       "sig": {
         "title": "E-Mail-Signatur",
@@ -993,7 +994,16 @@
         "services": "Leistung wählen",
         "emailTitle": "Ihr Termin morgen",
         "emailCta": "Termin ansehen"
-      }
+      },
+      "contact": {
+        "title": "Unternehmensdaten",
+        "lead": "Erscheinen auf der Buchungsseite und in Nachrichten an Kunden."
+      },
+      "phone": "Telefon",
+      "phoneHelp": "Mit Ländervorwahl. Ein Standort kann in EasyBook › Einstellungen › Standorte eine eigene Nummer haben.",
+      "phonePh": "+49 15x xxxxxxx",
+      "phoneErr": "Geben Sie die Nummer mit Ländervorwahl ein, zum Beispiel +40 722 123 456.",
+      "phoneNone": "Ohne Telefon erscheint auf der Buchungsseite keine Nummer."
     }
   },
   "roles": {

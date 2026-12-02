@@ -43,6 +43,7 @@ import {
   VENTORA_ACCENT,
   VENTORA_PRIMARY,
 } from './contrast';
+import { phoneDigits, phoneInput, phoneValid } from './phone';
 import s from './brand.module.css';
 
 /*
@@ -93,8 +94,8 @@ function draftOf(b: BrandData['brand']): Draft {
   return {
     logoLightFileId: b.logoLightFileId,
     logoDarkFileId: b.logoDarkFileId,
-    primary: b.primaryColor ?? '',
-    accent: b.accentColor ?? '',
+    primary: (b.primaryColor ?? '').toUpperCase(),
+    accent: (b.accentColor ?? '').toUpperCase(),
     font: (b.font ?? 'modern') as Font,
     tone: b.tone as Tone,
     signature: b.emailSignature ?? '',
@@ -122,14 +123,26 @@ function imageSizeOf(file: File): Promise<{ w: number; h: number } | null> {
   });
 }
 
-export function BrandScreen({ data }: { data: BrandData }) {
+/** The gallery (/design/demo/gallery/HubBrand) opens the screen in one of the design's states. */
+export type BrandDemo = {
+  phone?: boolean;
+  /** S150 frames 10–12: the phone field's text, and its error shown as after „Salvează”. */
+  tel?: string;
+  telError?: boolean;
+  tab?: 'page' | 'email';
+  files?: UploadFile[];
+  toast?: boolean;
+};
+
+export function BrandScreen({ data, demo }: { data: BrandData; demo?: BrandDemo }) {
   const t = useTranslations('hub.brand');
   const biz = useTranslations('hub.business');
   const nav = useTranslations('hub.nav');
   const ui = useTranslations('ui');
   const up = useTranslations('ui.upload');
   const locale = useLocale();
-  const phone = useIsPhone();
+  const isPhone = useIsPhone();
+  const phone = demo?.phone ?? isPhone;
   const router = useRouter();
   const readOnly = !data.canEdit;
 
@@ -140,12 +153,22 @@ export function BrandScreen({ data }: { data: BrandData }) {
     light: data.logoLight,
     dark: data.logoDark,
   });
-  const [files, setFiles] = useState<UploadFile[]>([]);
+  const [files, setFiles] = useState<UploadFile[]>(demo?.files ?? []);
   const [busy, setBusy] = useState(false);
   const [removing, setRemoving] = useState<Variant | null>(null);
-  const [toast, setToast] = useState<{ tone: 'done' | 'danger'; title: string } | null>(null);
-  const [tab, setTab] = useState<'page' | 'email'>('page');
-  const [errors, setErrors] = useState<{ primary?: boolean; accent?: boolean; sig?: string }>({});
+  const [toast, setToast] = useState<{ tone: 'done' | 'danger'; title: string } | null>(
+    demo?.toast ? { tone: 'done', title: t('saved') } : null,
+  );
+  const [tab, setTab] = useState<'page' | 'email'>(demo?.tab ?? 'page');
+  const [errors, setErrors] = useState<{
+    primary?: boolean;
+    accent?: boolean;
+    sig?: string;
+    tel?: boolean;
+  }>(demo?.telError ? { tel: true } : {});
+  // S150: the business's phone, saved with the rest by „Salvează”
+  const [savedTel, setSavedTel] = useState(data.phone);
+  const [tel, setTel] = useState(demo?.tel ?? phoneInput(data.phone));
   const pick = useRef<HTMLInputElement>(null);
   const picking = useRef<Variant>('light');
 
@@ -262,23 +285,32 @@ export function BrandScreen({ data }: { data: BrandData }) {
     const invalid = {
       primary: draft.primary.trim() !== '' && !primary,
       accent: draft.accent.trim() !== '' && !accent,
+      tel: !phoneValid(tel),
     };
     setErrors(invalid);
-    if (invalid.primary || invalid.accent) return;
+    if (invalid.primary || invalid.accent || invalid.tel) return;
+    const nextTel = phoneDigits(tel) || null;
     setBusy(true);
-    const res = await saveBrand({
-      logoLightFileId: draft.logoLightFileId,
-      logoDarkFileId: draft.logoLightFileId ? draft.logoDarkFileId : null,
-      primaryColor: next.primary,
-      accentColor: next.accent,
-      font: draft.font === 'modern' ? null : draft.font,
-      tone: draft.tone,
-      emailSignature: draft.signature.trim() === '' ? null : draft.signature,
-    });
+    const res = await saveBrand(
+      {
+        logoLightFileId: draft.logoLightFileId,
+        logoDarkFileId: draft.logoLightFileId ? draft.logoDarkFileId : null,
+        primaryColor: next.primary,
+        accentColor: next.accent,
+        font: draft.font === 'modern' ? null : draft.font,
+        tone: draft.tone,
+        emailSignature: draft.signature.trim() === '' ? null : draft.signature,
+      },
+      nextTel === savedTel ? undefined : nextTel,
+    );
     setBusy(false);
     if (!res.ok) {
       if (res.reason === 'invalid' && res.field === 'emailSignature') {
         setErrors({ sig: t('sig.help') });
+        return;
+      }
+      if (res.reason === 'invalid' && res.field === 'phone') {
+        setErrors({ tel: true });
         return;
       }
       setToast({ tone: 'danger', title: biz('logo.uploadFailed') });
@@ -286,6 +318,10 @@ export function BrandScreen({ data }: { data: BrandData }) {
     }
     setSaved(res.brand);
     setDraft(draftOf(res.brand));
+    if (res.phone !== undefined) {
+      setSavedTel(res.phone);
+      setTel(phoneInput(res.phone));
+    }
     setToast({ tone: 'done', title: t('saved') });
     router.refresh();
   }
@@ -454,9 +490,42 @@ export function BrandScreen({ data }: { data: BrandData }) {
                   if (f) void uploadLogo(f);
                 }}
               />
-              <p className={`body-small ${s.m0} ${s.secondary}`}>
-                {`${biz('name')}: ${data.name} · ${biz('nameHelp')}`}
-              </p>
+            </div>
+          </SheetSection>
+
+          <SheetSection title={t('contact.title')} description={t('contact.lead')}>
+            <div className={s.contact}>
+              <FormField label={biz('name')} hint={biz('nameHelp')}>
+                <Input value={data.name} disabled readOnly />
+              </FormField>
+              <FormField
+                label={t('phone')}
+                isOptional
+                optionalLabel={ui('optional')}
+                hint={
+                  errors.tel
+                    ? undefined
+                    : phoneDigits(tel)
+                      ? t('phoneHelp')
+                      : `${t('phoneHelp')} ${t('phoneNone')}`
+                }
+                error={errors.tel ? t('phoneErr') : undefined}
+              >
+                <Input
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  icon="phone"
+                  placeholder={t('phonePh')}
+                  value={tel}
+                  isInvalid={errors.tel}
+                  disabled={readOnly}
+                  onChange={(e) => {
+                    setTel(e.target.value);
+                    if (errors.tel) setErrors((x) => ({ ...x, tel: false }));
+                  }}
+                />
+              </FormField>
             </div>
           </SheetSection>
 
@@ -665,7 +734,11 @@ function ColorField({
           title={t('lowTitle')}
           actions={
             readOnly ? undefined : (
-              <Button size="sm" variant="secondary" onPress={() => onChange(readableShade(hex!))}>
+              <Button
+                size="sm"
+                variant="secondary"
+                onPress={() => onChange(readableShade(hex!).toUpperCase())}
+              >
                 {t('fix', { hex: readableShade(hex!).toUpperCase() })}
               </Button>
             )
@@ -698,17 +771,16 @@ const brandStyle = (look: Look): CSSProperties =>
 const barStyle = (look: Look): CSSProperties =>
   look.accent ? { borderTopColor: look.accent } : {};
 
-/** „mâine, la 10:00” in the person's language, for the examples. */
+/** „joi, la 10:00” (tomorrow's weekday) in the person's language, for the examples. */
 function useTomorrowAtTen(): string {
   const locale = useLocale();
+  const t = useTranslations('hub.brand.tone');
   const d = new Date();
   d.setDate(d.getDate() + 1);
   d.setHours(10, 0, 0, 0);
-  return new Intl.DateTimeFormat(locale, {
-    weekday: 'long',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(d);
+  const day = new Intl.DateTimeFormat(locale, { weekday: 'long' }).format(d);
+  const time = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(d);
+  return t('sampleWhen', { day, time });
 }
 
 function ToneExample({

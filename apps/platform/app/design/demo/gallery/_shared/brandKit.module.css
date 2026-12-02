@@ -1,0 +1,22 @@
+/* HubBrand / poza de profil în galerie: cadrul ține toast-ul (fixed) și dialogul peste ecran. */
+.frame {
+  position: relative;
+  height: 100%;
+  transform: translateZ(0);
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
+  z-index: 30;
+}
+
+.overlayPhone {
+  align-items: flex-end;
+  padding: 0;
+}

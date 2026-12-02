@@ -19,9 +19,11 @@ import { getSession, getUserImageFileId, setUserImage } from '@ventora/identity'
 import {
   getOrganizationBrand,
   getOrganizationCard,
+  getOrganizationPhone,
   resetOrganizationBrand,
   resolveOrgContext,
   saveOrganizationBrand,
+  setOrganizationPhone,
   type BrandPatch,
   type OrganizationBrand,
 } from '@ventora/organizations';
@@ -41,6 +43,8 @@ export type BrandData = {
   canEdit: boolean;
   /** The business's name (read only: „Pentru alt nume, scrie-ne.”). */
   name: string;
+  /** S150: the business's phone (E.164) or null; the public pages fall back to it. */
+  phone: string | null;
   /** Up to 3 bookable EasyBook services, for the preview of the booking page; [] without it. */
   services: string[];
   /** The logo addresses (`/brand/logo/<id>`), for the tiles and the preview. */
@@ -65,9 +69,10 @@ export async function readBrand(): Promise<BrandData | null> {
   try {
     const s = await session();
     const ctx = await tenant();
-    const [brand, card, services] = await Promise.all([
+    const [brand, card, phone, services] = await Promise.all([
       getOrganizationBrand(ctx.organizationId),
       getOrganizationCard(ctx.organizationId),
+      getOrganizationPhone({ organizationId: ctx.organizationId }),
       // the preview never blocks the page: without EasyBook (or its right), no service rows
       listServices({ sessionToken: s.token })
         .then((list) =>
@@ -82,6 +87,7 @@ export async function readBrand(): Promise<BrandData | null> {
       brand,
       canEdit: ctx.role === 'owner' || ctx.role === 'admin',
       name: card?.name ?? '',
+      phone,
       services,
       logoLight: brand.logoLightFileId ? `/brand/logo/${brand.logoLightFileId}` : null,
       logoDark: brand.logoDarkFileId ? `/brand/logo/${brand.logoDarkFileId}` : null,
@@ -152,11 +158,18 @@ export async function confirmLogo(fileId: string): Promise<LogoConfirm> {
 }
 
 export type SaveBrandResult =
-  | { ok: true; brand: OrganizationBrand }
+  | { ok: true; brand: OrganizationBrand; phone?: string | null }
   | { ok: false; reason: 'invalid' | 'forbidden' | 'error'; field?: string };
 
-/** „Salvează”: the changed fields; the replaced logos leave core/files. */
-export async function saveBrand(patch: BrandPatch): Promise<SaveBrandResult> {
+/**
+ * „Salvează”: the changed fields; the replaced logos leave core/files. `phone` (S150, „Datele
+ * afacerii”): undefined leaves it, null clears it; core/organizations checks the role and the
+ * format (+ and the country code) and refuses before anything of the brand is written.
+ */
+export async function saveBrand(
+  patch: BrandPatch,
+  phone?: string | null,
+): Promise<SaveBrandResult> {
   try {
     const s = await session();
     const ctx = await tenant();
@@ -173,9 +186,10 @@ export async function saveBrand(patch: BrandPatch): Promise<SaveBrandResult> {
       }
     }
     const org = await resolveOrgContext({ userId: s.userId, organizationId: ctx.organizationId });
+    const savedPhone = phone === undefined ? undefined : await setOrganizationPhone(org, phone);
     const { brand, replacedLogoIds } = await saveOrganizationBrand(org, patch);
     await dropLogos(ctx.organizationId, replacedLogoIds);
-    return { ok: true, brand };
+    return savedPhone === undefined ? { ok: true, brand } : { ok: true, brand, phone: savedPhone };
   } catch (err) {
     if (err instanceof InvalidInput) return { ok: false, reason: 'invalid', field: err.field };
     if (err instanceof Forbidden) return { ok: false, reason: 'forbidden' };

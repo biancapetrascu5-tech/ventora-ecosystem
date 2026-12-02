@@ -972,7 +972,8 @@
         "sampleClient": "Smith",
         "sampleFirst": "Anna",
         "samplePhone": "0722 123 456",
-        "sampleService": "cut and style"
+        "sampleService": "cut and style",
+        "sampleWhen": "{day} at {time}"
       },
       "sig": {
         "title": "Email signature",
@@ -993,7 +994,16 @@
         "services": "Choose a service",
         "emailTitle": "Tomorrow’s appointment",
         "emailCta": "View appointment"
-      }
+      },
+      "contact": {
+        "title": "Business details",
+        "lead": "Shown on the booking page and in messages to clients."
+      },
+      "phone": "Phone",
+      "phoneHelp": "With the country code. A location can have its own phone in EasyBook › Settings › Locations.",
+      "phonePh": "+44 7xxx xxx xxx",
+      "phoneErr": "Enter the number with the country code, for example +40 722 123 456.",
+      "phoneNone": "Without a phone, no number appears on the booking page."
     }
   },
   "roles": {

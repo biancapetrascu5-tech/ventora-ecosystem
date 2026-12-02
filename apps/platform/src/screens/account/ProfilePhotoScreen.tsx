@@ -39,20 +39,32 @@ export type ProfilePhotoData = {
   org: { name: string; role: string; logo?: string } | null;
 };
 
-export function ProfilePhotoScreen({ data }: { data: ProfilePhotoData }) {
+/** The gallery (/design/demo/gallery/HubAccountPhoto) opens the screen in one of the design's states. */
+export type ProfilePhotoDemo = { phone?: boolean; files?: UploadFile[]; toast?: boolean };
+
+export function ProfilePhotoScreen({
+  data,
+  demo,
+}: {
+  data: ProfilePhotoData;
+  demo?: ProfilePhotoDemo;
+}) {
   const t = useTranslations('hub.account.photo');
   const nav = useTranslations('hub.nav');
   const biz = useTranslations('hub.business');
   const ui = useTranslations('ui');
   const up = useTranslations('ui.upload');
   const locale = useLocale();
-  const phone = useIsPhone();
+  const isPhone = useIsPhone();
+  const phone = demo?.phone ?? isPhone;
   const router = useRouter();
   const [photo, setPhoto] = useState(data.photo);
-  const [files, setFiles] = useState<UploadFile[]>([]);
+  const [files, setFiles] = useState<UploadFile[]>(demo?.files ?? []);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [toast, setToast] = useState<{ tone: 'done' | 'danger'; title: string } | null>(null);
+  const [toast, setToast] = useState<{ tone: 'done' | 'danger'; title: string } | null>(
+    demo?.toast ? { tone: 'done', title: t('saved') } : null,
+  );
   const pick = useRef<HTMLInputElement>(null);
 
   async function upload(file: File) {

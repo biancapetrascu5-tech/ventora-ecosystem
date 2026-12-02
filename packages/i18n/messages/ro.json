@@ -972,7 +972,8 @@
         "sampleClient": "Popescu",
         "sampleFirst": "Ana",
         "samplePhone": "0722 123 456",
-        "sampleService": "tuns și coafat"
+        "sampleService": "tuns și coafat",
+        "sampleWhen": "{day}, la {time}"
       },
       "sig": {
         "title": "Semnătura de e-mail",
@@ -993,7 +994,16 @@
         "services": "Alegeți serviciul",
         "emailTitle": "Programarea de mâine",
         "emailCta": "Vedeți programarea"
-      }
+      },
+      "contact": {
+        "title": "Datele afacerii",
+        "lead": "Apar pe pagina de rezervare și în mesajele către clienți."
+      },
+      "phone": "Telefon",
+      "phoneHelp": "Cu prefixul țării. O locație poate avea telefonul ei, în EasyBook › Setări › Locații.",
+      "phonePh": "+40 7xx xxx xxx",
+      "phoneErr": "Scrie numărul cu prefixul țării, de exemplu +40 722 123 456.",
+      "phoneNone": "Fără telefon, pe pagina de rezervare nu apare niciun număr."
     }
   },
   "roles": {
