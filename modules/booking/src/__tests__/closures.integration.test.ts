@@ -224,13 +224,15 @@ let staffOwner: string;
 let staffAdmin: string;
 let svc: string;
 
+// a new client each time (one active client per phone number)
+let phoneSeq = 100;
 const book = (staffMemberId: string, startsAt: Date, extra: object = {}) =>
   createAppointment({
     sessionToken: A.owner.token,
     id: uuid(),
     staffMemberId,
     serviceId: svc,
-    client: { name: 'Client B10b', phone: '+40719100001' },
+    client: { name: `Client B10b ${phoneSeq}`, phone: `+40719100${++phoneSeq}` },
     startsAt: iso(startsAt),
     ...extra,
   } as never);
