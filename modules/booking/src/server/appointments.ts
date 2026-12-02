@@ -23,6 +23,7 @@ import { reservePackageSession } from './packages';
 import { doesService, staffForService } from './staff-services';
 import { durationWithin, effectiveTermsFor, type EffectiveTerms } from './terms';
 import { staffDayIntervals, staffEligibility } from './staff';
+import { requireOpenAt, requireOpenDay } from './closures';
 import { isUuid, LIMITS } from './validation';
 import { SEND_TIMING_LIMITS, THANKS_WHEN, type ThanksWhen } from './send-timing';
 
@@ -599,16 +600,28 @@ export async function localSpan(
   return { date: r.d, endDate, startMin: r.sm, endMin, aligned: r.aligned };
 }
 
-/** D-B4-4 = a: the whole appointment inside one of the member's working intervals that day. */
+/**
+ * D-B4-4 = a: the whole appointment inside one of the member's working intervals that day.
+ * B.10b (S150): never on a day off of the business, of the member's location or of the booking's
+ * location (`locationId`) — Conflict('closed_day').
+ */
 export async function requireWithinSchedule(
   client: PoolClient,
   timeZone: string,
   staffMemberId: string,
   startsAt: Date,
   endsAt: Date,
+  locationId: string | null = null,
 ) {
   const span = await localSpan(client, timeZone, startsAt, endsAt);
   if (!span.aligned) throw new InvalidInput('startsAt', 'invalid');
+  const memberLocation = (
+    await client.query<{ location_id: string | null }>(
+      `SELECT location_id FROM booking.staff_member WHERE id = $1`,
+      [staffMemberId],
+    )
+  ).rows[0]?.location_id;
+  await requireOpenDay(client, span.date, [memberLocation ?? null, locationId]);
   if (span.endDate !== span.date) throw new Conflict('staff_unavailable');
   const intervals = await staffDayIntervals(client, staffMemberId, span.date);
   const inside = intervals.some((i) => i.startMin <= span.startMin && span.endMin <= i.endMin);
@@ -1376,6 +1389,13 @@ export async function createAppointmentInOrg(
       // B.2b (S129): a service nobody does can't be booked
       const doing = await tx(ctx, (client) => staffForService(client, serviceId), true);
       if (doing.length === 0) throw new Conflict('service_unassigned');
+      // B.10b (S150): a day off of the business or of the asked location says so
+      const zone = await getOrganizationTimeZone(ctx);
+      await tx(
+        ctx,
+        (client) => requireOpenAt(client, zone, startsAt, [requestedLocation ?? null]),
+        true,
+      );
       throw new Conflict('appointment_overlap');
     }
     candidates = await tx(
@@ -1435,6 +1455,7 @@ export async function createAppointmentInOrg(
           choice,
           startsAt,
           new Date(startsAt.getTime() + own * 60_000),
+          requestedLocation ?? null,
         );
       }
 
@@ -1500,7 +1521,14 @@ export async function createAppointmentInOrg(
         };
         try {
           if (choice === 'any') {
-            await requireWithinSchedule(client, timeZone, staffMemberId, startsAt, endsAt);
+            await requireWithinSchedule(
+              client,
+              timeZone,
+              staffMemberId,
+              startsAt,
+              endsAt,
+              locationId,
+            );
           }
           inserted = await insertRow(
             client,
@@ -1516,7 +1544,8 @@ export async function createAppointmentInOrg(
           // the member's time was taken; a resource with no free unit is the same for everyone
           const taken =
             (pg?.code === '23P01' && pg.hint !== 'resource') ||
-            (err instanceof Conflict && err.message === 'staff_unavailable');
+            (err instanceof Conflict &&
+              (err.message === 'staff_unavailable' || err.message === 'closed_day'));
           if (choice === 'any' && taken) {
             await client.query('ROLLBACK TO SAVEPOINT pick_staff');
             continue;
@@ -1734,7 +1763,7 @@ async function moveAppointment(
     ) {
       throw new Conflict('staff_not_for_service');
     }
-    await requireWithinSchedule(client, timeZone, staffMemberId, startsAt, endsAt);
+    await requireWithinSchedule(client, timeZone, staffMemberId, startsAt, endsAt, row.location_id);
     const { rows } = await client.query<AppointmentRow>(
       `UPDATE booking.appointment
           SET starts_at = $2, ends_at = $3, duration_minutes = $4, staff_member_id = $5,

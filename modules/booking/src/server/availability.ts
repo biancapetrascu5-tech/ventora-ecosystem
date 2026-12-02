@@ -297,7 +297,12 @@ async function load(
       const ids = staff.map((s) => s.id);
       const local = await staffLocalDays(
         client,
-        staff.map((s) => ({ id: s.id, scheduleMode: s.scheduleMode })),
+        // B.10b: a member of every location works, here, at the asked location (its week and days off)
+        staff.map((s) => ({
+          id: s.id,
+          scheduleMode: s.scheduleMode,
+          locationId: s.locationId ?? query.locationId ?? null,
+        })),
         from,
         to,
       );

@@ -1,5 +1,5 @@
 import type { PoolClient } from 'pg';
-import { readBusinessWeek } from './staff';
+import { readClosedDates, readScheduleWeek } from './closures';
 
 /* Lot B.11c — what the public pages show beyond the booking itself (decisions of the founder,
    14.11): the salon's phone („Sună la salon”, „Sunați la salon și vă găsim o oră: {phone}”, the
@@ -8,8 +8,12 @@ import { readBusinessWeek } from './staff';
    confirmation. Nothing the client did not see already: the phone and the hours are the salon's
    public details; the e-mail is the one the client typed. */
 
-/** „Azi”: the business's hours for today in its zone (per location: the lot after B.22). */
-export type TodayHours = { open: false } | { open: true; opensAt: string; closesAt: string };
+/**
+ * „Azi”: today's hours in the business's zone — of a location (its own week, or the business's;
+ * B.10b) or of the business — closed on a day off (BookingClosures, with its reason if any).
+ */
+export type TodayHours =
+  { open: false; reason?: string | null } | { open: true; opensAt: string; closesAt: string };
 
 const hhmm = (min: number) =>
   `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
@@ -24,11 +28,36 @@ export async function todayHours(
   client: PoolClient,
   timeZone: string,
   now = new Date(),
+  locationId: string | null = null,
 ): Promise<TodayHours> {
-  const week = await readBusinessWeek(client);
+  const date = new Intl.DateTimeFormat('en-CA', { timeZone }).format(now);
+  const closed = await readClosedDates(client, [locationId], date, date);
+  if (closed.has(date)) return { open: false, reason: closed.get(date) ?? null };
+  const week = await readScheduleWeek(client, locationId);
   const d = week.find((x) => x.weekday === weekdayIn(timeZone, now));
   if (!d || !d.isOpen || d.opensAtMin === null || d.closesAtMin === null) return { open: false };
   return { open: true, opensAt: hhmm(d.opensAtMin), closesAt: hhmm(d.closesAtMin) };
+}
+
+/**
+ * BookingClosures (S150): the days off of the next days, for the public page's calendar (disabled,
+ * „Închis în această zi” with the reason). locationId null: the business's only.
+ */
+export async function closedDaysAhead(
+  client: PoolClient,
+  timeZone: string,
+  days: number,
+  locationId: string | null,
+  now = new Date(),
+): Promise<Array<{ date: string; reason: string | null }>> {
+  const from = new Intl.DateTimeFormat('en-CA', { timeZone }).format(now);
+  const to = new Date(Date.parse(from + 'T00:00:00Z') + (days - 1) * 86_400_000)
+    .toISOString()
+    .slice(0, 10);
+  const closed = await readClosedDates(client, [locationId], from, to);
+  return [...closed.entries()]
+    .sort(([a], [b]) => (a < b ? -1 : 1))
+    .map(([date, reason]) => ({ date, reason }));
 }
 
 /**

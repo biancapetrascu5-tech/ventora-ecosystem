@@ -222,3 +222,10 @@ Booking (numele afișat EasyBook) e prima aplicație. Planul: `docs/plans/BOOKIN
   - filtrele: membru, stări;
   - celulele care încep cu `= + - @` sunt neutralizate, ca să nu devină formule.
 - **Excel** (`exceljs`, D-B-8 / D-CRM-7) nu e încă în repo: un pachet nou, de adăugat într-un lot separat.
+
+## Programul locației și zilele libere (B.10b, S150; decizii 02.12.2026)
+- **`location_schedule`** („La fel ca programul afacerii” = `own_hours` false, implicit; niciun rând = la fel) și **`location_hours`** (săptămâna proprie, ca `business_hours`). Săptămâna proprie rămâne când comutatorul revine pe „La fel”.
+- **Membrul unei locații** e tăiat la săptămâna locației (`readScheduleWeek`, în `staffLocalDays` / `staffDayIntervals`), deci locurile libere, programările și „Azi” de pe pagina publică o urmează. Săptămâna proprie și zilele „Alt program” ale membrului se validează față de programul locației lui (decizia 02.12); salvarea săptămânii locației taie membrii ei (`cutMembersToWeek`, `affected` în răspuns), iar schimbarea programului afacerii nu-i mai atinge pe membrii unei locații cu program propriu. O locație pe membru, locația pe interval e lot separat (NEFĂCUT).
+- **`closure`:** zilele libere ale afacerii (`location_id` NULL) sau ale unei locații, interval de date locale, motiv opțional ≤ 60 (îl văd clienții). Nu se suprapun pentru același loc (afacerea acoperă toate locațiile). Ștergerea = arhivare.
+- **Regula:** în zilele libere nu se rezervă nimic — online, din Hub („Programare nouă”, „Oricine e liber”), la mutare, în serii, clase, vizite: `requireWithinSchedule` / `requireOpenAt` → `Conflict('closed_day')`. Programările deja făcute rămân (`countClosureAppointments` pentru avertisment).
+- **Auditul** folosește acțiunile existente: `booking.business_hours_updated` (săptămâna locației, ținta = locația) și `booking.settings_updated` (zilele libere, fără textul motivului).
