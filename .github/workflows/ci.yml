@@ -195,6 +195,8 @@ jobs:
           $PSQL -c "ALTER ROLE founder_runtime WITH PASSWORD '${FOUNDER_PW}'"
 
           # Install pgbouncer for transaction-pooler isolation test (T1.14)
+          # the runner's package lists can be stale (a removed libevent → 404): refresh them first
+          sudo apt-get update
           sudo apt-get install -y pgbouncer
           # apt starts the system pgbouncer service on port 6432 via systemd — stop it
           # so our custom instance can bind the same port.
