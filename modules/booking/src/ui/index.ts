@@ -368,3 +368,14 @@ export {
   type ClosureFormError,
   type ClosureRow,
 } from './locations/BookingClosuresView';
+
+// BookingOnlineSettings (S146; Decision 7, screen 8): Setări › „Rezervări online”
+export {
+  BookingOnlineSettingsView,
+  ONLINE_MESSAGE_MAX,
+  type BookingOnlineSettingsViewProps,
+  type OnlineDeposit,
+  type OnlineRisk,
+  type OnlineServiceRow,
+  type OnlineSetupSteps,
+} from './online/BookingOnlineSettingsView';

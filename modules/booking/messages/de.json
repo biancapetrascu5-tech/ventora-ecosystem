@@ -13,16 +13,16 @@
     "usage": "Programări în {month}"
   },
   "settings": {
-    "title": "Setările EasyBook",
+    "title": "EasyBook-Einstellungen",
     "tabs": {
       "label": "Setări",
-      "general": "General",
-      "services": "Servicii",
-      "team": "Programul echipei",
-      "resources": "Resurse",
+      "general": "Allgemein",
+      "services": "Leistungen",
+      "team": "Teamplan",
+      "resources": "Ressourcen",
       "reminders": "Reamintiri",
       "sms": "Trimitere SMS",
-      "online": "Rezervări online",
+      "online": "Online-Buchung",
       "messages": "Nachrichten",
       "payments": "Zahlungen und Anzahlung",
       "promo": "Aktionen",
@@ -1638,5 +1638,113 @@
     "removeBody": "Für {range} sind wieder Buchungen nach den üblichen Zeiten möglich.",
     "closedDay": "Geschlossen · {reason}",
     "calNote": "An diesem Tag sind keine Termine möglich."
+  },
+  "online": {
+    "lead": "Alles, was Kunden auf der Buchungsseite sehen, an einem Ort.",
+    "st": {
+      "on": "Aktiv",
+      "off": "Aus",
+      "setup": "Nicht eingerichtet"
+    },
+    "setup": {
+      "title": "Die Buchungsseite ist noch nicht fertig",
+      "body": "Schließen Sie die ersten 3 Schritte des Einrichtungsleitfadens ab; danach können Sie die Seite einschalten.",
+      "action": "Leitfaden öffnen",
+      "done": "Erledigt",
+      "todo": "Offen",
+      "step": {
+        "business": "Unternehmensdaten und Öffnungszeiten",
+        "services": "Leistungen",
+        "team": "Team und wer was macht"
+      }
+    },
+    "page": {
+      "title": "Buchungsseite",
+      "toggle": "Die Seite ist aktiv",
+      "onHelp": "Kunden buchen selbst, jederzeit, über den Link oder den QR-Code.",
+      "offHelp": "Aus. Die Seite bittet Kunden, den Salon unter {phone} anzurufen.",
+      "setupHelp": "Kann nach den ersten 3 Schritten des Leitfadens eingeschaltet werden.",
+      "offNotice": "Die Online-Buchung ist seit dem {date} aus. Bereits gebuchte Termine bleiben.",
+      "link": "Link der Seite",
+      "copy": "Link kopieren",
+      "copied": "Link kopiert.",
+      "preview": "Vorschau",
+      "qr": "QR-Code herunterladen",
+      "qrHelp": "Für Empfang, Spiegel oder Visitenkarte."
+    },
+    "svc": {
+      "title": "Welche Leistungen online erscheinen",
+      "lead": "Kunden sehen nur angehakte Leistungen. Was niemand im Team anbietet, wird automatisch ausgeblendet.",
+      "count": "{n} von {total} Leistungen erscheinen online",
+      "col": {
+        "service": "Leistung",
+        "who": "Wer sie anbietet",
+        "online": "Online"
+      },
+      "hidden": "Online ausgeblendet",
+      "hiddenWhy": "Niemand im Team bietet sie an",
+      "fix": "Festlegen, wer sie anbietet",
+      "off": "Nur telefonisch",
+      "nobody": "Niemand",
+      "all": "Ganzes Team"
+    },
+    "dep": {
+      "title": "Anzahlung und Garantie",
+      "lead": "Online bezahlt, über Stripe, auf das Konto des Salons.",
+      "services": "Bei welchen Leistungen",
+      "servicesV": "{n} Leistungen: {list}",
+      "amount": "Höhe",
+      "amountV": "{percent} vom Preis",
+      "card": "Karte als Garantie hinterlegt",
+      "cardV": "Bei Leistungen ohne Anzahlung; bei der Buchung wird nichts belastet",
+      "fee": "Gebühr für späte Stornierung",
+      "feeV": "{amount}, nach Ablauf der Frist für kostenlose Stornierung",
+      "feeNever": "Die Gebühr wird nie automatisch belastet: Sie fordern sie im Termin an, nachdem Sie gesehen haben, was passiert ist.",
+      "edit": "In Zahlungen und Anzahlung ändern",
+      "noStripe": "Anzahlung und Kartengarantie starten, sobald Sie Stripe verbinden."
+    },
+    "chg": {
+      "title": "Verschieben und Stornieren durch Kunden",
+      "lead": "Über den Link in der Bestätigungs-E-Mail, ohne Konto.",
+      "until": "Bis wie viele Stunden vorher",
+      "untilHelp": "Standardmäßig 2 Stunden. Danach ruft der Kunde Sie an.",
+      "hours": "Stunden",
+      "moves": "Online-Verschiebungen",
+      "movesV": "Eine Verschiebung pro Termin; die zweite telefonisch",
+      "free": "Kostenlose Stornierung",
+      "freeV": "Mindestens {hours} Stunden vorher; die Frist kommt aus Einstellungen › Allgemein",
+      "err": "Geben Sie eine Stundenzahl zwischen 1 und 72 ein."
+    },
+    "q": {
+      "title": "Fragen bei der Buchung",
+      "lead": "{n} aktive Fragen, bei {m} Leistungen.",
+      "open": "Fragen öffnen"
+    },
+    "blk": {
+      "title": "Blockierte Kunden und „Hohes Risiko“",
+      "blocked": "Blockierte Kunden können nicht online buchen",
+      "blockedHelp": "Sie sehen „Salon anrufen“ und die Telefonnummer. Sie erfahren nicht, dass sie blockiert sind.",
+      "count": "{n} blockierte Kunden",
+      "list": "Liste ansehen",
+      "risk": "Anzahlung Pflicht bei „Hohes Risiko“",
+      "riskHelp": "Bei jeder Leistung, auch wenn sie keine Anzahlung verlangt. Der Kunde sieht die Notiz nicht.",
+      "riskOff": "Die Verhaltensnotiz ist aus. Sie schalten sie unter Einstellungen › Allgemein ein."
+    },
+    "msg": {
+      "title": "Nachricht an den Kunden nach der Buchung",
+      "lead": "Erscheint auf dem Bestätigungsbildschirm und in der Bestätigungs-E-Mail.",
+      "label": "Nachricht",
+      "help": "Optional, höchstens 300 Zeichen. Schreiben Sie so, wie Sie mit Kunden sprechen.",
+      "sample": "Bitte kommen Sie 5 Minuten früher. Der Parkplatz im Hinterhof ist kostenlos.",
+      "count": "{n} / 300",
+      "err": "Höchstens 300 Zeichen."
+    },
+    "ro": {
+      "title": "Nur lesen",
+      "body": "Die Einstellungen ändern Inhaber oder Admins. Sie sehen sie, damit Sie wissen, was Kunden sehen."
+    },
+    "saved": "Einstellungen der Online-Buchung gespeichert.",
+    "saveErr": "Die Einstellungen konnten nicht gespeichert werden. Es wurde nichts geändert.",
+    "forbidden": "Nur der Inhaber und die Admins können die Einstellungen ändern."
   }
 }

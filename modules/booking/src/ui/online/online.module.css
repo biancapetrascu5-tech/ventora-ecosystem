@@ -1,0 +1,92 @@
+/* BookingOnlineSettings (S146): preview.html .x-stack, .x-row, .kv, .cd-lock, .sv-narrow. */
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.stack p {
+  margin: 0;
+}
+
+.row {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  flex-wrap: wrap;
+}
+.row.nowrap {
+  flex-wrap: nowrap;
+}
+
+.link {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.end {
+  justify-content: flex-end;
+}
+
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.steps > li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.step {
+  flex: 1 1 auto;
+}
+
+.kv {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+}
+.kv dt {
+  color: var(--ink-muted);
+  padding-top: var(--space-0-5);
+}
+.kv dd {
+  margin: 0;
+  color: var(--ink);
+}
+
+.lock {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: var(--border-width) dashed var(--line);
+  border-radius: var(--radius-md);
+  background: var(--sunken);
+}
+.lock p {
+  margin: 0;
+}
+.lock :global(.v-icon),
+.lock > svg {
+  flex: none;
+}
+.grow {
+  flex: 1 1 auto;
+}
+
+.save {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.save.m {
+  padding: 0 var(--space-4) var(--space-4);
+}

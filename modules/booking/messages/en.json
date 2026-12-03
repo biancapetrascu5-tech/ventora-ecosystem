@@ -13,16 +13,16 @@
     "usage": "Programări în {month}"
   },
   "settings": {
-    "title": "Setările EasyBook",
+    "title": "EasyBook settings",
     "tabs": {
       "label": "Setări",
       "general": "General",
-      "services": "Servicii",
-      "team": "Programul echipei",
-      "resources": "Resurse",
+      "services": "Services",
+      "team": "Team schedule",
+      "resources": "Resources",
       "reminders": "Reamintiri",
       "sms": "Trimitere SMS",
-      "online": "Rezervări online",
+      "online": "Online booking",
       "messages": "Messages",
       "payments": "Payments and deposit",
       "promo": "Promotions",
@@ -1638,5 +1638,113 @@
     "removeBody": "Bookings can be made again for {range}, following the usual hours.",
     "closedDay": "Closed · {reason}",
     "calNote": "No bookings can be made on this day."
+  },
+  "online": {
+    "lead": "Everything clients see on the booking page, in one place.",
+    "st": {
+      "on": "On",
+      "off": "Off",
+      "setup": "Not set up"
+    },
+    "setup": {
+      "title": "The booking page isn’t ready yet",
+      "body": "Finish the first 3 steps of the setup guide; then you can turn the page on.",
+      "action": "Open the guide",
+      "done": "Done",
+      "todo": "To do",
+      "step": {
+        "business": "Business details and hours",
+        "services": "Services",
+        "team": "Team and who does what"
+      }
+    },
+    "page": {
+      "title": "Booking page",
+      "toggle": "The page is on",
+      "onHelp": "Clients book on their own, any time, from the link or the QR code.",
+      "offHelp": "Off. The page tells clients to call the salon on {phone}.",
+      "setupHelp": "Can be turned on after the first 3 steps of the guide.",
+      "offNotice": "Online booking has been off since {date}. Appointments already made stay.",
+      "link": "Page link",
+      "copy": "Copy link",
+      "copied": "Link copied.",
+      "preview": "Preview",
+      "qr": "Download QR code",
+      "qrHelp": "For the reception desk, the mirror or your business card."
+    },
+    "svc": {
+      "title": "Which services appear online",
+      "lead": "Clients only see the ticked services. Services nobody on the team does are hidden automatically.",
+      "count": "{n} of {total} services appear online",
+      "col": {
+        "service": "Service",
+        "who": "Who does it",
+        "online": "Online"
+      },
+      "hidden": "Hidden online",
+      "hiddenWhy": "Nobody on the team does it",
+      "fix": "Choose who does it",
+      "off": "Phone only",
+      "nobody": "Nobody",
+      "all": "Whole team"
+    },
+    "dep": {
+      "title": "Deposit and guarantee",
+      "lead": "Paid online, through Stripe, into the salon’s account.",
+      "services": "For which services",
+      "servicesV": "{n} services: {list}",
+      "amount": "How much",
+      "amountV": "{percent} of the price",
+      "card": "Card saved as a guarantee",
+      "cardV": "For services without a deposit; nothing is charged when booking",
+      "fee": "Late-cancellation fee",
+      "feeV": "{amount}, after the free-cancellation window",
+      "feeNever": "The fee is never charged automatically: you request it from the appointment, once you see what happened.",
+      "edit": "Change in Payments and deposit",
+      "noStripe": "Deposits and the card guarantee start once you connect Stripe."
+    },
+    "chg": {
+      "title": "Moving and cancelling by the client",
+      "lead": "From the link in the confirmation email, without an account.",
+      "until": "Up to how many hours before",
+      "untilHelp": "2 hours by default. After that, the client calls you.",
+      "hours": "hours",
+      "moves": "Online moves",
+      "movesV": "One move per appointment; a second one by phone",
+      "free": "Free cancellation",
+      "freeV": "At least {hours} hours before; the window comes from Settings › General",
+      "err": "Enter a number of hours between 1 and 72."
+    },
+    "q": {
+      "title": "Booking questions",
+      "lead": "{n} active questions, for {m} services.",
+      "open": "Open questions"
+    },
+    "blk": {
+      "title": "Blocked clients and “High risk”",
+      "blocked": "Blocked clients can’t book online",
+      "blockedHelp": "They see “Call the salon” and the phone number. They don’t find out they’re blocked.",
+      "count": "{n} blocked clients",
+      "list": "See the list",
+      "risk": "Deposit required for “High risk”",
+      "riskHelp": "For any service, even if it doesn’t ask for a deposit. The client doesn’t see the note.",
+      "riskOff": "The behaviour note is off. You turn it on in Settings › General."
+    },
+    "msg": {
+      "title": "Message to the client after booking",
+      "lead": "Shown on the confirmation screen and in the confirmation email.",
+      "label": "Message",
+      "help": "Optional, up to 300 characters. Write it the way you talk to clients.",
+      "sample": "Please arrive 5 minutes early. Parking in the back yard is free.",
+      "count": "{n} / 300",
+      "err": "At most 300 characters."
+    },
+    "ro": {
+      "title": "Read only",
+      "body": "The owner or an admin changes the settings. You see them so you know what clients see."
+    },
+    "saved": "Online booking settings saved.",
+    "saveErr": "We couldn't save the settings. Nothing was changed.",
+    "forbidden": "Only the owner and admins can change the settings."
   }
 }

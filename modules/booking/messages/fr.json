@@ -13,16 +13,16 @@
     "usage": "Programări în {month}"
   },
   "settings": {
-    "title": "Setările EasyBook",
+    "title": "Paramètres EasyBook",
     "tabs": {
       "label": "Setări",
-      "general": "General",
-      "services": "Servicii",
-      "team": "Programul echipei",
-      "resources": "Resurse",
+      "general": "Général",
+      "services": "Prestations",
+      "team": "Planning de l’équipe",
+      "resources": "Ressources",
       "reminders": "Reamintiri",
       "sms": "Trimitere SMS",
-      "online": "Rezervări online",
+      "online": "Réservation en ligne",
       "messages": "Messages",
       "payments": "Paiements et acompte",
       "promo": "Promotions",
@@ -1638,5 +1638,113 @@
     "removeBody": "Les réservations seront à nouveau possibles pour {range}, selon les horaires habituels.",
     "closedDay": "Fermé · {reason}",
     "calNote": "Aucun rendez-vous possible ce jour-là."
+  },
+  "online": {
+    "lead": "Tout ce que voient les clients sur la page de réservation, au même endroit.",
+    "st": {
+      "on": "Activée",
+      "off": "Désactivée",
+      "setup": "Non configurée"
+    },
+    "setup": {
+      "title": "La page de réservation n’est pas encore prête",
+      "body": "Terminez les 3 premières étapes du guide de configuration ; vous pourrez ensuite activer la page.",
+      "action": "Ouvrir le guide",
+      "done": "Fait",
+      "todo": "À faire",
+      "step": {
+        "business": "Données de l’entreprise et horaires",
+        "services": "Prestations",
+        "team": "Équipe et qui fait quoi"
+      }
+    },
+    "page": {
+      "title": "Page de réservation",
+      "toggle": "La page est activée",
+      "onHelp": "Les clients réservent eux-mêmes, à tout moment, depuis le lien ou le code QR.",
+      "offHelp": "Désactivée. La page invite les clients à appeler le salon au {phone}.",
+      "setupHelp": "Activable après les 3 premières étapes du guide.",
+      "offNotice": "La réservation en ligne est désactivée depuis le {date}. Les rendez-vous déjà pris restent.",
+      "link": "Lien de la page",
+      "copy": "Copier le lien",
+      "copied": "Lien copié.",
+      "preview": "Aperçu",
+      "qr": "Télécharger le code QR",
+      "qrHelp": "Pour l’accueil, le miroir ou la carte de visite."
+    },
+    "svc": {
+      "title": "Prestations visibles en ligne",
+      "lead": "Les clients ne voient que les prestations cochées. Celles que personne ne réalise sont masquées automatiquement.",
+      "count": "{n} prestations sur {total} visibles en ligne",
+      "col": {
+        "service": "Prestation",
+        "who": "Qui la réalise",
+        "online": "En ligne"
+      },
+      "hidden": "Masquée en ligne",
+      "hiddenWhy": "Personne dans l’équipe ne la réalise",
+      "fix": "Choisir qui la réalise",
+      "off": "Par téléphone uniquement",
+      "nobody": "Personne",
+      "all": "Toute l’équipe"
+    },
+    "dep": {
+      "title": "Acompte et garantie",
+      "lead": "Payés en ligne, via Stripe, sur le compte du salon.",
+      "services": "Pour quelles prestations",
+      "servicesV": "{n} prestations : {list}",
+      "amount": "Montant",
+      "amountV": "{percent} du prix",
+      "card": "Carte enregistrée comme garantie",
+      "cardV": "Pour les prestations sans acompte ; rien n’est débité à la réservation",
+      "fee": "Frais d’annulation tardive",
+      "feeV": "{amount}, après le délai d’annulation gratuite",
+      "feeNever": "Les frais ne sont jamais prélevés automatiquement : vous les demandez depuis le rendez-vous, après avoir vu ce qui s’est passé.",
+      "edit": "Modifier dans Paiements et acompte",
+      "noStripe": "L’acompte et la garantie par carte démarrent une fois Stripe connecté."
+    },
+    "chg": {
+      "title": "Déplacement et annulation par le client",
+      "lead": "Depuis le lien de l’e-mail de confirmation, sans compte.",
+      "until": "Jusqu’à combien d’heures avant",
+      "untilHelp": "2 heures par défaut. Ensuite, le client vous appelle.",
+      "hours": "heures",
+      "moves": "Déplacements en ligne",
+      "movesV": "Un seul déplacement par rendez-vous ; le suivant par téléphone",
+      "free": "Annulation gratuite",
+      "freeV": "Au moins {hours} heures avant ; le délai vient de Paramètres › Général",
+      "err": "Indiquez un nombre d’heures entre 1 et 72."
+    },
+    "q": {
+      "title": "Questions à la réservation",
+      "lead": "{n} questions actives, pour {m} prestations.",
+      "open": "Ouvrir les questions"
+    },
+    "blk": {
+      "title": "Clients bloqués et « Risque élevé »",
+      "blocked": "Les clients bloqués ne peuvent pas réserver en ligne",
+      "blockedHelp": "Ils voient « Appeler le salon » et le téléphone. Ils ne savent pas qu’ils sont bloqués.",
+      "count": "{n} clients bloqués",
+      "list": "Voir la liste",
+      "risk": "Acompte obligatoire pour « Risque élevé »",
+      "riskHelp": "Pour toute prestation, même sans acompte prévu. Le client ne voit pas la note.",
+      "riskOff": "La note de comportement est désactivée. Vous l’activez dans Paramètres › Général."
+    },
+    "msg": {
+      "title": "Message au client après la réservation",
+      "lead": "Affiché sur l’écran de confirmation et dans l’e-mail de confirmation.",
+      "label": "Message",
+      "help": "Facultatif, 300 caractères maximum. Écrivez-le comme vous parlez à vos clients.",
+      "sample": "Merci d’arriver 5 minutes en avance. Le parking dans la cour arrière est gratuit.",
+      "count": "{n} / 300",
+      "err": "300 caractères au maximum."
+    },
+    "ro": {
+      "title": "Lecture seule",
+      "body": "Le propriétaire ou un admin modifie les paramètres. Vous les voyez pour savoir ce que voient les clients."
+    },
+    "saved": "Paramètres de réservation en ligne enregistrés.",
+    "saveErr": "Nous n’avons pas pu enregistrer les réglages. Rien n’a été modifié.",
+    "forbidden": "Seuls le propriétaire et les admins peuvent modifier les réglages."
   }
 }

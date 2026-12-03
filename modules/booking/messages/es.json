@@ -13,16 +13,16 @@
     "usage": "Programări în {month}"
   },
   "settings": {
-    "title": "Setările EasyBook",
+    "title": "Ajustes de EasyBook",
     "tabs": {
       "label": "Setări",
       "general": "General",
-      "services": "Servicii",
-      "team": "Programul echipei",
-      "resources": "Resurse",
+      "services": "Servicios",
+      "team": "Horario del equipo",
+      "resources": "Recursos",
       "reminders": "Reamintiri",
       "sms": "Trimitere SMS",
-      "online": "Rezervări online",
+      "online": "Reservas online",
       "messages": "Mensajes",
       "payments": "Pagos y señal",
       "promo": "Promociones",
@@ -1638,5 +1638,113 @@
     "removeBody": "Se podrán volver a hacer reservas para {range}, según el horario habitual.",
     "closedDay": "Cerrado · {reason}",
     "calNote": "No se pueden hacer citas este día."
+  },
+  "online": {
+    "lead": "Todo lo que ven los clientes en la página de reservas, en un solo lugar.",
+    "st": {
+      "on": "Activada",
+      "off": "Desactivada",
+      "setup": "Sin configurar"
+    },
+    "setup": {
+      "title": "La página de reservas aún no está lista",
+      "body": "Termine los 3 primeros pasos de la guía de configuración; después podrá activar la página.",
+      "action": "Abrir la guía",
+      "done": "Hecho",
+      "todo": "Pendiente",
+      "step": {
+        "business": "Datos del negocio y horario",
+        "services": "Servicios",
+        "team": "Equipo y quién hace qué"
+      }
+    },
+    "page": {
+      "title": "Página de reservas",
+      "toggle": "La página está activada",
+      "onHelp": "Los clientes reservan solos, cuando quieran, desde el enlace o el código QR.",
+      "offHelp": "Desactivada. La página pide a los clientes que llamen al salón al {phone}.",
+      "setupHelp": "Se puede activar tras los 3 primeros pasos de la guía.",
+      "offNotice": "Las reservas online están desactivadas desde el {date}. Las citas ya hechas se mantienen.",
+      "link": "Enlace de la página",
+      "copy": "Copiar enlace",
+      "copied": "Enlace copiado.",
+      "preview": "Vista previa",
+      "qr": "Descargar código QR",
+      "qrHelp": "Para recepción, el espejo o la tarjeta de visita."
+    },
+    "svc": {
+      "title": "Qué servicios aparecen online",
+      "lead": "Los clientes solo ven los servicios marcados. Los que no hace nadie del equipo se ocultan solos.",
+      "count": "{n} de {total} servicios aparecen online",
+      "col": {
+        "service": "Servicio",
+        "who": "Quién lo hace",
+        "online": "Online"
+      },
+      "hidden": "Oculto online",
+      "hiddenWhy": "No lo hace nadie del equipo",
+      "fix": "Elegir quién lo hace",
+      "off": "Solo por teléfono",
+      "nobody": "Nadie",
+      "all": "Todo el equipo"
+    },
+    "dep": {
+      "title": "Señal y garantía",
+      "lead": "Se pagan online, a través de Stripe, en la cuenta del salón.",
+      "services": "En qué servicios",
+      "servicesV": "{n} servicios: {list}",
+      "amount": "Cuánto",
+      "amountV": "{percent} del precio",
+      "card": "Tarjeta guardada como garantía",
+      "cardV": "En los servicios sin señal; no se cobra nada al reservar",
+      "fee": "Cargo por cancelación tardía",
+      "feeV": "{amount}, después del plazo de cancelación gratuita",
+      "feeNever": "El cargo nunca se cobra automáticamente: lo pide usted desde la cita, después de ver qué ha pasado.",
+      "edit": "Cambiar en Pagos y señal",
+      "noStripe": "La señal y la garantía con tarjeta se activan cuando conecte Stripe."
+    },
+    "chg": {
+      "title": "Cambios y cancelaciones del cliente",
+      "lead": "Desde el enlace del correo de confirmación, sin cuenta.",
+      "until": "Hasta cuántas horas antes",
+      "untilHelp": "2 horas por defecto. Después, el cliente les llama.",
+      "hours": "horas",
+      "moves": "Cambios online",
+      "movesV": "Un solo cambio por cita; el segundo, por teléfono",
+      "free": "Cancelación gratuita",
+      "freeV": "Con al menos {hours} horas de antelación; el plazo viene de Ajustes › General",
+      "err": "Indique un número de horas entre 1 y 72."
+    },
+    "q": {
+      "title": "Preguntas al reservar",
+      "lead": "{n} preguntas activas, en {m} servicios.",
+      "open": "Abrir las preguntas"
+    },
+    "blk": {
+      "title": "Clientes bloqueados y «Riesgo alto»",
+      "blocked": "Los clientes bloqueados no pueden reservar online",
+      "blockedHelp": "Ven «Llamar al salón» y el teléfono. No saben que están bloqueados.",
+      "count": "{n} clientes bloqueados",
+      "list": "Ver la lista",
+      "risk": "Señal obligatoria para «Riesgo alto»",
+      "riskHelp": "En cualquier servicio, aunque no pida señal. El cliente no ve la nota.",
+      "riskOff": "La nota de comportamiento está desactivada. Se activa en Ajustes › General."
+    },
+    "msg": {
+      "title": "Mensaje al cliente tras reservar",
+      "lead": "Aparece en la pantalla de confirmación y en el correo de confirmación.",
+      "label": "Mensaje",
+      "help": "Opcional, 300 caracteres como máximo. Escríbalo como habla con sus clientes.",
+      "sample": "Le esperamos 5 minutos antes. El aparcamiento del patio trasero es gratuito.",
+      "count": "{n} / 300",
+      "err": "Como máximo 300 caracteres."
+    },
+    "ro": {
+      "title": "Solo lectura",
+      "body": "Los ajustes los cambia el propietario o un admin. Los ve para saber qué ven los clientes."
+    },
+    "saved": "Ajustes de reservas online guardados.",
+    "saveErr": "No pudimos guardar los ajustes. No se ha cambiado nada.",
+    "forbidden": "Solo el propietario y los administradores pueden cambiar los ajustes."
   }
 }
