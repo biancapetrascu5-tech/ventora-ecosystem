@@ -575,6 +575,8 @@ for (const migration of [
   'core/growth/prisma/migrations/20261113000003_growth_notify_on_stop/migration.sql',
   // Lot 5.9f: oprirea automată și la plângeri, buget atins și eroare; blocarea de 24 h
   'core/growth/prisma/migrations/20261114000002_growth_autostop_reasons/migration.sql',
+  // S149: motivul plângerii, plângerea × 2 la deranj, opririle recente pentru Founder
+  'core/growth/prisma/migrations/20261203000001_growth_complaint_note/migration.sql',
   // Aplicațiile (modules/*): găsite singure, după tot Core-ul (booking, crm și cele care vin).
   // Un lot de modul nu mai atinge acest fișier.
   ...moduleMigrations(),

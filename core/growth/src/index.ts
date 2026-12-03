@@ -32,6 +32,7 @@ export {
 export { commercialPorts, type GrowthPorts } from './ports';
 export {
   clearGrowthCache,
+  COMPLAINT_NOTE_MAX,
   getSlotContent,
   loadCatalog,
   recordInteraction,
@@ -62,6 +63,7 @@ export {
   listOffersForFounder,
   publishCampaign,
   publishOffer,
+  getCampaignRestartBlock,
   restartCampaign,
   setOfferBudget,
   saveOfferText,

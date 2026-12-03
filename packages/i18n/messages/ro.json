@@ -860,6 +860,21 @@
         "errorTitle": "Perioada de probă n-a pornit",
         "errorBody": "Nu s-a schimbat nimic. Încearcă din nou peste puțin timp.",
         "open": "Deschide {app}"
+      },
+      "report": {
+        "menu": "Nu e relevant pentru mine",
+        "title": "Nu e relevant pentru tine?",
+        "body": "Nu mai vezi recomandarea. Raportul ajunge la echipa Ventora Systems și ne ajută să-ți arătăm mai puține lucruri care nu te interesează.",
+        "reason": "Motivul",
+        "placeholder": "De exemplu: Nu lucrăm cu campanii.",
+        "help": "Cel mult 200 de caractere.",
+        "count": "{n} / 200",
+        "tooLong": "Motivul are {n} caractere. Scurtează-l la 200.",
+        "submit": "Raportează",
+        "thanks": "Mulțumim! Nu mai vezi această recomandare.",
+        "thanksBody": "Raportul a ajuns la echipa Ventora Systems.",
+        "error": "Nu am putut trimite raportul. Verifică conexiunea și încearcă din nou.",
+        "cancel": "Renunță"
       }
     },
     "empty": {

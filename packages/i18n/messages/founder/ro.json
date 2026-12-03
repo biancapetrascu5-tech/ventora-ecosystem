@@ -1960,6 +1960,14 @@
         "done": "Am repornit „{name}”",
         "error": "Nu am putut reporni campania. Încearcă din nou.",
         "today": "Azi, {time}"
+      },
+      "restartBlocked": {
+        "title": "Repornirea e blocată până la {time}",
+        "body": "S-a oprit automat a doua oară în 7 zile ({first} și {second}). Ca să nu deranjăm din nou aceleași afaceri, poți reporni după 24 de ore.",
+        "until": "Poți reporni după {time}",
+        "reason": "Motivul opririi",
+        "meanwhile": "Între timp poți schimba textele sau audiența; modificările se aplică la repornire.",
+        "badge": "Blocată 24 h"
       }
     },
     "analytics": {

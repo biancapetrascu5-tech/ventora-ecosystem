@@ -2,7 +2,7 @@
 
 import { headers } from 'next/headers';
 import { listBusinessesForFounder } from '@ventora/access';
-import { restartCampaign } from '@ventora/growth';
+import { getCampaignRestartBlock, restartCampaign } from '@ventora/growth';
 import { requireFounderSession } from '@ventora/identity';
 import {
   listFounderNotifications,
@@ -112,5 +112,21 @@ export async function restartStoppedCampaign(input: {
   } catch (err) {
     reportActionError('restartStoppedCampaign', err);
     return { ok: false };
+  }
+}
+
+/**
+ * S149: „Repornește” blocat 24 h după a doua oprire automată în 7 zile. null: se poate reporni
+ * (sau citirea a eșuat: butonul rămâne, iar garda din baza de date refuză oricum).
+ */
+export async function readRestartBlock(
+  campaignId: string,
+): Promise<{ until: string; stops: string[] } | null> {
+  try {
+    const b = await getCampaignRestartBlock({ founderHeaders: await headers(), campaignId });
+    return b ? { until: b.until.toISOString(), stops: b.stops.map((d) => d.toISOString()) } : null;
+  } catch (err) {
+    reportActionError('readRestartBlock', err);
+    return null;
   }
 }

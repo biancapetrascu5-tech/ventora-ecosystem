@@ -860,6 +860,21 @@
         "errorTitle": "La période d'essai n'a pas démarré",
         "errorBody": "Rien n'a changé. Réessayez dans un instant.",
         "open": "Ouvrir {app}"
+      },
+      "report": {
+        "menu": "Pas pertinent pour moi",
+        "title": "Pas pertinent pour vous ?",
+        "body": "Vous ne verrez plus cette recommandation. Le signalement est transmis à l’équipe Ventora Systems et nous aide à vous montrer moins de choses inutiles.",
+        "reason": "Motif",
+        "placeholder": "Par exemple : nous ne faisons pas de campagnes.",
+        "help": "200 caractères maximum.",
+        "count": "{n} / 200",
+        "tooLong": "Le motif fait {n} caractères. Réduisez-le à 200.",
+        "submit": "Signaler",
+        "thanks": "Merci ! Vous ne verrez plus cette recommandation.",
+        "thanksBody": "Votre signalement a été transmis à l’équipe Ventora Systems.",
+        "error": "Impossible d’envoyer le signalement. Vérifiez votre connexion et réessayez.",
+        "cancel": "Annuler"
       }
     },
     "empty": {

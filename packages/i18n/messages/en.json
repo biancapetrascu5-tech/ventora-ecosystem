@@ -860,6 +860,21 @@
         "errorTitle": "The trial didn't start",
         "errorBody": "Nothing changed. Try again in a little while.",
         "open": "Open {app}"
+      },
+      "report": {
+        "menu": "Not relevant to me",
+        "title": "Not relevant to you?",
+        "body": "You won’t see this recommendation again. The report goes to the Ventora Systems team and helps us show you fewer things you don’t need.",
+        "reason": "Reason",
+        "placeholder": "For example: We don’t run campaigns.",
+        "help": "Up to 200 characters.",
+        "count": "{n} / 200",
+        "tooLong": "The reason has {n} characters. Shorten it to 200.",
+        "submit": "Report",
+        "thanks": "Thank you! You won’t see this recommendation again.",
+        "thanksBody": "Your report has reached the Ventora Systems team.",
+        "error": "We couldn’t send the report. Check your connection and try again.",
+        "cancel": "Cancel"
       }
     },
     "empty": {

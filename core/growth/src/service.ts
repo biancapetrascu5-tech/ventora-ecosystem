@@ -1,4 +1,5 @@
 import type { PoolClient } from 'pg';
+import { InvalidInput } from '@ventora/errors';
 import {
   GROWTH_KILL_SWITCH_MAX_STALENESS_MS,
   GROWTH_LOCALES,
@@ -284,7 +285,12 @@ export interface InteractionRequest {
   /** One interaction per key: a double click or a retry records once. */
   idempotencyKey: string;
   snooze?: GrowthSnoozePeriod;
+  /** S149: the complaint's optional reason (1–200 characters after trimming); only `complaint`. */
+  note?: string;
 }
+
+/** S149: the reason of a complaint, as the database accepts it (empty → none). */
+export const COMPLAINT_NOTE_MAX = 200;
 
 const SNOOZE_DAYS: Record<GrowthSnoozePeriod, number> = { week: 7, month: 30 };
 
@@ -296,7 +302,9 @@ const SNOOZE_DAYS: Record<GrowthSnoozePeriod, number> = { week: 7, month: 30 };
  *   click / recommend → recorded (the conversion and the owner's notice build on them);
  *   complaint → Lot 5.9f: only from the owner (the role comes from core/organizations, not from
  *               the caller); hides the offer from her like „Nu mă interesează”, and 3 businesses
- *               in 24 h stop the offer (runGrowthAutoStopJob). The button: NECESITĂ DESIGN.
+ *               in 24 h stop the offer (runGrowthAutoStopJob) and it counts twice in the
+ *               disturbance (S149). The button: RecommendationCard „Nu e relevant pentru mine”,
+ *               with an optional reason (`note`, ≤ 200), read only in Founder.
  * The impression must be hers, in this business (RLS and the database guard). Returns whether it
  * was recorded now (false: the same key was already recorded).
  */
@@ -310,6 +318,9 @@ export async function recordInteraction(req: InteractionRequest): Promise<{ reco
   }
   if (!/^[A-Za-z0-9:_-]{8,128}$/.test(req.idempotencyKey)) throw new Error('[growth] invalid key');
   if (req.kind === 'snooze' && !req.snooze) throw new Error('[growth] snooze needs a period');
+  const note = req.note === undefined ? '' : String(req.note).trim();
+  if (note && req.kind !== 'complaint') throw new InvalidInput('note');
+  if (note.length > COMPLAINT_NOTE_MAX) throw new InvalidInput('note');
   if (req.kind === 'complaint') {
     const ctx = await resolveOrgContext({ userId: req.userId, organizationId: req.organizationId });
     if ((ctx as unknown as { role: string }).role !== 'owner') {
@@ -330,8 +341,8 @@ export async function recordInteraction(req: InteractionRequest): Promise<{ reco
       req.kind === 'snooze' ? new Date(now + SNOOZE_DAYS[req.snooze!] * DAY_MS) : null;
     const inserted = await c.query(
       `INSERT INTO growth.interaction (id, organization_id, user_id, impression_id, kind,
-         idempotency_key, snooze_until)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)
+         idempotency_key, snooze_until, note)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
        ON CONFLICT (idempotency_key) DO NOTHING`,
       [
         crypto.randomUUID(),
@@ -341,6 +352,7 @@ export async function recordInteraction(req: InteractionRequest): Promise<{ reco
         req.kind,
         req.idempotencyKey,
         snoozeUntil,
+        note || null,
       ],
     );
     if (inserted.rowCount === 0) return { recorded: false };

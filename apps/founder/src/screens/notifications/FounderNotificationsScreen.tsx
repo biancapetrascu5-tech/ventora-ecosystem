@@ -13,6 +13,7 @@ import {
   markAllFounderRead,
   markFounderRead,
   readFounderNotifications,
+  readRestartBlock,
   restartStoppedCampaign,
   type FounderBellData,
   type FounderBellItem,
@@ -45,6 +46,23 @@ export function FounderNotificationsScreen({
     () => initial.items.find((i) => i.id === openId && i.kind === 'auto') ?? null,
   );
   const [confirm, setConfirm] = useState(false);
+  // S149: „Repornește” blocat 24 h după a doua oprire automată în 7 zile
+  const [blockOf, setBlockOf] = useState<{
+    campaignId: string;
+    block: { until: string; stops: string[] } | null;
+  } | null>(null);
+  const openCampaign = open?.params.campaignId;
+  const block = blockOf && blockOf.campaignId === openCampaign ? blockOf.block : null;
+  useEffect(() => {
+    if (typeof openCampaign !== 'string') return;
+    let live = true;
+    void readRestartBlock(openCampaign).then(
+      (b) => live && setBlockOf({ campaignId: openCampaign, block: b }),
+    );
+    return () => {
+      live = false;
+    };
+  }, [openCampaign]);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<{ title: string; description?: string } | null>(null);
 
@@ -92,7 +110,7 @@ export function FounderNotificationsScreen({
           if (r.ok) await reload({ tab, kind });
         }}
         onSee={(r) => void see(String(r.id))}
-        detail={open ? text.detail(open) : null}
+        detail={open ? text.detail(open, new Date(), block) : null}
         onCloseDetail={() => {
           setOpen(null);
           setConfirm(false);

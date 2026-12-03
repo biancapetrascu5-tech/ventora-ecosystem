@@ -860,6 +860,21 @@
         "errorTitle": "Der Testzeitraum wurde nicht gestartet",
         "errorBody": "Es hat sich nichts geändert. Versuchen Sie es in Kürze erneut.",
         "open": "{app} öffnen"
+      },
+      "report": {
+        "menu": "Für mich nicht relevant",
+        "title": "Für Sie nicht relevant?",
+        "body": "Sie sehen diese Empfehlung nicht mehr. Die Meldung geht an das Ventora-Systems-Team und hilft uns, Ihnen weniger Unpassendes zu zeigen.",
+        "reason": "Grund",
+        "placeholder": "Zum Beispiel: Wir machen keine Kampagnen.",
+        "help": "Höchstens 200 Zeichen.",
+        "count": "{n} / 200",
+        "tooLong": "Der Grund hat {n} Zeichen. Kürzen Sie ihn auf 200.",
+        "submit": "Melden",
+        "thanks": "Danke! Sie sehen diese Empfehlung nicht mehr.",
+        "thanksBody": "Ihre Meldung ist beim Ventora-Systems-Team angekommen.",
+        "error": "Die Meldung konnte nicht gesendet werden. Prüfen Sie die Verbindung und versuchen Sie es erneut.",
+        "cancel": "Abbrechen"
       }
     },
     "empty": {

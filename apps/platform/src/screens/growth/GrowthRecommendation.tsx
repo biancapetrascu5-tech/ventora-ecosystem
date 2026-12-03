@@ -7,6 +7,7 @@ import type { GrowthSlotView } from '@/server/growth-slot';
 import { growthInteraction } from '@/server/growth-actions';
 import { useAppTileLabels } from '../labels';
 import { GrowthUpgrade } from './GrowthUpgrade';
+import { ReportDialog } from './ReportDialog';
 import { useCostLine } from './cost';
 import styles from './growth.module.css';
 
@@ -17,12 +18,15 @@ import styles from './growth.module.css';
  *   - „Amintește-mi mai târziu” → „Bine, îți amintim peste o săptămână / o lună.” cu „Anulează”;
  *   - acțiunea principală nu activează nimic: deschide UpgradeDialog la `options` (GrowthUpgrade,
  *     5.9c), iar plata are pasul ei de confirmare (D-GRW-10);
- *   - pentru membru: doar „Recomandă aplicația”, niciodată o ofertă de cumpărare (P21).
+ *   - pentru membru: doar „Recomandă aplicația”, niciodată o ofertă de cumpărare (P21);
+ *   - S149 · „Nu e relevant pentru mine” (doar proprietarul, recomandare proactivă, pe card):
+ *     confirmarea cu motiv opțional, apoi recomandarea dispare și apare mulțumirea (fără
+ *     „Anulează”: raportul a plecat la Founder).
  */
 
 const key = () => crypto.randomUUID();
 
-type Hidden = { kind: 'dismiss' | 'snooze'; period?: 'week' | 'month' } | null;
+type Hidden = { kind: 'dismiss' | 'snooze' | 'report'; period?: 'week' | 'month' } | null;
 
 function useGrowthGestures(view: GrowthSlotView) {
   const [hidden, setHidden] = useState<Hidden>(null);
@@ -30,15 +34,19 @@ function useGrowthGestures(view: GrowthSlotView) {
   const busy = useRef(false);
 
   const send = (
-    kind: 'click' | 'dismiss' | 'snooze' | 'recommend' | 'undo',
+    kind: 'click' | 'dismiss' | 'snooze' | 'recommend' | 'undo' | 'complaint',
     snooze?: 'week' | 'month',
+    note?: string,
   ) =>
     growthInteraction({
       contentId: view.contentId,
       kind,
       key: key(),
       ...(snooze ? { snooze } : {}),
+      ...(note ? { note } : {}),
     });
+  // one key per report: a retry after an error is the same gesture
+  const reportKey = useRef(key());
 
   return {
     hidden,
@@ -62,6 +70,19 @@ function useGrowthGestures(view: GrowthSlotView) {
       busy.current = false;
       if (r.ok) setHidden(null);
     },
+    report: async (note: string) => {
+      const r = await growthInteraction({
+        contentId: view.contentId,
+        kind: 'complaint',
+        key: reportKey.current,
+        ...(note ? { note } : {}),
+      });
+      if (r.ok) {
+        setHidden({ kind: 'report' });
+        setToast(true);
+      }
+      return r.ok;
+    },
     click: () => void send('click'),
     recommend: () => send('recommend'),
   };
@@ -77,7 +98,21 @@ function GestureToast({
   onClose: () => void;
 }) {
   const t = useTranslations('hub.growth.toast');
+  const report = useTranslations('hub.growth.report');
   const toastT = useTranslations('toast');
+  if (hidden.kind === 'report') {
+    return (
+      <div className={styles.toast}>
+        <Toast
+          tone="done"
+          title={report('thanks')}
+          description={report('thanksBody')}
+          onDismiss={onClose}
+          dismissLabel={toastT('close')}
+        />
+      </div>
+    );
+  }
   return (
     <div className={styles.toast}>
       <Toast
@@ -142,6 +177,9 @@ function GrowthRecommendationInner({
   const member = view.audience === 'member' || !(role === 'owner' || role === 'admin');
 
   const [upgrade, setUpgrade] = useState(false);
+  const [reporting, setReporting] = useState(false);
+  // S149: only the owner (not the admins) reports; the server checks the role again
+  const onReport = view.proactive && role === 'owner' ? () => setReporting(true) : undefined;
   const open = () => {
     g.click();
     setUpgrade(true);
@@ -194,6 +232,7 @@ function GrowthRecommendationInner({
           proactive={view.proactive}
           onDismiss={dismiss}
           onRemindLater={remind}
+          onReport={onReport}
           labels={{
             recommendation: pay('recommendation'),
             recommendSend: t('actions.recommendApp'),
@@ -202,7 +241,7 @@ function GrowthRecommendationInner({
             recoActivated: t('status.activated'),
             recoDeclined: t('status.declined'),
             recoPending: t('status.pending'),
-            remind: tileLabels.remind,
+            remind: { ...tileLabels.remind, reportIrrelevant: t('report.menu') },
           }}
         />
       );
@@ -220,6 +259,16 @@ function GrowthRecommendationInner({
           decider={decider}
           onContinue={onContinue}
           onClose={() => setUpgrade(false)}
+        />
+      )}
+      {reporting && (
+        <ReportDialog
+          onClose={() => setReporting(false)}
+          onSubmit={async (note) => {
+            const ok = await g.report(note);
+            if (ok) setReporting(false);
+            return ok;
+          }}
         />
       )}
       {g.toast && g.hidden && (

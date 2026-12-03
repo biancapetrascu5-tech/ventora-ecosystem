@@ -18,8 +18,9 @@ import { clearGrowthCache, targetOf } from './service';
 /*
  * Lot 5.8 + 5.9f — the automatic stop (P22 / D-GRW-13, D5-8, D5-11 b; S136 FounderNotifications).
  * Growth stops a campaign on its own for one of four reasons:
- *   disturbance — above 5 % „Nu mă interesează” + opt-outs per impression, at least 100
- *                 impressions in the current run (growth.auto_stop_if_disturbing);
+ *   disturbance — above 5 % „Nu mă interesează” + opt-outs + 2 × complaints (S149, decision of
+ *                 03.12.2026) per impression, at least 100 impressions in the current run
+ *                 (growth.auto_stop_if_disturbing);
  *   complaints  — 3 businesses complained about its offer in 24 h (owners only, recorded by
  *                 recordInteraction); every campaign of the offer stops (auto_stop_if_complaints);
  *   budget      — the offer's budget of trials / discounts is used up, across all its campaigns
@@ -148,7 +149,7 @@ export async function runGrowthAutoStopJob(
                 WHERE t.offer_id = c.offer_id AND t.locale = 'ro') AS offer,
               c.activated_at,
               coalesce(d.impressions, 0)::int AS impressions,
-              coalesce(d.dismissals + d.opt_outs, 0)::int AS disturbing,
+              coalesce(d.dismissals + d.opt_outs + 2 * d.complaints, 0)::int AS disturbing,
               growth.offer_complaints(c.id)::int AS complaints,
               o.type AS offer_type, o.budget_conversions AS budget,
               CASE WHEN o.budget_conversions IS NULL THEN NULL
