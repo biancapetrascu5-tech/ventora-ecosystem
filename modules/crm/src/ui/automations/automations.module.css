@@ -1,0 +1,173 @@
+/* ClientDeskAutomations (S133): the classes of preview.html (x-body, x-stack, x-row, x-line, kv,
+   cd-autos, cd-auto, cd-fic, cd-pad, cd-foot, cd-tools, cd-namecol, ss-toast), 1:1 */
+.body {
+  padding: 0 0 var(--space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+.body.m {
+  gap: var(--space-4);
+}
+.pad {
+  padding: 0 var(--space-4);
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.stack p {
+  margin: 0;
+}
+.row {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  flex-wrap: wrap;
+}
+.line {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  color: var(--ink-secondary);
+  margin: 0;
+}
+.line > svg,
+.line :global(.v-icon) {
+  flex: none;
+  margin-top: 2px;
+}
+
+.autos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.auto {
+  display: grid;
+  grid-template-columns: var(--space-8) minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-3) 0;
+  border-bottom: var(--border-width) solid var(--line);
+}
+.auto:last-child {
+  border-bottom: 0;
+}
+.autoBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.autoEnd {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.m .auto {
+  grid-template-columns: var(--space-8) minmax(0, 1fr);
+}
+.m .autoEnd {
+  grid-column: 2;
+  justify-content: space-between;
+}
+.fic {
+  width: var(--space-8);
+  height: var(--space-8);
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--sunken);
+  color: var(--ink-secondary);
+}
+
+.kv {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+}
+.kv dt {
+  color: var(--ink-muted);
+  padding-top: var(--space-0-5);
+}
+.kv dd {
+  margin: 0;
+  color: var(--ink);
+}
+
+.grow {
+  flex: 1 1 auto;
+}
+.foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  flex-wrap: wrap;
+}
+.foot.m {
+  flex-direction: column-reverse;
+  align-items: stretch;
+}
+.foot.m .grow {
+  display: none;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+.tools.m {
+  padding: 0 var(--space-4);
+  flex-direction: column;
+  align-items: stretch;
+}
+.filterCode {
+  width: 260px;
+}
+.filterState {
+  width: 200px;
+}
+.tools.m .filterCode,
+.tools.m .filterState {
+  width: 100%;
+}
+.namecol {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.namecolEnd {
+  align-items: flex-end;
+}
+.more {
+  display: flex;
+  justify-content: center;
+  padding-top: var(--space-3);
+}
+
+.toast {
+  position: absolute;
+  right: var(--space-6);
+  bottom: var(--space-6);
+  width: var(--panel-width);
+  z-index: var(--z-toast);
+}
+.toast.m {
+  left: var(--space-4);
+  right: var(--space-4);
+  bottom: calc(var(--space-16) + var(--space-4));
+  width: auto;
+}
+/* In the application the toast stays in the window */
+.toastFixed {
+  position: fixed;
+}

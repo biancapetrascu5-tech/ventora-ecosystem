@@ -24,5 +24,6 @@ export default getRequestConfig(async () => {
   const common = (await import(`@ventora/i18n/messages/${locale}.json`)).default;
   // ARCHITECTURE §744: one namespace per module, from modules/<app>/messages (Lot B.1-UI: booking)
   const booking = (await import(`@ventora/booking/messages/${locale}.json`)).default;
-  return { locale, messages: { ...common, booking }, timeZone: 'Europe/Bucharest' };
+  const crm = (await import(`@ventora/crm/messages/${locale}.json`)).default;
+  return { locale, messages: { ...common, booking, crm }, timeZone: 'Europe/Bucharest' };
 });

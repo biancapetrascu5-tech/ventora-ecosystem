@@ -13,6 +13,8 @@ const nextConfig: NextConfig = {
     '@ventora/screens',
     // Lot B.1-UI: the module's screens (src/ui, CSS modules) and messages
     '@ventora/booking',
+    // Lot CR.13b: ClientDesk screens (src/ui) and messages
+    '@ventora/crm',
   ],
 };
 
