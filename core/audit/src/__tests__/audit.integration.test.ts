@@ -535,6 +535,9 @@ describe('TA.11 — invalid input rejected by the database', () => {
       [AuditActions.crmImportCompleted, 'crm_import'],
       [AuditActions.crmImportCancelled, 'crm_import'],
       [AuditActions.crmContactAnonymized, 'crm_contact'],
+      // C.4g / CR.13
+      [AuditActions.crmAutomationUpdated, 'crm_automation'],
+      [AuditActions.crmAutomationRan, 'crm_automation_run'],
       // C.4f
       [AuditActions.fileDeletedBySystem, 'file'],
     ];

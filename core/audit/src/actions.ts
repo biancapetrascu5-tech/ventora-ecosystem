@@ -329,6 +329,12 @@ export const AuditActions = {
   crmImportCancelled: 'crm.import_cancelled',
   // decision of 11.11.2026: a contact 30 days in the bin is anonymised by the job (actor system)
   crmContactAnonymized: 'crm.contact_anonymized',
+  // Lot C.4g / CR.13 — the predefined automations (D-WF-6, business settings, not the workflow
+  // engine): switched on / off or configured (target crm_automation, id = its code, metadata the
+  // changed keys, never names), and each run (target crm_automation_run; metadata code, subject
+  // type and id, result, reason code; actor system)
+  crmAutomationUpdated: 'crm.automation_updated',
+  crmAutomationRan: 'crm.automation_ran',
   // Lot C.5 — the shared consent (core/consent; decision 11.11.2026): only what a team member
   // records or withdraws by hand, on the calling application's category (crm). The registry is
   // the history; a public form or the unsubscribe page writes no row. Never the address or the text
