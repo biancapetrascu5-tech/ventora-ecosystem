@@ -25,6 +25,7 @@ import {
 } from '../contract/index.js';
 import { findFirstFreeSlotInOrg, getFreeSlotsInOrg } from '../server/availability.js';
 import { closeBookingPool } from '../server/db.js';
+import { addDays, grid, nextTimeChanges } from './support/when.js';
 
 /*
  * Lot B.5 on a real Postgres (plan reports/2026-11-10_1115_plan-booking-b5.md §10). The contracts
@@ -169,11 +170,11 @@ const NONSTOP = [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({
   closesAtMin: 1440,
 }));
 
-/** A local time in Bucharest in December (UTC+2), as an ISO instant with offset. */
-const dec = (day: number, hhmm: string) =>
-  `2026-12-${String(day).padStart(2, '0')}T${hhmm}:00+02:00`;
-const D = (day: number) => `2026-12-${String(day).padStart(2, '0')}`;
-// 2026-12-07 is a Monday; 2026-12-12 a Saturday
+/**
+ * The test grid, counted from today (support/when.ts): D(7) is a Monday a week or more ahead,
+ * D(12) a Saturday; dec(day, hhmm) the local time in Bucharest, iso(day, hhmm) the UTC instant.
+ */
+const { D, at: dec, iso } = grid(7);
 
 /** Today and the days after it, in Bucharest. */
 function bucharestDate(offsetDays = 0): string {
@@ -306,7 +307,7 @@ describe('B.5 — one member (BookingNew, SlotPicker)', () => {
     expect(free.durationMinutes).toBe(45);
     const s = free.days[0]!.slots;
     expect(s[0]).toMatchObject({ time: '09:00', available: true });
-    expect(s[0]!.startsAt.toISOString()).toBe('2026-12-07T07:00:00.000Z');
+    expect(s[0]!.startsAt.toISOString()).toBe(iso(7, '09:00'));
     expect(s[1]).toMatchObject({ time: '09:45', available: true });
     expect(s.find((x) => x.time === '10:30')).toMatchObject({ available: false });
     expect(s.find((x) => x.time === '11:15')).toMatchObject({ available: true });
@@ -524,7 +525,7 @@ describe('B.5 — „Primul loc liber”', () => {
       from: D(19),
     });
     expect(first).toMatchObject({ date: D(21), time: '09:00' });
-    expect(first!.startsAt.toISOString()).toBe('2026-12-21T07:00:00.000Z');
+    expect(first!.startsAt.toISOString()).toBe(iso(21, '09:00'));
     expect([staffOwner, staffAdmin, staffMember]).toContain(first!.staffMemberId);
     expect(first!.staffDisplayName).toBeTruthy();
   });
@@ -665,37 +666,33 @@ describe('B.5 — the online rules (the public page, B.11)', () => {
 describe('B.5 — the change of hour (Europe/Bucharest)', () => {
   const at = (s: Array<{ time: string; startsAt: Date }>, time: string) =>
     s.find((x) => x.time === time)?.startsAt.toISOString();
+  // the next last Sunday of March / October, a week or more from today
+  const { spring, autumn } = nextTimeChanges();
 
-  it('29.03.2027 (Monday after the spring change): 09:00 is 06:00Z; the day before is 07:00Z', async () => {
+  it('the Monday after the spring change: 09:00 is 06:00Z; the Saturday before is 07:00Z', async () => {
     const free = await slots(
-      { serviceId: svcN, staffMemberId: staffN, from: '2027-03-27', to: '2027-03-29' },
+      { serviceId: svcN, staffMemberId: staffN, from: addDays(spring, -1), to: addDays(spring, 1) },
       N.owner.token,
     );
-    expect(at(free.days[0]!.slots, '09:00')).toBe('2027-03-27T07:00:00.000Z');
-    expect(at(free.days[2]!.slots, '09:00')).toBe('2027-03-29T06:00:00.000Z');
+    expect(at(free.days[0]!.slots, '09:00')).toBe(`${addDays(spring, -1)}T07:00:00.000Z`);
+    expect(at(free.days[2]!.slots, '09:00')).toBe(`${addDays(spring, 1)}T06:00:00.000Z`);
   });
 
-  it('28.03.2027: the skipped hour (03:00) is not offered', async () => {
-    const s = await day1(
-      { serviceId: svcN, staffMemberId: staffN, from: '2027-03-28' },
-      N.owner.token,
-    );
+  it('the spring change: the skipped hour (03:00) is not offered', async () => {
+    const s = await day1({ serviceId: svcN, staffMemberId: staffN, from: spring }, N.owner.token);
     const times = s.map((x) => x.time);
     expect(times).toContain('02:00');
     expect(times).not.toContain('03:00');
     expect(times).toContain('04:00');
-    expect(at(s, '09:00')).toBe('2027-03-28T06:00:00.000Z');
+    expect(at(s, '09:00')).toBe(`${spring}T06:00:00.000Z`);
   });
 
-  it('31.10.2027: the hour that repeats (03:00) is offered once; 09:00 is 07:00Z', async () => {
-    const s = await day1(
-      { serviceId: svcN, staffMemberId: staffN, from: '2027-10-31' },
-      N.owner.token,
-    );
+  it('the autumn change: the hour that repeats (03:00) is offered once; 09:00 is 07:00Z', async () => {
+    const s = await day1({ serviceId: svcN, staffMemberId: staffN, from: autumn }, N.owner.token);
     const times = s.map((x) => x.time);
     expect(times.filter((t) => t === '03:00')).toHaveLength(1);
     expect(new Set(s.map((x) => x.startsAt.getTime())).size).toBe(s.length);
-    expect(at(s, '09:00')).toBe('2027-10-31T07:00:00.000Z');
+    expect(at(s, '09:00')).toBe(`${autumn}T07:00:00.000Z`);
   });
 });
 

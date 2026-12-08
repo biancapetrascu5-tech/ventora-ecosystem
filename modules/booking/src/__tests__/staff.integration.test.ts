@@ -25,6 +25,7 @@ import {
 } from '../contract/index.js';
 import { manifest } from '../manifest.js';
 import { closeBookingPool } from '../server/db.js';
+import { grid } from './support/when.js';
 import { updateStaffTimeOffInOrg } from '../server/staff.js';
 
 /*
@@ -152,6 +153,12 @@ const ALL_DAYS_9_17 = [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({
   opensAtMin: 540,
   closesAtMin: 1020,
 }));
+/**
+ * The test grid, counted from today (support/when.ts): D(7) is a Monday a week or more ahead. The
+ * days of November 2026 and earlier stay in the past (they are not about the future), and 2030 is
+ * the far future of „next”.
+ */
+const { D } = grid(7);
 /** A member week: Mon–Fri with these intervals, the weekend off. */
 const workweek = (intervals: Array<{ startMin: number; endMin: number }>) =>
   [1, 2, 3, 4, 5, 6, 7].map((weekday) =>
@@ -269,7 +276,7 @@ describe('B.2 — the business week', () => {
     await setStaffDayOverride({
       sessionToken: t,
       staffMemberId: ioanaId,
-      date: '2027-01-04',
+      date: D(35),
       isWorking: true,
       intervals: [{ startMin: 960, endMin: 1080 }],
     });
@@ -284,7 +291,7 @@ describe('B.2 — the business week', () => {
     );
     const saved = await setBusinessHours({ sessionToken: t, days });
     const byName = Object.fromEntries(saved.affected.map((a) => [a.displayName, a]));
-    expect(byName['Ioana Stilist']).toMatchObject({ weekdays: [1, 3], dates: ['2027-01-04'] });
+    expect(byName['Ioana Stilist']).toMatchObject({ weekdays: [1, 3], dates: [D(35)] });
     expect(byName['Radu Frizer']).toMatchObject({ weekdays: [3], dates: [] }); // Monday 10–15 fits
     const ioanaSchedule = await getStaffSchedule({ sessionToken: t, staffMemberId: ioanaId });
     expect(ioanaSchedule.weekly[0]).toEqual({
@@ -297,7 +304,7 @@ describe('B.2 — the business week', () => {
     });
     expect(ioanaSchedule.weekly[2]).toEqual({ weekday: 3, isWorking: false, intervals: [] });
     // the 16:00–18:00 exception has nothing left inside 10–16: off that day
-    expect(ioanaSchedule.overrides.find((o) => o.date === '2027-01-04')).toMatchObject({
+    expect(ioanaSchedule.overrides.find((o) => o.date === D(35))).toMatchObject({
       isWorking: false,
       intervals: [],
     });
@@ -308,7 +315,7 @@ describe('B.2 — the business week', () => {
       [ioanaId],
     );
     expect(cut.map((c) => c.metadata)).toEqual([
-      { kind: 'cut_to_business_hours', weekdays: [1, 3], dates: ['2027-01-04'] },
+      { kind: 'cut_to_business_hours', weekdays: [1, 3], dates: [D(35)] },
     ]);
   });
 });
@@ -399,15 +406,15 @@ describe('B.2 — who is in the calendar (D-B-1, D-B2-1 = a, S124: from Hub)', (
         addStaffTimeOff({
           sessionToken: t,
           staffMemberId: cId,
-          startsOn: '2026-12-01',
-          endsOn: '2026-12-02',
+          startsOn: D(1),
+          endsOn: D(2),
         }),
       ),
     ).toBe('staff_member_removed');
     const days = await getStaffAvailability({
       sessionToken: t,
-      from: '2026-12-01',
-      to: '2026-12-01',
+      from: D(1),
+      to: D(1),
     });
     expect(days.map((d) => d.staffMemberId)).not.toContain(cId);
 
@@ -631,12 +638,12 @@ describe('B.2 — the schedule (S124) and the availability', () => {
     await addStaffTimeOff({
       sessionToken: t,
       staffMemberId: staffId,
-      startsOn: '2026-12-21',
-      endsOn: '2026-12-23',
+      startsOn: D(21),
+      endsOn: D(23),
       reason: 'Motiv personal',
     });
     const reasonFor = async (token: string) =>
-      (await getStaffSchedule({ sessionToken: token, staffMemberId: staffId, from: '2026-12-01' }))
+      (await getStaffSchedule({ sessionToken: token, staffMemberId: staffId, from: D(1) }))
         .timeOff[0]!.reason;
     expect(await reasonFor(t)).toBe('Motiv personal');
     expect(await reasonFor(admin.token)).toBe('Motiv personal');
@@ -658,14 +665,14 @@ describe('B.2 — the schedule (S124) and the availability', () => {
     const leave = await addStaffTimeOff({
       sessionToken: t,
       staffMemberId: staffId,
-      startsOn: '2027-01-11',
-      endsOn: '2027-01-13',
+      startsOn: D(42),
+      endsOn: D(44),
       reason: 'Operație',
     });
     // the manager moves the dates without the reason: the owner's reason stays
     const moved = await updateStaffTimeOffInOrg(manager, leave.id, {
-      startsOn: '2027-01-12',
-      endsOn: '2027-01-14',
+      startsOn: D(43),
+      endsOn: D(45),
     });
     expect(moved.reason).toBeNull(); // the manager does not see it
     const stored = async () =>
@@ -675,20 +682,20 @@ describe('B.2 — the schedule (S124) and the availability', () => {
           [leave.id],
         )
       )[0]!;
-    expect(await stored()).toEqual({ starts_on: '2027-01-12', reason: 'Operație' });
+    expect(await stored()).toEqual({ starts_on: D(43), reason: 'Operație' });
     // the owner, the same without the reason; then null clears it
     await updateStaffTimeOff({
       sessionToken: t,
       timeOffId: leave.id,
-      startsOn: '2027-01-12',
-      endsOn: '2027-01-15',
+      startsOn: D(43),
+      endsOn: D(46),
     });
     expect((await stored()).reason).toBe('Operație');
     const cleared = await updateStaffTimeOff({
       sessionToken: t,
       timeOffId: leave.id,
-      startsOn: '2027-01-12',
-      endsOn: '2027-01-15',
+      startsOn: D(43),
+      endsOn: D(46),
       reason: null,
     });
     expect(cleared.reason).toBeNull();
@@ -863,14 +870,14 @@ describe('B.2 — T1: another business, valid ids → ResourceNotFound, nothing 
     const o = await setStaffDayOverride({
       sessionToken: A.t,
       staffMemberId: id,
-      date: '2026-12-07',
+      date: D(7),
       isWorking: false,
     });
     const l = await addStaffTimeOff({
       sessionToken: A.t,
       staffMemberId: id,
-      startsOn: '2026-12-08',
-      endsOn: '2026-12-09',
+      startsOn: D(8),
+      endsOn: D(9),
     });
     const b = B.t;
     const calls: Array<() => Promise<unknown>> = [
@@ -886,7 +893,7 @@ describe('B.2 — T1: another business, valid ids → ResourceNotFound, nothing 
         setStaffDayOverride({
           sessionToken: b,
           staffMemberId: id,
-          date: '2026-12-10',
+          date: D(10),
           isWorking: false,
         }),
       () => archiveStaffDayOverride({ sessionToken: b, overrideId: o.id }),
@@ -894,22 +901,22 @@ describe('B.2 — T1: another business, valid ids → ResourceNotFound, nothing 
         addStaffTimeOff({
           sessionToken: b,
           staffMemberId: id,
-          startsOn: '2026-12-11',
-          endsOn: '2026-12-11',
+          startsOn: D(11),
+          endsOn: D(11),
         }),
       () =>
         updateStaffTimeOff({
           sessionToken: b,
           timeOffId: l.id,
-          startsOn: '2026-12-08',
-          endsOn: '2026-12-08',
+          startsOn: D(8),
+          endsOn: D(8),
         }),
       () => archiveStaffTimeOff({ sessionToken: b, timeOffId: l.id }),
       () =>
         getStaffAvailability({
           sessionToken: b,
-          from: '2026-12-01',
-          to: '2026-12-02',
+          from: D(1),
+          to: D(2),
           staffMemberId: id,
         }),
     ];
@@ -1113,8 +1120,8 @@ describe('B.2 — the audit, in the same transaction', () => {
         addStaffTimeOff({
           sessionToken: A.t,
           staffMemberId: id,
-          startsOn: '2027-02-01',
-          endsOn: '2027-02-02',
+          startsOn: D(63),
+          endsOn: D(64),
         }),
       ).rejects.toThrow();
     } finally {
@@ -1143,7 +1150,7 @@ describe('B.2 — T3: the permission matrix from the manifest', () => {
         ['booking:read', () => getStaffSchedule({ sessionToken: token, staffMemberId: seed })],
         [
           'booking:read',
-          () => getStaffAvailability({ sessionToken: token, from: '2026-12-14', to: '2026-12-14' }),
+          () => getStaffAvailability({ sessionToken: token, from: D(14), to: D(14) }),
         ],
         ['booking:settings', () => setBusinessHours({ sessionToken: token, days: WEEK_9_18 })],
         [
@@ -1166,7 +1173,7 @@ describe('B.2 — T3: the permission matrix from the manifest', () => {
             setStaffDayOverride({
               sessionToken: token,
               staffMemberId: seed,
-              date: '2026-12-15',
+              date: D(15),
               isWorking: false,
             }),
         ],
@@ -1176,8 +1183,8 @@ describe('B.2 — T3: the permission matrix from the manifest', () => {
             addStaffTimeOff({
               sessionToken: token,
               staffMemberId: seed,
-              startsOn: '2026-12-16',
-              endsOn: '2026-12-16',
+              startsOn: D(16),
+              endsOn: D(16),
             }),
         ],
         [
@@ -1223,7 +1230,7 @@ describe('B.2 — T4: Booking not active → AppNotEnabled on every new contract
         setStaffDayOverride({
           sessionToken: t,
           staffMemberId: id,
-          date: '2026-12-01',
+          date: D(1),
           isWorking: false,
         }),
       () => archiveStaffDayOverride({ sessionToken: t, overrideId: id }),
@@ -1231,18 +1238,18 @@ describe('B.2 — T4: Booking not active → AppNotEnabled on every new contract
         addStaffTimeOff({
           sessionToken: t,
           staffMemberId: id,
-          startsOn: '2026-12-01',
-          endsOn: '2026-12-01',
+          startsOn: D(1),
+          endsOn: D(1),
         }),
       () =>
         updateStaffTimeOff({
           sessionToken: t,
           timeOffId: id,
-          startsOn: '2026-12-01',
-          endsOn: '2026-12-01',
+          startsOn: D(1),
+          endsOn: D(1),
         }),
       () => archiveStaffTimeOff({ sessionToken: t, timeOffId: id }),
-      () => getStaffAvailability({ sessionToken: t, from: '2026-12-01', to: '2026-12-01' }),
+      () => getStaffAvailability({ sessionToken: t, from: D(1), to: D(1) }),
     ];
     for (const call of calls) await expect(call()).rejects.toThrow(AppNotEnabled);
   });

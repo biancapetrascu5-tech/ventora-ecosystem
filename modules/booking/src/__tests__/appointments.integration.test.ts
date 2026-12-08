@@ -31,6 +31,7 @@ import {
   updateClient,
 } from '../contract/index.js';
 import { closeBookingPool } from '../server/db.js';
+import { addDays, grid, nextTimeChanges } from './support/when.js';
 
 /*
  * Lot B.4a on a real Postgres (plan reports/2026-11-09_2150_plan-booking-b4.md §10). The contracts
@@ -188,10 +189,12 @@ const WEEK_9_18 = [1, 2, 3, 4, 5, 6, 7].map((weekday) =>
     : { weekday, isOpen: false },
 );
 
-/** A local time in Bucharest in December (UTC+2) as an ISO instant with offset. */
-const dec = (day: number, hhmm: string) =>
-  `2026-12-${String(day).padStart(2, '0')}T${hhmm}:00+02:00`;
-// 2026-12-07 is a Monday; 2026-12-12 a Saturday; 2026-11-02 a Monday in the past
+/**
+ * The test grid, counted from today (support/when.ts): D(7) is a Monday a week or more ahead, D(12)
+ * a Saturday; dec(day, hhmm) the local time in Bucharest, iso(day, hhmm) the UTC instant.
+ * 2026-11-02 stays a Monday in the past.
+ */
+const { D, at: dec, iso } = grid(7);
 
 let A: { org: string; owner: Person; admin: Person; member: Person; extern: Person };
 let B: { org: string; owner: Person };
@@ -307,8 +310,8 @@ describe('B.4a — creating an appointment', () => {
       source: 'hub',
       cancellation: null,
     });
-    expect(a.startsAt.toISOString()).toBe('2026-12-07T08:00:00.000Z');
-    expect(a.endsAt.toISOString()).toBe('2026-12-07T08:30:00.000Z');
+    expect(a.startsAt.toISOString()).toBe(iso(7, '10:00'));
+    expect(a.endsAt.toISOString()).toBe(iso(7, '10:30'));
     const detail = await getAppointment({ sessionToken: A.member.token, appointmentId: a.id });
     expect(detail.history.map((h) => h.kind)).toEqual(['created']);
     const [row] = await adminQuery<{ metadata: Record<string, unknown> }>(
@@ -422,7 +425,7 @@ describe('B.4a — creating an appointment', () => {
     expect(await refusal(create(A.owner.token, { startsAt: dec(7, '10:03') }))).toBe(
       'startsAt:invalid',
     );
-    expect(await refusal(create(A.owner.token, { startsAt: '2026-12-07T10:00:00' }))).toBe(
+    expect(await refusal(create(A.owner.token, { startsAt: `${D(7)}T10:00:00` }))).toBe(
       'startsAt:invalid',
     );
   });
@@ -441,8 +444,8 @@ describe('B.4a — the member’s schedule (D-B4-4 = a) and eligibility (D-B2-6 
     await addStaffTimeOff({
       sessionToken: t,
       staffMemberId: staffMember,
-      startsOn: '2026-12-14',
-      endsOn: '2026-12-15',
+      startsOn: D(14),
+      endsOn: D(15),
     });
     expect(await refusal(create(t, { startsAt: dec(14, '10:00') }))).toBe('staff_unavailable');
     // „Alt program” 07:00–12:00 on Wednesday: cut to the business 09:00, so 09:00 passes, 08:00 not
@@ -450,7 +453,7 @@ describe('B.4a — the member’s schedule (D-B4-4 = a) and eligibility (D-B2-6 
       setStaffDayOverride({
         sessionToken: t,
         staffMemberId: staffMember,
-        date: '2026-12-16',
+        date: D(16),
         isWorking: true,
         intervals: [{ startMin: 540, endMin: 720 }],
       }),
@@ -478,15 +481,19 @@ describe('B.4a — the member’s schedule (D-B4-4 = a) and eligibility (D-B2-6 
     }
   });
 
-  it('summer time: 10:00 local stays 10:00 (07:00Z on 29.03.2027, 08:00Z on 26.10.2026)', async () => {
+  it('summer time: 10:00 local stays 10:00 (07:00Z in summer, 08:00Z in winter)', async () => {
     const t = A.owner.token;
-    const summer = await create(t, { startsAt: '2027-03-29T10:00:00+03:00' });
-    expect(summer.startsAt.toISOString()).toBe('2027-03-29T07:00:00.000Z');
+    // the Mondays after the next changes of hour (support/when.ts)
+    const { spring, autumn } = nextTimeChanges();
+    const inSummer = addDays(spring, 1);
+    const inWinter = addDays(autumn, 1);
+    const summer = await create(t, { startsAt: `${inSummer}T10:00:00+03:00` });
+    expect(summer.startsAt.toISOString()).toBe(`${inSummer}T07:00:00.000Z`);
     // the same wall clock given in UTC passes as well (it is the same instant)
-    const winter = await create(t, { startsAt: '2026-10-26T08:00:00Z' });
-    expect(winter.endsAt.toISOString()).toBe('2026-10-26T08:30:00.000Z');
+    const winter = await create(t, { startsAt: `${inWinter}T08:00:00Z` });
+    expect(winter.endsAt.toISOString()).toBe(`${inWinter}T08:30:00.000Z`);
     // 08:30 local in summer is 05:30Z: before the opening
-    expect(await refusal(create(t, { startsAt: '2027-03-29T05:30:00Z' }))).toBe(
+    expect(await refusal(create(t, { startsAt: `${inSummer}T05:30:00Z` }))).toBe(
       'staff_unavailable',
     );
     for (const a of [summer, winter]) {
@@ -749,7 +756,7 @@ describe('B.4a — moving and the note', () => {
       staffDisplayName: 'Ana Owner',
       durationMinutes: 60,
     });
-    expect(moved.endsAt.toISOString()).toBe('2026-12-08T13:00:00.000Z');
+    expect(moved.endsAt.toISOString()).toBe(iso(8, '15:00'));
     expect(
       await refusal(
         moveAppointment({ sessionToken: t, appointmentId: a.id, startsAt: dec(8, '17:30') }),
@@ -863,7 +870,7 @@ describe('B.4a — the list', () => {
     expect((await listAppointments({ ...range, query: 'ioana' })).total).toBe(1);
     expect(
       await refusal(
-        listAppointments({ sessionToken: t, from: dec(1, '00:00'), to: '2027-02-15T00:00:00Z' }),
+        listAppointments({ sessionToken: t, from: dec(1, '00:00'), to: iso(77, '02:00') }),
       ),
     ).toBe('to:too_long');
     await cancelAppointment({ sessionToken: t, appointmentId: a.id, by: 'business' });

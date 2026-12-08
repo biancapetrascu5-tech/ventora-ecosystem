@@ -17,6 +17,7 @@ import {
   setBusinessHours,
 } from '../contract/index.js';
 import { closeBookingPool } from '../server/db.js';
+import { grid } from './support/when.js';
 
 /*
  * Lot B.3b on a real Postgres (plan reports/2026-11-08_2007_plan-booking-b2-b3.md §2.3, with
@@ -184,10 +185,11 @@ const WEEK_9_18 = [1, 2, 3, 4, 5, 6, 7].map((weekday) =>
 );
 
 /** A local time in Bucharest in January 2027 (UTC+2), as an ISO instant with offset. */
-const jan = (day: number, hhmm: string) =>
-  `2027-01-${String(day).padStart(2, '0')}T${hhmm}:00+02:00`;
-const J = (day: number) => `2027-01-${String(day).padStart(2, '0')}`;
-// 2027-01-04 is a Monday
+/**
+ * The test grid, counted from today (support/when.ts): J(4) is a Monday a week or more ahead;
+ * jan(day, hhmm) the local time in Bucharest, iso(day, hhmm) the UTC instant.
+ */
+const { D: J, at: jan, iso } = grid(4);
 
 let A: { org: string; owner: Person; admin: Person; member: Person };
 let B: { org: string; owner: Person };
@@ -343,7 +345,7 @@ describe('B.3b — the resource of an appointment', () => {
       appointmentId: b.id,
       startsAt: jan(7, '14:00'),
     });
-    expect(moved.startsAt.toISOString()).toBe('2027-01-07T12:00:00.000Z');
+    expect(moved.startsAt.toISOString()).toBe(iso(7, '14:00'));
   });
 
   it('an archived resource is not required; restored, it is again (S124)', async () => {

@@ -23,6 +23,7 @@ import {
   startAppointment,
 } from '../contract/index.js';
 import { closeBookingPool } from '../server/db.js';
+import { grid } from './support/when.js';
 
 /*
  * Lot B.4b on a real Postgres (plan reports/2026-11-09_2150_plan-booking-b4.md §5, §6, §10):
@@ -122,8 +123,11 @@ const WEEK_9_18 = [1, 2, 3, 4, 5, 6, 7].map((weekday) =>
     ? { weekday, isOpen: true, opensAtMin: 540, closesAtMin: 1080 }
     : { weekday, isOpen: false },
 );
-const dec = (day: number, hhmm: string) =>
-  `2026-12-${String(day).padStart(2, '0')}T${hhmm}:00+02:00`;
+/**
+ * The test grid, counted from today (support/when.ts): D(7) is a Monday a week or more ahead;
+ * dec(day, hhmm) the local time in Bucharest. The days of November 2026 stay in the past.
+ */
+const { D, at: dec } = grid(7);
 
 type Biz = { org: string; t: string; staff: string; service: string; client: string };
 
@@ -426,20 +430,20 @@ describe('S124 / BookingServices — the upcoming appointments (nothing is cance
     await book(b, '2026-11-04T10:00:00+02:00'); // in the past: not upcoming
     expect(await countUpcomingAppointments({ sessionToken: b.t, serviceId: b.service })).toEqual({
       count: 2,
-      dates: ['2026-12-17'],
+      dates: [D(17)],
     });
     const off = await setStaffDayOverride({
       sessionToken: b.t,
       staffMemberId: b.staff,
-      date: '2026-12-17',
+      date: D(17),
       isWorking: false,
     });
-    expect(off.upcomingAppointments).toEqual({ count: 2, dates: ['2026-12-17'] });
+    expect(off.upcomingAppointments).toEqual({ count: 2, dates: [D(17)] });
     const leave = await addStaffTimeOff({
       sessionToken: b.t,
       staffMemberId: b.staff,
-      startsOn: '2026-12-16',
-      endsOn: '2026-12-19',
+      startsOn: D(16),
+      endsOn: D(19),
     });
     expect(leave.upcomingAppointments.count).toBe(2);
     // the appointments are still there (S124: not cancelled)

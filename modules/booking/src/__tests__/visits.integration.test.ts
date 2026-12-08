@@ -21,6 +21,7 @@ import {
   setBusinessHours,
 } from '../contract/index.js';
 import { closeBookingPool } from '../server/db.js';
+import { grid } from './support/when.js';
 import { issueManageLinkInOrg } from '../server/manage-token.js';
 
 /*
@@ -158,10 +159,11 @@ const WEEK_9_18 = [1, 2, 3, 4, 5, 6, 7].map((weekday) =>
     ? { weekday, isOpen: true, opensAtMin: 540, closesAtMin: 1080 }
     : { weekday, isOpen: false },
 );
-/** A local time in Bucharest in December (UTC+2); 2026-12-07 is a Monday. */
-const dec = (day: number, hhmm: string) =>
-  `2026-12-${String(day).padStart(2, '0')}T${hhmm}:00+02:00`;
-const D = (day: number) => `2026-12-${String(day).padStart(2, '0')}`;
+/**
+ * The test grid, counted from today (support/when.ts): D(7) is a Monday a week or more ahead;
+ * dec(day, hhmm) the local time in Bucharest, iso(day, hhmm) the UTC instant.
+ */
+const { D, at: dec, iso } = grid(7);
 
 type Biz = {
   org: string;
@@ -257,10 +259,10 @@ describe('B.9a — createVisit', () => {
     const v = await visit(b, dec(7, '10:00'), threeSteps(b), id);
     expect(v.id).toBe(id);
     expect(v.steps.map((s) => [s.serviceName, s.staffMemberId, s.startsAt.toISOString()])).toEqual([
-      ['Vopsit rădăcină', b.ana, '2026-12-07T08:00:00.000Z'],
+      ['Vopsit rădăcină', b.ana, iso(7, '10:00')],
       // 11:00 + the pause of 10 minutes
-      ['Spălat', b.mara, '2026-12-07T09:10:00.000Z'],
-      ['Tuns', b.ana, '2026-12-07T09:25:00.000Z'],
+      ['Spălat', b.mara, iso(7, '11:10')],
+      ['Tuns', b.ana, iso(7, '11:25')],
     ]);
     expect(v.steps.map((s) => s.visit)).toEqual([
       { id, step: 1, steps: 3, breakAfterMinutes: 10 },
@@ -362,9 +364,9 @@ describe('B.9a — createVisit', () => {
     const start = await findVisitStart({ sessionToken: b.owner.token, date: D(7), steps });
     // Vopsit 11:15–12:15, pause, Spălat 12:25 (Mara free from 12:25), Tuns 12:40
     expect(start).toMatchObject({ date: D(7), time: '11:15' });
-    expect(start!.startsAt.toISOString()).toBe('2026-12-07T09:15:00.000Z');
+    expect(start!.startsAt.toISOString()).toBe(iso(7, '11:15'));
     const v = await visit(b, start!.startsAt.toISOString());
-    expect(v.steps[1]!.startsAt.toISOString()).toBe('2026-12-07T10:25:00.000Z');
+    expect(v.steps[1]!.startsAt.toISOString()).toBe(iso(7, '12:25'));
     // a Saturday (closed): nothing
     expect(await findVisitStart({ sessionToken: b.owner.token, date: D(12), steps })).toBeNull();
   });
@@ -430,8 +432,8 @@ describe('B.9a — createVisit', () => {
     const v = await visit(b, dec(7, '10:00'), own, uuid(), b.member.token);
     // the same member, back to back: 10:00–10:15, 10:15–10:45
     expect(v.steps.map((s) => s.startsAt.toISOString())).toEqual([
-      '2026-12-07T08:00:00.000Z',
-      '2026-12-07T08:15:00.000Z',
+      iso(7, '10:00'),
+      iso(7, '10:15'),
     ]);
   });
 });
@@ -446,16 +448,16 @@ describe('B.9a — moveVisit / cancelVisit (D-9a-1)', () => {
       startsAt: dec(7, '10:30'),
     });
     expect(later.steps.map((s) => s.startsAt.toISOString())).toEqual([
-      '2026-12-07T08:30:00.000Z',
-      '2026-12-07T09:40:00.000Z',
-      '2026-12-07T09:55:00.000Z',
+      iso(7, '10:30'),
+      iso(7, '11:40'),
+      iso(7, '11:55'),
     ]);
     const earlier = await moveVisit({
       sessionToken: b.owner.token,
       visitId: v.id,
       startsAt: dec(7, '09:00'),
     });
-    expect(earlier.steps[0]!.startsAt.toISOString()).toBe('2026-12-07T07:00:00.000Z');
+    expect(earlier.steps[0]!.startsAt.toISOString()).toBe(iso(7, '09:00'));
     expect(earlier.totalMinutes).toBe(115);
   });
 
@@ -474,7 +476,7 @@ describe('B.9a — moveVisit / cancelVisit (D-9a-1)', () => {
       ),
     ).toBe('visit_step_unavailable:2');
     const same = await getVisit({ sessionToken: b.owner.token, visitId: v.id });
-    expect(same.startsAt.toISOString()).toBe('2026-12-07T08:00:00.000Z');
+    expect(same.startsAt.toISOString()).toBe(iso(7, '10:00'));
   });
 
   it('the whole visit is cancelled: every step, each with its refundable event', async () => {

@@ -25,6 +25,7 @@ import {
   updatePackage,
 } from '../contract/index.js';
 import { closeBookingPool } from '../server/db.js';
+import { addDays, addMonths, grid, today } from './support/when.js';
 
 /*
  * Lot B.9e on a real Postgres (plan reports/2026-11-12_plan-booking-b9.md; design BookingPackages,
@@ -159,9 +160,13 @@ const WEEK_9_18 = [1, 2, 3, 4, 5, 6, 7].map((weekday) =>
     ? { weekday, isOpen: true, opensAtMin: 540, closesAtMin: 1080 }
     : { weekday, isOpen: false },
 );
-/** A local time in Bucharest in December (UTC+2); 2026-12-07 is a Monday. */
-const dec = (day: number, hhmm: string) =>
-  `2026-12-${String(day).padStart(2, '0')}T${hhmm}:00+02:00`;
+/**
+ * The test grid, counted from today (support/when.ts): D(7) is a Monday a week or more ahead;
+ * dec(day, hhmm) the local time in Bucharest.
+ */
+const { D, at: dec } = grid(7);
+/** A sale starts on D(1); one month of validity ends the day before the same date next month. */
+const UNTIL = addDays(addMonths(D(1), 1), -1);
 
 type Biz = {
   org: string;
@@ -227,7 +232,7 @@ function sell(b: Biz, clientId: string, packageId: string, extra: Record<string,
     id: uuid(),
     clientId,
     packageId,
-    validFrom: '2026-12-01',
+    validFrom: D(1),
     method: 'cash',
     ...extra,
   } as never);
@@ -387,7 +392,7 @@ describe('B.9e — the sale („Vinde un pachet…”)', () => {
     expect(await refusal(sell(A, client, p.id, { method: 'link' }))).toBe(
       'payment_link_not_available',
     );
-    expect(await refusal(sell(A, client, p.id, { validFrom: '2028-01-01' }))).toBe(
+    expect(await refusal(sell(A, client, p.id, { validFrom: addDays(today(), 400) }))).toBe(
       'validFrom:invalid',
     );
     const id = uuid();
@@ -402,8 +407,8 @@ describe('B.9e — the sale („Vinde un pachet…”)', () => {
       remaining: 10,
       priceMinor: 40000,
       method: 'card',
-      validFrom: '2026-12-01',
-      validUntil: '2026-12-31',
+      validFrom: D(1),
+      validUntil: UNTIL,
       status: 'active',
       extended: null,
       note: 'Cadou de la soră',
@@ -442,16 +447,16 @@ describe('B.9e — the sale („Vinde un pachet…”)', () => {
       extendPackageSale({
         sessionToken: A.owner.token,
         saleId: s.id,
-        validUntil: '2027-01-31',
+        validUntil: addDays(UNTIL, 31),
         reason: 'A fost bolnavă două săptămâni',
         ...extra,
       } as never);
     expect(await refusal(extend({ sessionToken: A.admin.token }))).toBe('forbidden');
     expect(await refusal(extend({ sessionToken: A.member.token }))).toBe('forbidden');
     expect(await refusal(extend({ reason: '  ' }))).toBe('reason:required');
-    expect(await refusal(extend({ validUntil: '2026-12-15' }))).toBe('validUntil:invalid');
+    expect(await refusal(extend({ validUntil: D(15) }))).toBe('validUntil:invalid');
     const done = await extend({});
-    expect(done.validUntil).toBe('2027-01-31');
+    expect(done.validUntil).toBe(addDays(UNTIL, 31));
     expect(done.extended?.reason).toBe('A fost bolnavă două săptămâni');
     const unlimited = await sell(A, client, (await tenCuts(A, { validityMonths: null })).id);
     expect(unlimited.validUntil).toBeNull();
@@ -467,14 +472,14 @@ describe('B.9e — „Din pachet” (D-9e-1)', () => {
     const usable = await listClientPackages({
       sessionToken: A.owner.token,
       clientId: client,
-      usableFor: { serviceId: A.cut, date: '2026-12-07' },
+      usableFor: { serviceId: A.cut, date: D(7) },
     });
     expect(usable.map((x) => x.id)).toEqual([s.id]);
     expect(
       await listClientPackages({
         sessionToken: A.owner.token,
         clientId: client,
-        usableFor: { serviceId: A.color, date: '2026-12-07' },
+        usableFor: { serviceId: A.color, date: D(7) },
       }),
     ).toEqual([]);
     const a = await book(A, client, { packageSaleId: s.id });
@@ -500,7 +505,7 @@ describe('B.9e — „Din pachet” (D-9e-1)', () => {
     expect(await refusal(book(A, client, { packageSaleId: s.id, serviceId: A.color }))).toBe(
       'package_other_service',
     );
-    const later = await sell(A, client, p.id, { validFrom: '2026-12-08' });
+    const later = await sell(A, client, p.id, { validFrom: D(8) });
     expect(
       await refusal(book(A, client, { packageSaleId: later.id, startsAt: dec(7, '17:30') })),
     ).toBe('package_not_valid_on_date');
@@ -652,7 +657,7 @@ describe('B.9e — the rules of the database, T1, the GDPR erasure', () => {
     await extendPackageSale({
       sessionToken: A.owner.token,
       saleId: s.id,
-      validUntil: '2027-02-28',
+      validUntil: addDays(UNTIL, 59),
       reason: 'Operație la genunchi',
     });
     await eraseClient({ sessionToken: A.owner.token, clientId: client });

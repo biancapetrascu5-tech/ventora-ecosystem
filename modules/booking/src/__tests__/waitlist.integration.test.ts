@@ -21,6 +21,7 @@ import {
   setBusinessHours,
 } from '../contract/index.js';
 import { closeBookingPool } from '../server/db.js';
+import { grid } from './support/when.js';
 
 /*
  * Lot B.9c on a real Postgres (plan reports/2026-11-12_plan-booking-b9.md): the waiting list — the
@@ -140,10 +141,11 @@ const WEEK_9_18 = [1, 2, 3, 4, 5, 6, 7].map((weekday) =>
     ? { weekday, isOpen: true, opensAtMin: 540, closesAtMin: 1080 }
     : { weekday, isOpen: false },
 );
-/** A local time in Bucharest in December (UTC+2); 2026-12-10 is a Thursday. */
-const dec = (day: number, hhmm: string) =>
-  `2026-12-${String(day).padStart(2, '0')}T${hhmm}:00+02:00`;
-const D = (day: number) => `2026-12-${String(day).padStart(2, '0')}`;
+/**
+ * The test grid, counted from today (support/when.ts): D(7) is a Monday a week or more ahead;
+ * dec(day, hhmm) the local time in Bucharest (D(10) a Thursday).
+ */
+const { D, at: dec } = grid(7);
 
 type Biz = {
   org: string;
@@ -291,7 +293,7 @@ describe('B.9c — the list', () => {
     expect(list.waiting).toBe(2);
 
     expect(await refusal(add(b, c1, { dateFrom: D(11), dateTo: D(7) }))).toBe('dateTo:order');
-    expect(await refusal(add(b, c1, { dateTo: '2027-03-31' }))).toBe('dateTo:too_long');
+    expect(await refusal(add(b, c1, { dateTo: D(121) }))).toBe('dateTo:too_long');
     expect(await refusal(add(b, c1, { time: { kind: 'night' } }))).toBe('time.kind:invalid');
     expect(
       await refusal(add(b, c1, { time: { kind: 'custom', fromMinute: 720, toMinute: 600 } })),

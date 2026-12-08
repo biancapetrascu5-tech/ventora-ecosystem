@@ -21,6 +21,7 @@ import {
   setBusinessHours,
 } from '../contract/index.js';
 import { closeBookingPool } from '../server/db.js';
+import { grid } from './support/when.js';
 
 /*
  * Lot B.9d1 on a real Postgres (plan reports/2026-11-12_plan-booking-b9.md): the class sessions —
@@ -148,9 +149,11 @@ const WEEK_9_18 = [1, 2, 3, 4, 5, 6, 7].map((weekday) =>
     ? { weekday, isOpen: true, opensAtMin: 540, closesAtMin: 1080 }
     : { weekday, isOpen: false },
 );
-/** A local time in Bucharest in December (UTC+2); 2026-12-07 is a Monday. */
-const dec = (day: number, hhmm: string) =>
-  `2026-12-${String(day).padStart(2, '0')}T${hhmm}:00+02:00`;
+/**
+ * The test grid, counted from today (support/when.ts): day 7 is a Monday a week or more ahead;
+ * dec(day, hhmm) the local time in Bucharest, iso(day, hhmm) the UTC instant.
+ */
+const { at: dec, iso } = grid(7);
 
 type Biz = {
   org: string;
@@ -356,13 +359,13 @@ describe('B.9d1 — the sessions', () => {
       await listClassSessions({
         sessionToken: b.owner.token,
         from: dec(1, '00:00'),
-        to: '2027-01-31T00:00:00+02:00',
+        to: dec(62, '00:00'),
       }),
     ).toEqual([]);
     const weekly = await session(b, { repeatWeeks: 2 });
     expect(weekly.map((s) => s.startsAt.toISOString())).toEqual([
-      '2026-12-07T08:00:00.000Z',
-      '2026-12-14T08:00:00.000Z',
+      iso(7, '10:00'),
+      iso(14, '10:00'),
     ]);
     expect(new Set(weekly.map((s) => s.repeatGroupId))).toEqual(new Set([weekly[0]!.id]));
   });

@@ -16,6 +16,7 @@ import {
   startAppointment,
 } from '../contract/index.js';
 import { closeBookingPool } from '../server/db.js';
+import { grid } from './support/when.js';
 
 /*
  * Lot B.24 — the reports and the CSV export on a real Postgres: the states, the revenue (B.21), the
@@ -152,9 +153,11 @@ const WEEK_9_17 = [1, 2, 3, 4, 5, 6, 7].map((weekday) =>
     ? { weekday, isOpen: true, opensAtMin: 540, closesAtMin: 1020 }
     : { weekday, isOpen: false },
 );
-// June 2027, UTC+3; 2027-06-07 is a Monday
-const jun = (day: number, hhmm: string) =>
-  `2027-06-${String(day).padStart(2, '0')}T${hhmm}:00+03:00`;
+/**
+ * The test grid, counted from today (support/when.ts): D(7) is a Monday a week or more ahead;
+ * jun(day, hhmm) the local time in Bucharest.
+ */
+const { D, at: jun } = grid(7);
 
 let A: { org: string; owner: Person; member: Person };
 let staffOwner: string;
@@ -257,8 +260,8 @@ describe('B.24 — the report', () => {
   it('the states, the revenue, the occupancy, the services', async () => {
     const r = await getBookingReport({
       sessionToken: A.owner.token,
-      from: '2027-06-07',
-      to: '2027-06-11',
+      from: D(7),
+      to: D(11),
     });
     expect(r.timeZone).toBe('Europe/Bucharest');
     expect(r.appointments).toMatchObject({
@@ -292,19 +295,13 @@ describe('B.24 — the report', () => {
 
   it('the range: at most 92 days, in order; booking:admin only', async () => {
     expect(
-      await refusal(
-        getBookingReport({ sessionToken: A.owner.token, from: '2027-06-07', to: '2027-09-30' }),
-      ),
+      await refusal(getBookingReport({ sessionToken: A.owner.token, from: D(7), to: D(122) })),
     ).toBe('to:too_long');
     expect(
-      await refusal(
-        getBookingReport({ sessionToken: A.owner.token, from: '2027-06-08', to: '2027-06-07' }),
-      ),
+      await refusal(getBookingReport({ sessionToken: A.owner.token, from: D(8), to: D(7) })),
     ).toBe('to:order');
     expect(
-      await errorOf(
-        getBookingReport({ sessionToken: A.member.token, from: '2027-06-07', to: '2027-06-11' }),
-      ),
+      await errorOf(getBookingReport({ sessionToken: A.member.token, from: D(7), to: D(11) })),
     ).toBeInstanceOf(Forbidden);
   });
 });
@@ -313,22 +310,22 @@ describe('B.24 — the CSV export', () => {
   it('the rows in the business time, with the net paid; formulas neutralised; UTF-8 BOM', async () => {
     const e = await exportAppointmentsCsv({
       sessionToken: A.owner.token,
-      from: '2027-06-07',
-      to: '2027-06-11',
+      from: D(7),
+      to: D(11),
     });
     expect(e.rows).toBe(3);
-    expect(e.filename).toBe('programari-2027-06-07-2027-06-11.csv');
+    expect(e.filename).toBe(`programari-${D(7)}-${D(11)}.csv`);
     expect(e.csv.startsWith('﻿"Nr."')).toBe(true);
     const lines = e.csv.trim().split('\r\n');
     expect(lines).toHaveLength(4);
-    expect(lines[1]).toContain('"2027-06-07","09:00"');
+    expect(lines[1]).toContain(`"${D(7)}","09:00"`);
     expect(lines[1]).toContain('"100.00","100.00","RON"');
     // a client name that looks like a formula is exported as text
     expect(lines[1]).toContain(`"'=HYPERLINK(""x"")"`);
     const cancelled = await exportAppointmentsCsv({
       sessionToken: A.owner.token,
-      from: '2027-06-07',
-      to: '2027-06-11',
+      from: D(7),
+      to: D(11),
       status: ['cancelled'],
     });
     expect(cancelled.rows).toBe(1);
@@ -336,8 +333,8 @@ describe('B.24 — the CSV export', () => {
       await errorOf(
         exportAppointmentsCsv({
           sessionToken: A.member.token,
-          from: '2027-06-07',
-          to: '2027-06-11',
+          from: D(7),
+          to: D(11),
         }),
       ),
     ).toBeInstanceOf(Forbidden);
