@@ -118,6 +118,14 @@ class FakeDeposit implements DepositGateway {
     });
     return { refundId };
   }
+  /** B.22d: the card and the receipt of the e-mails; null to test an e-mail without them. */
+  card: { brand: string; last4: string } | null = { brand: 'Visa', last4: '4242' };
+  receiptUrl: string | null = 'https://pay.stripe.com/receipts/test';
+  failCard = false;
+  async depositPayment() {
+    if (this.failCard) throw new Error('stripe down');
+    return { card: this.card, receiptUrl: this.receiptUrl };
+  }
   parseDepositEvent(): never {
     throw new Error('not used');
   }
@@ -358,6 +366,8 @@ afterAll(async () => {
   configurePublicBooking({});
   setDepositGatewayForTests(null);
   for (const table of [
+    // B.22d: the deposit e-mails queued
+    'client_message',
     'deposit_checkout',
     'deposit_settings',
     'stripe_account',

@@ -99,7 +99,17 @@ export interface EmailMessages {
     sender: string;
     subject: string;
     greet: string;
-    k: { service: string; member: string; when: string; where: string; before: string };
+    k: {
+      service: string;
+      member: string;
+      when: string;
+      where: string;
+      before: string;
+      // Lot B.22d: the deposit e-mails
+      amount: string;
+      card: string;
+      rest: string;
+    };
     why: string;
     sentBy: string;
     manage: string;
@@ -116,6 +126,11 @@ export interface EmailMessages {
     /** Moved by the client on their page (B.11b): a short e-mail with the new time. */
     movedClient: { title: string; lead: string };
     thanks: { title: string; lead: string; after: string };
+    // Lot B.22d: the deposit paid, refunded (with the card's last 4 digits, or without them when
+    // Stripe does not give the card), the time released (texts of BookingDeposit „expired”)
+    paid: { title: string; lead: string; receipt: string };
+    refunded: { title: string; lead: string; leadNoCard: string };
+    expired: { title: string; lead: string };
   };
 }
 

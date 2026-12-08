@@ -176,7 +176,10 @@
         "member": "With",
         "when": "When",
         "where": "Where",
-        "before": "Before"
+        "before": "Before",
+        "amount": "Amount",
+        "card": "Card",
+        "rest": "To pay at the salon"
       },
       "why": "You’re receiving this email because you booked an appointment at {business}.",
       "sentBy": "Sent by EasyBook, Ventora Systems",
@@ -218,6 +221,20 @@
         "title": "Thank you, {name}!",
         "lead": "Thank you for visiting {business} for {service}.",
         "after": "We look forward to seeing you next time."
+      },
+      "paid": {
+        "title": "We’ve received your {amount} deposit",
+        "lead": "Your appointment {when} is confirmed. You pay the rest at the salon.",
+        "receipt": "View the Stripe receipt"
+      },
+      "refunded": {
+        "title": "Your {amount} deposit has been refunded",
+        "lead": "The money reaches card ···· {last4} within 5–10 working days, depending on your bank.",
+        "leadNoCard": "The money reaches your card within 5–10 working days, depending on your bank."
+      },
+      "expired": {
+        "title": "The time to pay has run out",
+        "lead": "No money was taken, and the time is no longer held. You can choose again."
       }
     }
   },

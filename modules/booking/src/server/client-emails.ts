@@ -1,10 +1,12 @@
 import type { PoolClient } from 'pg';
+import { getDepositGateway, type DepositPayment } from '@ventora/billing';
 import { guardBulkOp } from '@ventora/db-kit';
 import {
   deliverEmail,
   emailFrom,
   emailMessages,
   fill,
+  formatMoney,
   platformLink,
   renderOperationalEmail,
   type EmailMessages,
@@ -58,6 +60,18 @@ import {
  * limit, D3-6); the S3 template of core/notifications with the texts email.booking.* of
  * packages/i18n. The texts are Ventora's; their editor is B.14b.
  *
+ * Lot B.22d — the e-mails of the deposit (design BookingClientEmails „5 · Avansul primit” and
+ * „6 · Avansul rambursat”, S116 g; the time released with the texts of BookingDeposit „expired”,
+ * S116 b). Decision of the founder (02.12): right after B.22c, in the first package. They are
+ * queued by the transaction that makes the event (queueDepositEmail), never by the scan:
+ *   - deposit_paid: the deposit paid, „Confirmată”; it takes the place of the confirmation of that
+ *     appointment (one e-mail, not two);
+ *   - deposit_expired: „Așteaptă plata” not paid in time, the time released;
+ *   - deposit_refunded: a refund to the card done (B.22c), or a deposit paid after its time ran out
+ *     and refunded in full (B.22b).
+ * Like the confirmation they always go and are not counted. The card („Visa ···· 4242”) is read
+ * from Stripe when the e-mail is sent, never stored; Stripe failing → the e-mail goes without it.
+ *
  * The sender is "{business} prin EasyBook" with the address of EMAIL_FROM (S116-D17). The reply to
  * the business's e-mail waits for a contact e-mail of the business (the organization has none
  * yet). The row keeps no personal data: the address and the language are read when it is sent.
@@ -75,7 +89,17 @@ export const CLIENT_EMAIL_LIMITS = {
 
 export const EMAIL_QUOTA_KEY = 'messaging.email';
 
-export type ClientMessageKind = 'confirmation' | 'reminder' | 'cancellation' | 'change' | 'thanks';
+export type ClientMessageKind =
+  'confirmation' | 'reminder' | 'cancellation' | 'change' | 'thanks' | DepositEmailKind;
+
+/** B.22d: the e-mails of the deposit (queued by the event, not by the scan). */
+export type DepositEmailKind = 'deposit_paid' | 'deposit_expired' | 'deposit_refunded';
+
+const DEPOSIT_KINDS: ReadonlySet<ClientMessageKind> = new Set([
+  'deposit_paid',
+  'deposit_expired',
+  'deposit_refunded',
+]);
 
 /** The e-mails that can be turned off are counted in messaging.email, as scheduled. */
 const COUNTED: ReadonlySet<ClientMessageKind> = new Set(['reminder', 'thanks']);
@@ -118,6 +142,21 @@ type Facts = {
   moved_to: Date | null;
   moved_from: Date | null;
   moved_by: string | null;
+  /** B.22d: the deposit paid e-mail of this appointment is queued (the confirmation steps aside). */
+  deposit_paid_queued: boolean;
+  price_minor: number;
+  /** The rest at the salon is a sum only for a fixed price (not „de la”, not a range). */
+  price_kind: string;
+};
+
+/** B.22d: the money of a deposit e-mail (the payment, or the refund), from its own row. */
+type DepositFacts = {
+  amount_minor: number;
+  currency: string;
+  stripe_account_id: string;
+  payment_intent_id: string;
+  /** deposit_refunded: the refund is done; deposit_paid: true. */
+  done: boolean;
 };
 
 /** The conditions shared by scheduling and by booking.client_messages_due (the migrations). */
@@ -145,6 +184,44 @@ const THANKS_AT = `(SELECT CASE COALESCE(s.thanks_when, 'after')
           END
      FROM (SELECT 1) one LEFT JOIN booking.settings s ON true)`;
 
+/**
+ * B.22d: queues a deposit e-mail in the transaction that makes the event (the business's context).
+ * One row per event (the unique dedupe key): a second call changes nothing.
+ *   deposit_paid / deposit_expired: of the appointment;
+ *   deposit_refunded: of a refund to the card (B.22c, `stripeRefundId`) or of a deposit paid after
+ *   its time ran out (B.22b, `checkoutId`).
+ */
+export async function queueDepositEmail(
+  client: PoolClient,
+  appointmentId: string,
+  kind: DepositEmailKind,
+  ref: { stripeRefundId: string } | { checkoutId: string } | null = null,
+): Promise<void> {
+  let key = `${kind}:${appointmentId}`;
+  if (kind === 'deposit_refunded') {
+    if (!ref) throw new Error('[booking] a refund e-mail needs its refund');
+    key =
+      'stripeRefundId' in ref
+        ? `deposit_refunded:r:${ref.stripeRefundId}`
+        : `deposit_refunded:c:${ref.checkoutId}`;
+  }
+  // the deposit paid matters until the appointment starts; the others for a day or a week
+  const validUntil =
+    kind === 'deposit_paid'
+      ? `GREATEST(a.starts_at, now() + interval '1 minute')`
+      : kind === 'deposit_expired'
+        ? `now() + interval '1 day'`
+        : `now() + interval '7 days'`;
+  await client.query(
+    `${INSERT}
+     SELECT gen_random_uuid(), a.organization_id, a.id, $2::text, $3::text, now(), ${validUntil}
+       FROM booking.appointment a
+      WHERE a.id = $1
+     ${ONCE}`,
+    [appointmentId, kind, key],
+  );
+}
+
 /** 1. the e-mails to schedule (each once: the unique dedupe key). */
 async function schedule(client: PoolClient, timeZone: string): Promise<number> {
   const inserts = [
@@ -154,6 +231,10 @@ async function schedule(client: PoolClient, timeZone: string): Promise<number> {
      ${BASE}
        AND a.status_changed_at >= now() - interval '2 hours'
        AND COALESCE(a.series_index, 1) = 1
+       -- B.22d: a deposit paid has its own e-mail, which confirms the appointment
+       AND NOT EXISTS (
+         SELECT 1 FROM booking.client_message d
+          WHERE d.dedupe_key = 'deposit_paid:' || a.id::text)
      ${ONCE}`,
     `${INSERT}
      SELECT gen_random_uuid(), a.organization_id, a.id, 'reminder',
@@ -265,7 +346,10 @@ async function facts(client: PoolClient, m: Claimed): Promise<Facts | null> {
             h.starts_at AS moved_to, h.actor_type AS moved_by,
             (SELECT p.starts_at FROM booking.appointment_history p
               WHERE p.appointment_id = a.id AND p.starts_at IS NOT NULL AND p.id < h.id
-              ORDER BY p.id DESC LIMIT 1) AS moved_from
+              ORDER BY p.id DESC LIMIT 1) AS moved_from,
+            EXISTS (SELECT 1 FROM booking.client_message d
+                     WHERE d.dedupe_key = 'deposit_paid:' || a.id::text) AS deposit_paid_queued,
+            a.price_minor, a.price_kind
        FROM booking.appointment a
        JOIN booking.client c ON c.id = a.client_id
        LEFT JOIN booking.settings s ON true
@@ -277,13 +361,59 @@ async function facts(client: PoolClient, m: Claimed): Promise<Facts | null> {
   return rows[0] ?? null;
 }
 
+/**
+ * B.22d: the payment or the refund of a deposit e-mail. deposit_paid: the deposit of the appointment
+ * (B.22b checkout, paid); deposit_refunded: the refund to the card (r:) or the deposit refunded in
+ * full after its time ran out (c:). deposit_expired has no money.
+ */
+async function depositFacts(client: PoolClient, m: Claimed): Promise<DepositFacts | null> {
+  if (m.kind === 'deposit_paid') {
+    const { rows } = await client.query<DepositFacts>(
+      `SELECT amount_minor, currency, stripe_account_id, payment_intent_id, true AS done
+         FROM booking.deposit_checkout
+        WHERE appointment_id = $1 AND state = 'paid' AND payment_intent_id IS NOT NULL
+        ORDER BY created_at DESC LIMIT 1`,
+      [m.appointment_id],
+    );
+    return rows[0] ?? null;
+  }
+  if (m.kind !== 'deposit_refunded') return null;
+  const [, source, id] = m.dedupe_key.split(':');
+  const { rows } = await client.query<DepositFacts>(
+    source === 'r'
+      ? `SELECT amount_minor, currency, stripe_account_id, payment_intent_id,
+                (state = 'done') AS done
+           FROM booking.stripe_refund WHERE id = $1::uuid AND appointment_id = $2`
+      : `SELECT amount_minor, currency, stripe_account_id, payment_intent_id,
+                (state = 'refunded') AS done
+           FROM booking.deposit_checkout
+          WHERE id = $1::uuid AND appointment_id = $2 AND payment_intent_id IS NOT NULL`,
+    [id, m.appointment_id],
+  );
+  return rows[0] ?? null;
+}
+
 /** Why the e-mail must not go any more, or null. */
-function stale(m: Claimed, f: Facts | null): string | null {
+function stale(m: Claimed, f: Facts | null, d: DepositFacts | null = null): string | null {
   if (!f) return 'appointment_changed';
   if (f.expired) return 'expired';
+  if ((m.kind === 'deposit_paid' || m.kind === 'deposit_refunded') && !d?.done) {
+    return 'no_deposit';
+  }
   switch (m.kind) {
     case 'confirmation':
       if (f.status !== 'confirmed') return 'appointment_changed';
+      // B.22d: the deposit paid e-mail confirms it (queued after this one was scheduled)
+      if (f.deposit_paid_queued) return 'deposit_paid';
+      break;
+    case 'deposit_paid':
+      if (f.status !== 'confirmed') return 'appointment_changed';
+      break;
+    case 'deposit_expired':
+      if (f.status !== 'cancelled') return 'appointment_changed';
+      break;
+    case 'deposit_refunded':
+      // the money went back: the e-mail goes whatever the appointment became
       break;
     case 'reminder': {
       // B.14c: one sent by hand goes for an unconfirmed appointment too, and with the reminder off
@@ -373,6 +503,18 @@ export type ClientEmailInput = {
    * the footer stay. Not used for the short e-mails of the client's own cancellation or move.
    */
   custom?: TemplateText | null;
+  /**
+   * B.22d: the money of a deposit e-mail: the amount (paid or refunded), the card when Stripe gives
+   * it, what is left to pay at the salon (deposit_paid; 0 or less → no row).
+   */
+  deposit?: {
+    amountMinor: number;
+    currency: string;
+    card: DepositPayment['card'];
+    /** deposit_paid: „Vezi chitanța Stripe”, a text link under the amount (decision 03.12). */
+    receiptUrl?: string | null;
+    restMinor: number | null;
+  } | null;
 };
 
 /** B.14b: the e-mails that take the business's text (the client's own action keeps Ventora's). */
@@ -381,6 +523,8 @@ export function takesCustomText(
 ) {
   if (input.kind === 'cancellation') return input.cancelledBy === 'business';
   if (input.kind === 'change') return !input.movedByClient;
+  // B.22d: the deposit e-mails keep Ventora's text (the editor has no entry for them)
+  if (DEPOSIT_KINDS.has(input.kind)) return false;
   return true;
 }
 
@@ -408,6 +552,8 @@ export type ClientEmailParts = {
   /** The opening paragraphs (the greeting and the text), then the appointment block. */
   opening: string[];
   rows: string[];
+  /** B.22d: a text link shown after rows[receipt.at] („Vezi chitanța Stripe”), or null. */
+  receipt: { label: string; href: string; at: number } | null;
   button: { label: string; href: string };
   after: string[];
   why: string;
@@ -423,7 +569,14 @@ export function renderClientEmail(input: ClientEmailInput): ClientEmail {
     preheader: p.preheader,
     eyebrow: p.eyebrow,
     title: p.title,
-    lead: [...p.opening, ...p.rows],
+    lead: [
+      ...p.opening,
+      ...p.rows.flatMap((row, i) =>
+        p.receipt && p.receipt.at === i
+          ? [row, { text: p.receipt.label, href: p.receipt.href }]
+          : [row],
+      ),
+    ],
     button: p.button,
     after: p.after,
     signature: '',
@@ -460,6 +613,13 @@ export function clientEmailParts(input: ClientEmailInput): ClientEmailParts {
   ];
   const manage = { label: t.manage, href: input.manageUrl ?? input.bookUrl };
   const rebook = { label: t.rebook, href: input.bookUrl };
+  const dep = input.deposit ?? null;
+  const amount = dep ? formatMoney(dep.amountMinor, dep.currency, locale) : '';
+  const cardRow = dep?.card ? [`${t.k.card}: ${dep.card.brand} ···· ${dep.card.last4}`] : [];
+  const policy =
+    input.freeCancelHours > 0
+      ? [fill(t.policy, { hours: hoursText(t, locale, input.freeCancelHours) })]
+      : [];
 
   const parts = ((): Parts => {
     switch (input.kind) {
@@ -468,10 +628,7 @@ export function clientEmailParts(input: ClientEmailInput): ClientEmailParts {
           title: t.confirmed.title,
           lead: fill(t.confirmed.lead, { when }),
           rows: appointment,
-          after:
-            input.freeCancelHours > 0
-              ? [fill(t.policy, { hours: hoursText(t, locale, input.freeCancelHours) })]
-              : [],
+          after: policy,
           button: manage,
         };
       case 'reminder':
@@ -529,6 +686,43 @@ export function clientEmailParts(input: ClientEmailInput): ClientEmailParts {
           after: [t.thanks.after],
           button: rebook,
         };
+      // B.22d: the design „5 · Avansul primit”: the amount, the card, the rest; the appointment
+      // block of the confirmation it replaces, its policy line and the client's page
+      case 'deposit_paid':
+        return {
+          title: fill(t.paid.title, { amount }),
+          lead: fill(t.paid.lead, { when }),
+          rows: [
+            ...appointment,
+            `${t.k.amount}: ${amount}`,
+            ...cardRow,
+            ...(dep && dep.restMinor !== null && dep.restMinor > 0
+              ? [`${t.k.rest}: ${formatMoney(dep.restMinor, dep.currency, locale)}`]
+              : []),
+          ],
+          after: policy,
+          button: manage,
+        };
+      // „6 · Avansul rambursat”: the amount and the card, then a new appointment
+      case 'deposit_refunded':
+        return {
+          title: fill(t.refunded.title, { amount }),
+          lead: dep?.card
+            ? fill(t.refunded.lead, { last4: dep.card.last4 })
+            : t.refunded.leadNoCard,
+          rows: [`${t.k.amount}: ${amount}`, ...cardRow],
+          after: [],
+          button: rebook,
+        };
+      // the time released: the texts of BookingDeposit „expired” (no e-mail drawn for it)
+      case 'deposit_expired':
+        return {
+          title: t.expired.title,
+          lead: t.expired.lead,
+          rows: [`${t.k.service}: ${input.service}`, `${t.k.when}: ${when}`, ...where],
+          after: [],
+          button: { label: t.cancelSalon.cta, href: input.bookUrl },
+        };
     }
   })();
 
@@ -569,6 +763,11 @@ export function clientEmailParts(input: ClientEmailInput): ClientEmailParts {
     title,
     opening,
     rows: parts.rows,
+    // under the amount: the row after the appointment block
+    receipt:
+      input.kind === 'deposit_paid' && dep?.receiptUrl
+        ? { label: t.paid.receipt, href: dep.receiptUrl, at: appointment.length }
+        : null,
     button: parts.button,
     after,
     why: fill(t.why, { business }),
@@ -604,13 +803,35 @@ async function finish(
 }
 
 /** The client's page link goes with the e-mails about an appointment still ahead. */
-const WITH_MANAGE: ReadonlySet<ClientMessageKind> = new Set(['confirmation', 'reminder', 'change']);
+const WITH_MANAGE: ReadonlySet<ClientMessageKind> = new Set([
+  'confirmation',
+  'reminder',
+  'change',
+  'deposit_paid',
+]);
+
+/**
+ * B.22d: the card and the receipt of the payment, from Stripe; Stripe failing → the e-mail goes
+ * without them.
+ */
+async function paymentOf(d: DepositFacts | null): Promise<DepositPayment> {
+  if (!d) return { card: null, receiptUrl: null };
+  try {
+    return await getDepositGateway().depositPayment(d.stripe_account_id, d.payment_intent_id);
+  } catch {
+    return { card: null, receiptUrl: null };
+  }
+}
 
 async function sendOne(org: OrganizationCard, m: Claimed): Promise<Outcome> {
   const organizationId = org.organizationId;
   const counted = COUNTED.has(m.kind);
-  const f = await withBookingTx(organizationId, (client) => facts(client, m), true);
-  const why = stale(m, f);
+  const [f, d] = await withBookingTx(
+    organizationId,
+    async (client) => [await facts(client, m), await depositFacts(client, m)] as const,
+    true,
+  );
+  const why = stale(m, f, d);
   if (why || !f) {
     await finish(organizationId, m, 'cancelled', why ?? 'appointment_changed');
     if (counted) await releaseQuietly(organizationId, m.id);
@@ -631,11 +852,26 @@ async function sendOne(org: OrganizationCard, m: Claimed): Promise<Outcome> {
       )
     : null;
   const locale = toLocale(f.locale);
-  const custom = await withBookingTx(
-    organizationId,
-    (client) => customTemplateFor(client, m.kind as TemplateKind, locale),
-    true,
-  );
+  const custom = DEPOSIT_KINDS.has(m.kind)
+    ? null
+    : await withBookingTx(
+        organizationId,
+        (client) => customTemplateFor(client, m.kind as TemplateKind, locale),
+        true,
+      );
+  const payment = await paymentOf(d);
+  const deposit = d
+    ? {
+        amountMinor: d.amount_minor,
+        currency: d.currency.trim(),
+        card: payment.card,
+        receiptUrl: payment.receiptUrl,
+        restMinor:
+          m.kind === 'deposit_paid' && f.price_kind === 'fixed'
+            ? f.price_minor - d.amount_minor
+            : null,
+      }
+    : null;
   const email = renderClientEmail({
     kind: m.kind,
     locale,
@@ -654,6 +890,7 @@ async function sendOne(org: OrganizationCard, m: Claimed): Promise<Outcome> {
     movedFrom: f.moved_from,
     movedByClient: f.moved_by === 'client',
     custom,
+    deposit,
   });
   const result = await deliverEmail({
     to: email.to,

@@ -25,8 +25,11 @@ export interface OperationalEmail {
   /** Small uppercase line above the title: business, app or product. */
   eyebrow: string;
   title: string;
-  /** Main text, in order (greeting, what happened). */
-  lead: string[];
+  /**
+   * Main text, in order (greeting, what happened). A `{ text, href }` item is a text link in the
+   * flow (B.22d: „Vezi chitanța Stripe” under the amount), never a second button.
+   */
+  lead: Array<string | { text: string; href: string }>;
   button?: { label: string; href: string };
   /** What happens next — smaller, secondary. `strong` for a warning that must stand out. */
   after: Array<string | { text: string; strong: true }>;
@@ -55,6 +58,14 @@ export function escapeHtml(value: string): string {
 const P_BODY = `margin:0 0 12px;font-size:16px;line-height:24px;color:${COLOR.ink}`;
 const P_SMALL = `margin:0 0 8px;font-size:14px;line-height:20px;color:${COLOR.inkSecondary}`;
 const P_CAPTION = `margin:0 0 4px;font-size:12px;line-height:16px;color:${COLOR.inkSecondary}`;
+
+function leadHtml(item: OperationalEmail['lead'][number]): string {
+  if (typeof item === 'string') return `<p style="${P_BODY}">${escapeHtml(item)}</p>`;
+  return (
+    `<p style="${P_BODY}"><a href="${escapeHtml(item.href)}" ` +
+    `style="color:${COLOR.ink};text-decoration:underline">${escapeHtml(item.text)}</a></p>`
+  );
+}
 
 function afterHtml(item: OperationalEmail['after'][number]): string {
   if (typeof item === 'string') return `<p style="${P_SMALL}">${escapeHtml(item)}</p>`;
@@ -108,7 +119,7 @@ export function renderOperationalEmail(e: OperationalEmail): RenderedEmail {
     `<p style="${P_CAPTION};text-transform:uppercase;letter-spacing:.06em">${escapeHtml(e.eyebrow)}</p>` +
     `<h1 style="margin:0 0 16px;font-size:22px;line-height:28px;font-weight:600;color:${COLOR.ink}">` +
     `${escapeHtml(e.title)}</h1>` +
-    e.lead.map((t) => `<p style="${P_BODY}">${escapeHtml(t)}</p>`).join('') +
+    e.lead.map(leadHtml).join('') +
     button +
     e.after.map(afterHtml).join('') +
     (e.signature ? `<p style="${P_BODY};margin:16px 0 0">${escapeHtml(e.signature)}</p>` : '') +
@@ -122,7 +133,7 @@ export function renderOperationalEmail(e: OperationalEmail): RenderedEmail {
   const text =
     [
       e.title,
-      ...e.lead,
+      ...e.lead.map((l) => (typeof l === 'string' ? l : `${l.text}: ${l.href}`)),
       ...(e.button ? [`${e.button.label}: ${e.button.href}`] : []),
       ...e.after.map((a) => (typeof a === 'string' ? a : a.text)),
       ...(e.signature ? [e.signature] : []),

@@ -10,6 +10,7 @@ import { platformLink } from '@ventora/notifications';
 import { getOrganizationTimeZone } from '@ventora/organizations';
 import { hubOnly, makePublicContext } from './actor';
 import { audit, history, tx } from './appointments';
+import { queueDepositEmail } from './client-emails';
 import { withBookingJobTx, withBookingTx } from './db';
 import { DEPOSIT_LIMITS, type DepositCurrency, type DepositRule } from './deposit-amount';
 import { sendDueRefunds } from './refunds';
@@ -550,6 +551,8 @@ async function expireAppointment(
       late: false,
     },
   );
+  // B.22d: the e-mail „Timpul pentru plată a expirat” (the time released)
+  await queueDepositEmail(client, appointmentId, 'deposit_expired');
   return true;
 }
 
@@ -626,6 +629,8 @@ async function confirmPaid(
       recordedAt: inserted.rows[0]!.recorded_at.toISOString(),
     },
   });
+  // B.22d: the e-mail „Am primit avansul” (in place of the confirmation)
+  await queueDepositEmail(client, row.appointment_id, 'deposit_paid');
   return true;
 }
 
@@ -755,13 +760,19 @@ async function settleDue(
       paymentIntentId: row.payment_intent_id,
       idempotencyKey: `booking-deposit-refund-${row.id}`,
     });
-    await withBookingTx(organizationId, (client) =>
-      client.query(
+    await withBookingTx(organizationId, async (client) => {
+      const done = await client.query(
         `UPDATE booking.deposit_checkout SET state = 'refunded', settled_at = now(), updated_at = now()
           WHERE id = $1 AND state = 'refund_due'`,
         [row.id],
-      ),
-    );
+      );
+      // B.22d: the e-mail „Avansul a fost rambursat”, once
+      if (done.rowCount) {
+        await queueDepositEmail(client, row.appointment_id, 'deposit_refunded', {
+          checkoutId: row.id,
+        });
+      }
+    });
     return 'refunded';
   }
   if (row.state !== 'open' || row.due_at.getTime() > Date.now()) return 'unchanged';

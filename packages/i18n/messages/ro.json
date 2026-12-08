@@ -176,7 +176,10 @@
         "member": "Cu cine",
         "when": "Când",
         "where": "Unde",
-        "before": "Înainte"
+        "before": "Înainte",
+        "amount": "Suma",
+        "card": "Card",
+        "rest": "De plătit la salon"
       },
       "why": "Ați primit acest e-mail pentru că ați făcut o programare la {business}.",
       "sentBy": "Trimis prin EasyBook, Ventora Systems",
@@ -218,6 +221,20 @@
         "title": "Mulțumim, {name}!",
         "lead": "Mulțumim că ați venit la {business} pentru {service}.",
         "after": "Vă așteptăm cu drag data viitoare."
+      },
+      "paid": {
+        "title": "Am primit avansul de {amount}",
+        "lead": "Programarea de {when} e confirmată. Restul îl plătiți la salon.",
+        "receipt": "Vezi chitanța Stripe"
+      },
+      "refunded": {
+        "title": "Avansul de {amount} a fost rambursat",
+        "lead": "Banii ajung pe cardul ···· {last4} în 5–10 zile lucrătoare, în funcție de bancă.",
+        "leadNoCard": "Banii ajung pe card în 5–10 zile lucrătoare, în funcție de bancă."
+      },
+      "expired": {
+        "title": "Timpul pentru plată a expirat",
+        "lead": "Nu s-a retras niciun ban, iar ora nu mai e rezervată. Puteți alege din nou."
       }
     }
   },

@@ -176,7 +176,10 @@
         "member": "Avec",
         "when": "Quand",
         "where": "Où",
-        "before": "Avant"
+        "before": "Avant",
+        "amount": "Montant",
+        "card": "Carte",
+        "rest": "À régler au salon"
       },
       "why": "Vous recevez cet e-mail parce que vous avez pris rendez-vous chez {business}.",
       "sentBy": "Envoyé par EasyBook, Ventora Systems",
@@ -218,6 +221,20 @@
         "title": "Merci, {name} !",
         "lead": "Merci de votre visite chez {business} pour {service}.",
         "after": "Au plaisir de vous revoir bientôt."
+      },
+      "paid": {
+        "title": "Nous avons reçu votre acompte de {amount}",
+        "lead": "Votre rendez-vous {when} est confirmé. Vous réglez le reste au salon.",
+        "receipt": "Voir le reçu Stripe"
+      },
+      "refunded": {
+        "title": "Votre acompte de {amount} a été remboursé",
+        "lead": "L’argent arrive sur la carte ···· {last4} sous 5 à 10 jours ouvrés, selon votre banque.",
+        "leadNoCard": "L’argent arrive sur votre carte sous 5 à 10 jours ouvrés, selon votre banque."
+      },
+      "expired": {
+        "title": "Le délai de paiement est dépassé",
+        "lead": "Aucun montant n’a été prélevé et l’horaire n’est plus réservé. Vous pouvez choisir à nouveau."
       }
     }
   },
