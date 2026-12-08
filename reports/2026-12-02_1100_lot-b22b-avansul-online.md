@@ -21,7 +21,7 @@
 
 | Punct | Fișier | Test |
 | --- | --- | --- |
-| Setările avansului: pornit/oprit, sumă fixă (moneda afacerii) sau 10–50%, toate serviciile sau cele alese, „Risc ridicat” la orice serviciu, regula de rambursare (citită în B.22c) | migrarea `20261114000006_booking_deposits` (`deposit_settings`, `service.deposit_required`), `server/deposits.ts`, `contract/deposits.ts` | `deposits.integration.test.ts` „Setări · Plăți și avans” |
+| Setările avansului: pornit/oprit, sumă fixă (moneda afacerii) sau 10–50%, toate serviciile sau cele alese, „Risc ridicat” la orice serviciu, regula de rambursare (citită în B.22c) | migrarea `20261208000001_booking_deposits` (`deposit_settings`, `service.deposit_required`), `server/deposits.ts`, `contract/deposits.ts` | `deposits.integration.test.ts` „Setări · Plăți și avans” |
 | Fără cont Stripe activ, avansul nu pornește (`stripe_not_active`) și nu se cere | `deposits.ts` (`setDepositSettingsInOrg`, `depositRuleFor`) | același test; „no deposit without an active Stripe account” |
 | Suma: fixă, plafonată la preț; procent din prețul minim, rotunjit la unitate; gratuit sau sub minimul Stripe → fără avans; suma fixă nu se aplică la un serviciu în cealaltă monedă | `server/deposit-amount.ts` (pur, exportat și în `@ventora/booking/ui`) | `deposit-amount.test.ts` (4/4, rulat) |
 | Codul corect → programarea în „Așteaptă plata”, cu avansul și `payment_due_at` = acum + 15 minute; prețul membrului (condițiile S123) decide suma | `server/appointments.ts` (`deposit` în crearea programării, doar din pagina publică), `server/public.ts` | „the right code → Așteaptă plata …” |
