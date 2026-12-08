@@ -1746,5 +1746,90 @@
     "saved": "Ajustes de reservas online guardados.",
     "saveErr": "No pudimos guardar los ajustes. No se ha cambiado nada.",
     "forbidden": "Solo el propietario y los administradores pueden cambiar los ajustes."
+  },
+  "general": {
+    "hours": {
+      "title": "Horario de apertura",
+      "lead": "Los clientes solo pueden reservar en este horario. Cada miembro del equipo puede limitar el suyo.",
+      "from": "{day}, desde",
+      "to": "{day}, hasta"
+    },
+    "rules": {
+      "title": "Reglas de reserva",
+      "notice": "Reservar con al menos",
+      "noticeHelp": "Más cerca de la hora de la cita, los clientes ya no pueden reservar en línea.",
+      "n1h": "1 hora antes",
+      "n2h": "2 horas antes",
+      "n1d": "1 día antes",
+      "nAny": "En cualquier momento, sin antelación",
+      "nHours": "{n, plural, one {# hora} other {# horas}} antes",
+      "nMin": "{n} minutos antes",
+      "cancel": "Los clientes pueden cancelar en línea con al menos",
+      "c12": "12 horas antes",
+      "c24": "24 horas antes",
+      "c48": "48 horas antes",
+      "cAny": "En cualquier momento",
+      "cHours": "{n, plural, one {# hora} other {# horas}} antes",
+      "buffer": "Pausa entre citas",
+      "min": "min",
+      "bufferErr": "Introduzca de 0 a 120 minutos, de 5 en 5.",
+      "confirm": "Citas nuevas",
+      "confirmLabel": "Confirmación",
+      "auto": "Se confirman automáticamente",
+      "manual": "Las confirma el equipo"
+    },
+    "unsaved": "Tiene cambios sin guardar",
+    "discard": "Descartar",
+    "save": "Guardar cambios",
+    "saved": "Ajustes guardados.",
+    "saveErr": "No se pudo guardar. No ha cambiado nada; inténtelo de nuevo.",
+    "forbidden": "No tiene permiso para cambiar los ajustes.",
+    "cut": "Hemos ajustado el horario de {names} al horario del negocio."
+  },
+  "behavior": {
+    "title": "Nota de comportamiento",
+    "lead": "Una etiqueta interna para los clientes que no acuden a las citas.",
+    "toggle": "Usar la nota de comportamiento",
+    "offHelp": "Desactivada. Ninguna ficha recibe etiqueta ni se pide señal en base a ella.",
+    "onHelp": "Activada. La etiqueta aparece sola, según la regla de abajo.",
+    "labels": "Etiquetas",
+    "risk": {
+      "when": "El cliente no se presentó 2 veces en los últimos 6 meses.",
+      "does": "En la reserva online se le pide señal en cualquier servicio. El propietario recibe una alerta.",
+      "title": "Riesgo alto"
+    },
+    "none": {
+      "title": "Sin nota",
+      "body": "Todos los demás clientes. La nota desaparece sola tras 6 meses sin ausencias, o la quita usted, con motivo."
+    },
+    "rule": {
+      "n": "Tras cuántas ausencias",
+      "nHelp": "Las citas canceladas a tiempo no cuentan.",
+      "v2": "2 ausencias",
+      "v3": "3 ausencias",
+      "period": "En",
+      "m3": "los últimos 3 meses",
+      "m6": "los últimos 6 meses",
+      "m12": "los últimos 12 meses"
+    },
+    "who": "Quién la ve",
+    "whoV": "El propietario, los administradores y recepción. Los miembros no.",
+    "clear": "Eliminación",
+    "clearV": "Desde la ficha del cliente, con motivo; queda en el registro.",
+    "never": {
+      "title": "El cliente nunca la ve",
+      "body": "No aparece en la página pública, en correos ni en SMS, y nunca sale de EasyBook: ni a ClientDesk o CampaignKit, ni por la API o los webhooks."
+    },
+    "dlg": {
+      "title": "¿Activar la nota de comportamiento?",
+      "lead": "A partir de ahora, los clientes que no acuden reciben la etiqueta solos.",
+      "cancel": "Cancelar",
+      "submit": "Activar",
+      "c1": "Solo contamos las ausencias a partir de ahora, no las anteriores.",
+      "c2": "El cliente no recibe aviso ni ve la etiqueta.",
+      "c3": "Puede desactivarla cuando quiera; las etiquetas existentes desaparecen."
+    },
+    "onDone": "Nota de comportamiento activada",
+    "pageLead": "Las reglas generales del salón."
   }
 }

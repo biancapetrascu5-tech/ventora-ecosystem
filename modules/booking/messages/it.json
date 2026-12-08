@@ -1746,5 +1746,90 @@
     "saved": "Impostazioni delle prenotazioni online salvate.",
     "saveErr": "Non è stato possibile salvare le impostazioni. Non è stato modificato nulla.",
     "forbidden": "Solo il titolare e gli admin possono modificare le impostazioni."
+  },
+  "general": {
+    "hours": {
+      "title": "Orario di lavoro",
+      "lead": "I clienti possono prenotare solo in questi orari. Ogni dipendente può restringere il proprio orario.",
+      "from": "{day}, dalle",
+      "to": "{day}, alle"
+    },
+    "rules": {
+      "title": "Regole di prenotazione",
+      "notice": "Prenotazione con almeno",
+      "noticeHelp": "Più vicino all’orario dell’appuntamento, i clienti non possono più prenotare online.",
+      "n1h": "1 ora prima",
+      "n2h": "2 ore prima",
+      "n1d": "1 giorno prima",
+      "nAny": "Sempre, senza preavviso",
+      "nHours": "{n, plural, one {# ora} other {# ore}} prima",
+      "nMin": "{n} minuti prima",
+      "cancel": "I clienti possono annullare online con almeno",
+      "c12": "12 ore prima",
+      "c24": "24 ore prima",
+      "c48": "48 ore prima",
+      "cAny": "Sempre",
+      "cHours": "{n, plural, one {# ora} other {# ore}} prima",
+      "buffer": "Pausa tra gli appuntamenti",
+      "min": "min",
+      "bufferErr": "Inserisca da 0 a 120 minuti, a passi di 5.",
+      "confirm": "Nuovi appuntamenti",
+      "confirmLabel": "Conferma",
+      "auto": "Automatica",
+      "manual": "Dal team"
+    },
+    "unsaved": "Ha modifiche non salvate",
+    "discard": "Annulla",
+    "save": "Salva le modifiche",
+    "saved": "Impostazioni salvate.",
+    "saveErr": "Impossibile salvare. Non è cambiato nulla; riprovi.",
+    "forbidden": "Non ha il permesso di modificare le impostazioni.",
+    "cut": "Abbiamo adattato l’orario di {names} a quello dell’attività."
+  },
+  "behavior": {
+    "title": "Nota sul comportamento",
+    "lead": "Un’etichetta interna per i clienti che non si presentano agli appuntamenti.",
+    "toggle": "Usa la nota sul comportamento",
+    "offHelp": "Disattivata. Nessuna scheda riceve l’etichetta e non si chiede acconto in base a essa.",
+    "onHelp": "Attiva. L’etichetta compare da sola, secondo la regola qui sotto.",
+    "labels": "Etichette",
+    "risk": {
+      "when": "Il cliente non si è presentato 2 volte negli ultimi 6 mesi.",
+      "does": "Nella prenotazione online gli si chiede un acconto per ogni servizio. Il titolare riceve un avviso.",
+      "title": "Rischio alto"
+    },
+    "none": {
+      "title": "Nessuna nota",
+      "body": "Tutti gli altri clienti. La nota scompare da sola dopo 6 mesi senza mancate presentazioni, oppure la toglie Lei, con un motivo."
+    },
+    "rule": {
+      "n": "Dopo quante mancate presentazioni",
+      "nHelp": "Gli appuntamenti annullati in tempo non contano.",
+      "v2": "2 mancate presentazioni",
+      "v3": "3 mancate presentazioni",
+      "period": "In",
+      "m3": "gli ultimi 3 mesi",
+      "m6": "gli ultimi 6 mesi",
+      "m12": "gli ultimi 12 mesi"
+    },
+    "who": "Chi la vede",
+    "whoV": "Il titolare, gli admin e la reception. I membri no.",
+    "clear": "Rimozione",
+    "clearV": "Dalla scheda cliente, con motivo; entra nel registro.",
+    "never": {
+      "title": "Il cliente non la vede mai",
+      "body": "Non compare sulla pagina pubblica, nelle e-mail o negli SMS e non esce mai da EasyBook: né in ClientDesk o CampaignKit, né tramite API o webhook."
+    },
+    "dlg": {
+      "title": "Attivare la nota sul comportamento?",
+      "lead": "Da ora, i clienti che non si presentano ricevono l’etichetta da soli.",
+      "cancel": "Annulla",
+      "submit": "Attiva",
+      "c1": "Contiamo solo le mancate presentazioni da ora in poi, non quelle passate.",
+      "c2": "Il cliente non viene avvisato e non vede l’etichetta.",
+      "c3": "Può disattivarla quando vuole; le etichette esistenti scompaiono."
+    },
+    "onDone": "Nota sul comportamento attivata",
+    "pageLead": "Le regole generali del salone."
   }
 }

@@ -383,3 +383,12 @@ export {
   type OnlineServiceRow,
   type OnlineSetupSteps,
 } from './online/BookingOnlineSettingsView';
+// BookingSettings · „General” + BookingBehaviorNote (S139; Decision 7, screen 9)
+export {
+  BookingGeneralView,
+  BehaviorNoteSection,
+  BehaviorOnDialog,
+  type BehaviorRule,
+  type BookingGeneralViewProps,
+  type GeneralRules,
+} from './general/BookingGeneralView';

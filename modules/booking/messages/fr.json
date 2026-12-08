@@ -1746,5 +1746,90 @@
     "saved": "Paramètres de réservation en ligne enregistrés.",
     "saveErr": "Nous n’avons pas pu enregistrer les réglages. Rien n’a été modifié.",
     "forbidden": "Seuls le propriétaire et les admins peuvent modifier les réglages."
+  },
+  "general": {
+    "hours": {
+      "title": "Horaires d’ouverture",
+      "lead": "Les clients ne peuvent réserver que dans ces horaires. Chaque membre de l’équipe peut restreindre les siens.",
+      "from": "{day}, de",
+      "to": "{day}, jusqu’à"
+    },
+    "rules": {
+      "title": "Règles de réservation",
+      "notice": "Réserver au moins",
+      "noticeHelp": "Plus près de l’heure du rendez-vous, les clients ne peuvent plus réserver en ligne.",
+      "n1h": "1 heure avant",
+      "n2h": "2 heures avant",
+      "n1d": "1 jour avant",
+      "nAny": "À tout moment, sans délai",
+      "nHours": "{n, plural, one {# heure} other {# heures}} avant",
+      "nMin": "{n} minutes avant",
+      "cancel": "Les clients peuvent annuler en ligne au moins",
+      "c12": "12 heures avant",
+      "c24": "24 heures avant",
+      "c48": "48 heures avant",
+      "cAny": "À tout moment",
+      "cHours": "{n, plural, one {# heure} other {# heures}} avant",
+      "buffer": "Pause entre les rendez-vous",
+      "min": "min",
+      "bufferErr": "Saisissez de 0 à 120 minutes, par pas de 5.",
+      "confirm": "Nouveaux rendez-vous",
+      "confirmLabel": "Confirmation",
+      "auto": "Confirmés automatiquement",
+      "manual": "Confirmés par l’équipe"
+    },
+    "unsaved": "Vous avez des modifications non enregistrées",
+    "discard": "Annuler",
+    "save": "Enregistrer les modifications",
+    "saved": "Paramètres enregistrés.",
+    "saveErr": "Impossible d’enregistrer. Rien n’a changé ; réessayez.",
+    "forbidden": "Vous n’avez pas le droit de modifier les paramètres.",
+    "cut": "Nous avons ajusté les horaires de {names} aux horaires de l’établissement."
+  },
+  "behavior": {
+    "title": "Note de comportement",
+    "lead": "Une étiquette interne pour les clients qui ne viennent pas à leurs rendez-vous.",
+    "toggle": "Utiliser la note de comportement",
+    "offHelp": "Désactivée. Aucune fiche ne reçoit d’étiquette et aucun acompte n’est demandé sur cette base.",
+    "onHelp": "Activée. L’étiquette apparaît automatiquement, selon la règle ci-dessous.",
+    "labels": "Étiquettes",
+    "risk": {
+      "when": "Le client n’est pas venu 2 fois ces 6 derniers mois.",
+      "does": "À la réservation en ligne, un acompte lui est demandé pour toute prestation. Le propriétaire reçoit une alerte.",
+      "title": "Risque élevé"
+    },
+    "none": {
+      "title": "Pas de note",
+      "body": "Tous les autres clients. La note disparaît seule après 6 mois sans absence, ou vous la supprimez, avec un motif."
+    },
+    "rule": {
+      "n": "Après combien d’absences",
+      "nHelp": "Les rendez-vous annulés à temps ne comptent pas.",
+      "v2": "2 absences",
+      "v3": "3 absences",
+      "period": "Sur",
+      "m3": "les 3 derniers mois",
+      "m6": "les 6 derniers mois",
+      "m12": "les 12 derniers mois"
+    },
+    "who": "Qui la voit",
+    "whoV": "Le propriétaire, les admins et l’accueil. Pas les membres.",
+    "clear": "Suppression",
+    "clearV": "Depuis la fiche client, avec un motif ; inscrite au journal.",
+    "never": {
+      "title": "Le client ne la voit jamais",
+      "body": "Elle n’apparaît ni sur la page publique, ni dans les e-mails ou SMS, et ne sort jamais d’EasyBook : ni dans ClientDesk ou CampaignKit, ni par l’API ou les webhooks."
+    },
+    "dlg": {
+      "title": "Activer la note de comportement ?",
+      "lead": "Désormais, les clients qui ne viennent pas reçoivent l’étiquette automatiquement.",
+      "cancel": "Annuler",
+      "submit": "Activer",
+      "c1": "Nous comptons uniquement les absences à partir de maintenant, pas les anciennes.",
+      "c2": "Le client n’est pas prévenu et ne voit pas l’étiquette.",
+      "c3": "Vous pouvez la désactiver à tout moment ; les étiquettes existantes disparaissent."
+    },
+    "onDone": "Note de comportement activée",
+    "pageLead": "Les règles générales du salon."
   }
 }

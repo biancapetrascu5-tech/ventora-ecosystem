@@ -1746,5 +1746,90 @@
     "saved": "Einstellungen der Online-Buchung gespeichert.",
     "saveErr": "Die Einstellungen konnten nicht gespeichert werden. Es wurde nichts geändert.",
     "forbidden": "Nur der Inhaber und die Admins können die Einstellungen ändern."
+  },
+  "general": {
+    "hours": {
+      "title": "Öffnungszeiten",
+      "lead": "Kunden können nur in diesen Zeiten buchen. Jeder Mitarbeiter kann seine eigenen Zeiten einschränken.",
+      "from": "{day}, von",
+      "to": "{day}, bis"
+    },
+    "rules": {
+      "title": "Buchungsregeln",
+      "notice": "Buchung mindestens",
+      "noticeHelp": "Kurz vor dem Termin können Kunden nicht mehr online buchen.",
+      "n1h": "1 Stunde vorher",
+      "n2h": "2 Stunden vorher",
+      "n1d": "1 Tag vorher",
+      "nAny": "Jederzeit, ohne Vorlauf",
+      "nHours": "{n, plural, one {# Stunde} other {# Stunden}} vorher",
+      "nMin": "{n} Minuten vorher",
+      "cancel": "Kunden können online absagen bis mindestens",
+      "c12": "12 Stunden vorher",
+      "c24": "24 Stunden vorher",
+      "c48": "48 Stunden vorher",
+      "cAny": "Jederzeit",
+      "cHours": "{n, plural, one {# Stunde} other {# Stunden}} vorher",
+      "buffer": "Pause zwischen Terminen",
+      "min": "Min.",
+      "bufferErr": "Geben Sie 0 bis 120 Minuten in 5er-Schritten ein.",
+      "confirm": "Neue Termine",
+      "confirmLabel": "Bestätigung",
+      "auto": "Automatisch",
+      "manual": "Durch das Team"
+    },
+    "unsaved": "Sie haben ungespeicherte Änderungen",
+    "discard": "Verwerfen",
+    "save": "Änderungen speichern",
+    "saved": "Die Einstellungen wurden gespeichert.",
+    "saveErr": "Speichern nicht möglich. Es wurde nichts geändert; bitte versuchen Sie es erneut.",
+    "forbidden": "Sie dürfen die Einstellungen nicht ändern.",
+    "cut": "Die Zeiten von {names} wurden an die Öffnungszeiten angepasst."
+  },
+  "behavior": {
+    "title": "Verhaltensnotiz",
+    "lead": "Ein internes Label für Kunden, die zu Terminen nicht erscheinen.",
+    "toggle": "Verhaltensnotiz verwenden",
+    "offHelp": "Aus. Keine Kundenkarte erhält ein Label, und es wird keine Anzahlung darauf gestützt verlangt.",
+    "onHelp": "An. Das Label erscheint automatisch nach der Regel unten.",
+    "labels": "Labels",
+    "risk": {
+      "when": "Der Kunde ist in den letzten 6 Monaten zweimal nicht erschienen.",
+      "does": "Bei der Online-Buchung wird für jede Leistung eine Anzahlung verlangt. Der Inhaber erhält eine Warnung.",
+      "title": "Hohes Risiko"
+    },
+    "none": {
+      "title": "Keine Notiz",
+      "body": "Alle anderen Kunden. Die Notiz verschwindet nach 6 Monaten ohne Nichterscheinen von selbst, oder Sie entfernen sie mit Grund."
+    },
+    "rule": {
+      "n": "Nach wie vielen Nichterscheinen",
+      "nHelp": "Rechtzeitig abgesagte Termine zählen nicht.",
+      "v2": "2-mal nicht erschienen",
+      "v3": "3-mal nicht erschienen",
+      "period": "In",
+      "m3": "den letzten 3 Monaten",
+      "m6": "den letzten 6 Monaten",
+      "m12": "den letzten 12 Monaten"
+    },
+    "who": "Wer sie sieht",
+    "whoV": "Inhaber, Admins und Empfang. Mitglieder nicht.",
+    "clear": "Entfernen",
+    "clearV": "In der Kundenkarte, mit Grund; wird protokolliert.",
+    "never": {
+      "title": "Der Kunde sieht sie nie",
+      "body": "Sie erscheint weder auf der öffentlichen Seite noch in E-Mails oder SMS und verlässt EasyBook nie: nicht in ClientDesk oder CampaignKit, nicht über API oder Webhooks."
+    },
+    "dlg": {
+      "title": "Verhaltensnotiz aktivieren?",
+      "lead": "Ab jetzt erhalten Kunden, die nicht erscheinen, das Label automatisch.",
+      "cancel": "Abbrechen",
+      "submit": "Aktivieren",
+      "c1": "Wir zählen nur künftiges Nichterscheinen, nicht vergangenes.",
+      "c2": "Der Kunde wird nicht informiert und sieht das Label nicht.",
+      "c3": "Sie können sie jederzeit deaktivieren; vorhandene Labels verschwinden."
+    },
+    "onDone": "Verhaltensnotiz aktiviert",
+    "pageLead": "Die allgemeinen Regeln des Salons."
   }
 }

@@ -1746,5 +1746,90 @@
     "saved": "Online booking settings saved.",
     "saveErr": "We couldn't save the settings. Nothing was changed.",
     "forbidden": "Only the owner and admins can change the settings."
+  },
+  "general": {
+    "hours": {
+      "title": "Opening hours",
+      "lead": "Clients can book only within these hours. Each team member can narrow their own hours.",
+      "from": "{day}, from",
+      "to": "{day}, until"
+    },
+    "rules": {
+      "title": "Booking rules",
+      "notice": "Book at least",
+      "noticeHelp": "Closer to the appointment time, clients can no longer book online.",
+      "n1h": "1 hour before",
+      "n2h": "2 hours before",
+      "n1d": "1 day before",
+      "nAny": "Any time, no notice",
+      "nHours": "{n, plural, one {# hour} other {# hours}} before",
+      "nMin": "{n} minutes before",
+      "cancel": "Clients can cancel online at least",
+      "c12": "12 hours before",
+      "c24": "24 hours before",
+      "c48": "48 hours before",
+      "cAny": "Any time",
+      "cHours": "{n, plural, one {# hour} other {# hours}} before",
+      "buffer": "Break between appointments",
+      "min": "min",
+      "bufferErr": "Enter 0 to 120 minutes, in steps of 5.",
+      "confirm": "New appointments",
+      "confirmLabel": "Confirmation",
+      "auto": "Confirmed automatically",
+      "manual": "Confirmed by the team"
+    },
+    "unsaved": "You have unsaved changes",
+    "discard": "Discard",
+    "save": "Save changes",
+    "saved": "Settings saved.",
+    "saveErr": "We couldn't save. Nothing was changed; please try again.",
+    "forbidden": "You don't have permission to change the settings.",
+    "cut": "We adjusted the hours of {names} so they stay within the business hours."
+  },
+  "behavior": {
+    "title": "Behaviour note",
+    "lead": "An internal label for clients who don’t show up for appointments.",
+    "toggle": "Use the behaviour note",
+    "offHelp": "Off. No profile gets a label and no deposit is requested based on it.",
+    "onHelp": "On. The label appears automatically, according to the rule below.",
+    "labels": "Labels",
+    "risk": {
+      "when": "The client didn’t show up twice in the last 6 months.",
+      "does": "Online booking asks them for a deposit on any service. The owner gets an alert.",
+      "title": "High risk"
+    },
+    "none": {
+      "title": "No note",
+      "body": "All other clients. The note disappears on its own after 6 months without no-shows, or you remove it, with a reason."
+    },
+    "rule": {
+      "n": "After how many no-shows",
+      "nHelp": "Appointments cancelled in time don’t count.",
+      "v2": "2 no-shows",
+      "v3": "3 no-shows",
+      "period": "In",
+      "m3": "the last 3 months",
+      "m6": "the last 6 months",
+      "m12": "the last 12 months"
+    },
+    "who": "Who sees it",
+    "whoV": "The owner, admins and reception. Not members.",
+    "clear": "Removing it",
+    "clearV": "From the client profile, with a reason; it goes into the log.",
+    "never": {
+      "title": "The client never sees it",
+      "body": "It doesn’t appear on the public page, in emails or SMS, and it never leaves EasyBook: not in ClientDesk or CampaignKit, nor through the API or webhooks."
+    },
+    "dlg": {
+      "title": "Turn on the behaviour note?",
+      "lead": "From now on, clients who don’t show up get the label automatically.",
+      "cancel": "Cancel",
+      "submit": "Turn on",
+      "c1": "We only count no-shows from now on, not past ones.",
+      "c2": "The client isn’t notified and doesn’t see the label.",
+      "c3": "You can turn it off any time; existing labels disappear."
+    },
+    "onDone": "Behaviour note turned on",
+    "pageLead": "The salon’s general rules."
   }
 }

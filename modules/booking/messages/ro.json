@@ -1746,5 +1746,90 @@
     "saved": "Am salvat setările rezervărilor online.",
     "saveErr": "Nu am putut salva setările. Nu s-a schimbat nimic.",
     "forbidden": "Doar proprietarul și adminii pot schimba setările."
+  },
+  "general": {
+    "hours": {
+      "title": "Program de lucru",
+      "lead": "Clienții pot rezerva doar în aceste intervale. Fiecare angajat își poate restrânge programul.",
+      "from": "{day}, de la",
+      "to": "{day}, până la"
+    },
+    "rules": {
+      "title": "Reguli de rezervare",
+      "notice": "Rezervare cu cel puțin",
+      "noticeHelp": "Mai aproape de ora programării, clienții nu mai pot rezerva online.",
+      "n1h": "Cu 1 oră înainte",
+      "n2h": "Cu 2 ore înainte",
+      "n1d": "Cu o zi înainte",
+      "nAny": "Oricând, fără preaviz",
+      "nHours": "Cu {n, plural, one {# oră} few {# ore} other {# de ore}} înainte",
+      "nMin": "Cu {n} minute înainte",
+      "cancel": "Clienții pot anula online cu cel puțin",
+      "c12": "12 ore înainte",
+      "c24": "24 de ore înainte",
+      "c48": "48 de ore înainte",
+      "cAny": "Oricând",
+      "cHours": "{n, plural, one {# oră} few {# ore} other {# de ore}} înainte",
+      "buffer": "Pauză între programări",
+      "min": "min",
+      "bufferErr": "Scrie un număr de minute între 0 și 120, din 5 în 5.",
+      "confirm": "Programări noi",
+      "confirmLabel": "Confirmare",
+      "auto": "Se confirmă automat",
+      "manual": "Le confirmă cineva din echipă"
+    },
+    "unsaved": "Ai schimbări nesalvate",
+    "discard": "Renunță",
+    "save": "Salvează schimbările",
+    "saved": "Am salvat setările.",
+    "saveErr": "Nu am putut salva. Nimic nu s-a schimbat; încearcă din nou.",
+    "forbidden": "Nu ai dreptul să schimbi setările.",
+    "cut": "Am potrivit programul pentru {names}, ca să nu depășească programul afacerii."
+  },
+  "behavior": {
+    "title": "Nota de comportament",
+    "lead": "O etichetă internă pentru clienții care nu vin la programări.",
+    "toggle": "Folosește nota de comportament",
+    "offHelp": "Oprită. Nicio fișă nu primește etichetă și nu se cere avans pe baza ei.",
+    "onHelp": "Pornită. Eticheta apare singură, după regula de mai jos.",
+    "labels": "Etichetele",
+    "risk": {
+      "when": "Clientul nu a venit de 2 ori în ultimele 6 luni.",
+      "does": "La rezervarea online i se cere avans la orice serviciu. Proprietarul primește o alertă.",
+      "title": "Risc ridicat"
+    },
+    "none": {
+      "title": "Fără notă",
+      "body": "Toți ceilalți clienți. Nota dispare singură după 6 luni fără neprezentări sau o ștergi tu, cu motiv."
+    },
+    "rule": {
+      "n": "După câte neprezentări",
+      "nHelp": "Programările anulate la timp nu se numără.",
+      "v2": "2 neprezentări",
+      "v3": "3 neprezentări",
+      "period": "În",
+      "m3": "ultimele 3 luni",
+      "m6": "ultimele 6 luni",
+      "m12": "ultimele 12 luni"
+    },
+    "who": "Cine o vede",
+    "whoV": "Proprietarul, adminii și recepția. Membrii nu.",
+    "clear": "Ștergerea",
+    "clearV": "Din fișa clientului, cu motiv; intră în jurnal.",
+    "never": {
+      "title": "Clientul nu o vede niciodată",
+      "body": "Nu apare pe pagina publică, în e-mailuri sau SMS-uri și nu iese din EasyBook: nici în ClientDesk sau CampaignKit, nici prin API sau webhook-uri."
+    },
+    "dlg": {
+      "title": "Pornești nota de comportament?",
+      "lead": "De acum, clienții care nu vin primesc eticheta singuri.",
+      "cancel": "Renunță",
+      "submit": "Pornește",
+      "c1": "Numărăm doar neprezentările de acum înainte, nu pe cele vechi.",
+      "c2": "Clientul nu e anunțat și nu vede eticheta.",
+      "c3": "O poți opri oricând; etichetele existente dispar."
+    },
+    "onDone": "Ai pornit nota de comportament",
+    "pageLead": "Regulile generale ale salonului."
   }
 }

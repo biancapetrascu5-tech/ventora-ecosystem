@@ -10,12 +10,8 @@ import {
   SETTINGS_TABS_APP,
   SettingsToast,
   WEEKDAYS,
-  minToTime,
-  timeToMin,
   useTeamTexts,
   weekText,
-  type BusinessDayData,
-  type LocationDayForm,
   type LocationErrors,
   type LocationForm,
 } from '@ventora/booking/ui';
@@ -24,6 +20,7 @@ import {
   type LocationRowData,
   type LocationsPageData,
 } from '@/server/booking-locations-actions';
+import { formToWeek, weekToForm } from './general-format';
 import { checkLocation, hasErrors } from './locations-format';
 import { useMode } from './useMode';
 
@@ -40,30 +37,6 @@ type DrawerState = {
   errors: LocationErrors;
   busy: boolean;
 };
-
-const toDays = (week: readonly BusinessDayData[]): Record<number, LocationDayForm> =>
-  Object.fromEntries(
-    WEEKDAYS.map((w) => {
-      const d = week.find((x) => x.weekday === w);
-      const open = !!d?.isOpen && d.opensAtMin !== null && d.closesAtMin !== null;
-      return [
-        w,
-        {
-          on: open,
-          from: open ? minToTime(d!.opensAtMin!) : '09:00',
-          to: open ? minToTime(d!.closesAtMin!) : '18:00',
-        },
-      ];
-    }),
-  );
-
-const fromDays = (days: Record<number, LocationDayForm>): BusinessDayData[] =>
-  WEEKDAYS.map((w) => {
-    const d = days[w]!;
-    return d.on
-      ? { weekday: w, isOpen: true, opensAtMin: timeToMin(d.from), closesAtMin: timeToMin(d.to) }
-      : { weekday: w, isOpen: false, opensAtMin: null, closesAtMin: null };
-  });
 
 export function LocationsScreen({ initial }: { initial: LocationsPageData }) {
   const mode = useMode();
@@ -98,7 +71,7 @@ export function LocationsScreen({ initial }: { initial: LocationsPageData }) {
         address: l?.address ?? '',
         phone: l?.phone ?? '',
         ownHours: l?.ownHours ?? false,
-        days: toDays(l?.days ?? data.business),
+        days: weekToForm(l?.days ?? data.business),
       },
       errors: {},
       busy: false,
@@ -116,7 +89,7 @@ export function LocationsScreen({ initial }: { initial: LocationsPageData }) {
       address: drawer.form.address,
       phone: drawer.form.phone,
       ownHours: drawer.form.ownHours,
-      days: fromDays(drawer.form.days),
+      days: formToWeek(drawer.form.days),
     });
     if (!res.ok) {
       const e: LocationErrors =
@@ -166,7 +139,7 @@ export function LocationsScreen({ initial }: { initial: LocationsPageData }) {
           isNew={!drawer.id}
           subtitle={drawer.id ? `${data.businessName} · ${drawer.name}` : data.businessName}
           form={drawer.form}
-          business={toDays(data.business)}
+          business={weekToForm(data.business)}
           errors={drawer.errors}
           onChange={(form) => {
             // an error goes away when its field changes
