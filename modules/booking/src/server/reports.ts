@@ -153,7 +153,7 @@ export async function getBookingReportInOrg(
       const staff = await readCalendarStaff(client, null);
       const local = await staffLocalDays(
         client,
-        staff.map((s) => ({ id: s.id, scheduleMode: s.scheduleMode })),
+        staff.map((s) => ({ id: s.id, scheduleMode: s.scheduleMode, locationId: s.locationId })),
         from,
         to,
       );

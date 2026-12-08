@@ -1054,3 +1054,54 @@ model StripeAccount {
   @@map("stripe_account")
   @@schema("booking")
 }
+
+/// Lot B.10b (S150): per location, „La fel ca programul afacerii” or its own week (own_hours).
+model LocationSchedule {
+  organizationId  String   @map("organization_id") @db.Uuid
+  locationId      String   @map("location_id") @db.Uuid
+  ownHours        Boolean  @default(false) @map("own_hours")
+  updatedByUserId String   @map("updated_by_user_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime @default(now()) @map("updated_at") @db.Timestamptz
+
+  @@id([organizationId, locationId], map: "location_schedule_pkey")
+  @@map("location_schedule")
+  @@schema("booking")
+}
+
+/// Lot B.10b (S150): the location's own week, one interval a day (like business_hours).
+model LocationHours {
+  organizationId  String   @map("organization_id") @db.Uuid
+  locationId      String   @map("location_id") @db.Uuid
+  weekday         Int      @db.SmallInt
+  isOpen          Boolean  @map("is_open")
+  opensAtMin      Int?     @map("opens_at_min") @db.SmallInt
+  closesAtMin     Int?     @map("closes_at_min") @db.SmallInt
+  updatedByUserId String   @map("updated_by_user_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime @default(now()) @map("updated_at") @db.Timestamptz
+
+  @@id([organizationId, locationId, weekday], map: "location_hours_pkey")
+  @@map("location_hours")
+  @@schema("booking")
+}
+
+/// Lot B.10b (BookingClosures S150): the days off of the business (location_id null) or of a location.
+model Closure {
+  id               String    @id @db.Uuid
+  organizationId   String    @map("organization_id") @db.Uuid
+  locationId       String?   @map("location_id") @db.Uuid
+  startsOn         DateTime  @map("starts_on") @db.Date
+  endsOn           DateTime  @map("ends_on") @db.Date
+  reason           String?   @db.VarChar(60)
+  archivedAt       DateTime? @map("archived_at") @db.Timestamptz
+  archivedByUserId String?   @map("archived_by_user_id") @db.Uuid
+  createdByUserId  String    @map("created_by_user_id") @db.Uuid
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime  @default(now()) @map("updated_at") @db.Timestamptz
+
+  // the partial index on the active days off is left to the migration
+  // (closure_organization_id_dates_idx)
+  @@map("closure")
+  @@schema("booking")
+}

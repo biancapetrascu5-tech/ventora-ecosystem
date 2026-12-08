@@ -763,8 +763,13 @@ describe('B.1 — the role and the grants (§2.3)', () => {
       // B.13: the confirmation and the reminder by e-mail
       'client_message',
       'client_note_removal',
+      // B.10b: the days off
+      'closure',
       // B.12: the salon's questions
       'form_question',
+      // B.10b: the location's week
+      'location_hours',
+      'location_schedule',
       // B.11b: the client's links
       'manage_token',
       'medical_answer',

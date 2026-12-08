@@ -8,6 +8,7 @@ import { getOrganizationTimeZone, listMembers, resolveOrgContext } from '@ventor
 import { servicesOfMembers, type MemberServices } from './staff-services';
 import { withBookingTx } from './db';
 import { bookingLocation } from './locations';
+import { readClosedDates, readScheduleWeek } from './closures';
 import { isUuid } from './validation';
 import {
   DEFAULT_BUSINESS_WEEK,
@@ -448,85 +449,114 @@ export async function setBusinessHoursInOrg(
       { changedWeekdays: changed },
     );
 
-    // S124: cut the members' intervals to the new hours
-    const affected = new Map<string, StaffCutToBusinessHours>();
-    const note = (id: string, name: string) => {
-      let a = affected.get(id);
-      if (!a)
-        affected.set(id, (a = { staffMemberId: id, displayName: name, weekdays: [], dates: [] }));
-      return a;
-    };
-    const weekly = await client.query<
-      DayRow & { staff_member_id: string; weekday: number; display_name: string }
-    >(
-      `SELECT w.staff_member_id, w.weekday, w.is_working, w.start1_min, w.end1_min, w.start2_min,
-              w.end2_min, m.display_name
-         FROM booking.staff_weekly_hours w
-         JOIN booking.staff_member m ON m.id = w.staff_member_id
-        WHERE m.archived_at IS NULL AND m.schedule_mode = 'custom' AND w.weekday = ANY($1::int[])
-        ORDER BY m.sort_order, w.weekday
-        FOR UPDATE OF w`,
-      [changed],
-    );
-    for (const r of weekly.rows) {
-      const cut = clipToBusiness(
-        toWorkDay(r),
-        week.find((d) => d.weekday === r.weekday),
-      );
-      if (!cut.changed) continue;
-      await client.query(
-        `UPDATE booking.staff_weekly_hours
-            SET is_working = $3, start1_min = $4, end1_min = $5, start2_min = $6, end2_min = $7
-          WHERE staff_member_id = $1 AND weekday = $2`,
-        [r.staff_member_id, r.weekday, cut.day.isWorking, ...dayColumns(cut.day)],
-      );
-      note(r.staff_member_id, r.display_name).weekdays.push(r.weekday);
-    }
-    const today = await localToday(client, timeZone);
-    const overrides = await client.query<
-      DayRow & { id: string; staff_member_id: string; on_date: string; display_name: string }
-    >(
-      `SELECT o.id, o.staff_member_id, ${DATE_TEXT('o.on_date')} AS on_date, o.is_working,
-              o.start1_min, o.end1_min, o.start2_min, o.end2_min, m.display_name
-         FROM booking.staff_day_override o
-         JOIN booking.staff_member m ON m.id = o.staff_member_id
-        WHERE m.archived_at IS NULL AND o.archived_at IS NULL AND o.is_working
-          AND o.on_date >= $1::date
-          AND EXTRACT(ISODOW FROM o.on_date)::int = ANY($2::int[])
-        ORDER BY o.on_date
-        FOR UPDATE OF o`,
-      [today, changed],
-    );
-    for (const r of overrides.rows) {
-      const cut = clipToBusiness(
-        toWorkDay(r),
-        week.find((d) => d.weekday === weekdayOf(r.on_date)),
-      );
-      if (!cut.changed) continue;
-      await client.query(
-        `UPDATE booking.staff_day_override
-            SET is_working = $2, start1_min = $3, end1_min = $4, start2_min = $5, end2_min = $6
-          WHERE id = $1`,
-        [r.id, cut.day.isWorking, ...dayColumns(cut.day)],
-      );
-      note(r.staff_member_id, r.display_name).dates.push(r.on_date);
-    }
-    for (const a of affected.values()) {
-      await audit(
-        exec,
-        ctx,
-        AuditActions.bookingStaffScheduleUpdated,
-        'booking_staff_member',
-        a.staffMemberId,
-        {
-          kind: 'cut_to_business_hours',
-          weekdays: a.weekdays,
-          dates: a.dates,
-        },
-      );
-    }
-    return { days: week, affected: [...affected.values()] };
+    // S124: cut the members' intervals to the new hours (B.10b: only the members who follow
+    // the business's week; those of a location with its own week follow that one)
+    const affected = await cutMembersToWeek(client, exec, ctx, timeZone, week, changed, null);
+    return { days: week, affected };
   });
+}
+
+/**
+ * S124 / B.10b: the members' own weeks and their future exceptions cut to a new week (a day with
+ * nothing left becomes off), audited per member. locationId null = the members who follow the
+ * business's week (no location, or a location „La fel ca programul afacerii”); a location id =
+ * the members of that location (its own week, or the business's when it follows it again).
+ */
+export async function cutMembersToWeek(
+  client: PoolClient,
+  exec: AuditSqlExecutor,
+  ctx: TenantContext,
+  timeZone: string,
+  week: BusinessDay[],
+  changed: number[],
+  locationId: string | null,
+): Promise<StaffCutToBusinessHours[]> {
+  if (changed.length === 0) return [];
+  const scope = (n: number) =>
+    locationId
+      ? `m.location_id = $${n}::uuid`
+      : `(m.location_id IS NULL OR NOT EXISTS (
+           SELECT 1 FROM booking.location_schedule ls
+            WHERE ls.location_id = m.location_id AND ls.own_hours))`;
+  const affected = new Map<string, StaffCutToBusinessHours>();
+  const note = (id: string, name: string) => {
+    let a = affected.get(id);
+    if (!a)
+      affected.set(id, (a = { staffMemberId: id, displayName: name, weekdays: [], dates: [] }));
+    return a;
+  };
+  const weekly = await client.query<
+    DayRow & { staff_member_id: string; weekday: number; display_name: string }
+  >(
+    `SELECT w.staff_member_id, w.weekday, w.is_working, w.start1_min, w.end1_min, w.start2_min,
+            w.end2_min, m.display_name
+       FROM booking.staff_weekly_hours w
+       JOIN booking.staff_member m ON m.id = w.staff_member_id
+      WHERE m.archived_at IS NULL AND m.schedule_mode = 'custom' AND w.weekday = ANY($1::int[])
+        AND ${scope(2)}
+      ORDER BY m.sort_order, w.weekday
+      FOR UPDATE OF w`,
+    locationId ? [changed, locationId] : [changed],
+  );
+  for (const r of weekly.rows) {
+    const cut = clipToBusiness(
+      toWorkDay(r),
+      week.find((d) => d.weekday === r.weekday),
+    );
+    if (!cut.changed) continue;
+    await client.query(
+      `UPDATE booking.staff_weekly_hours
+          SET is_working = $3, start1_min = $4, end1_min = $5, start2_min = $6, end2_min = $7
+        WHERE staff_member_id = $1 AND weekday = $2`,
+      [r.staff_member_id, r.weekday, cut.day.isWorking, ...dayColumns(cut.day)],
+    );
+    note(r.staff_member_id, r.display_name).weekdays.push(r.weekday);
+  }
+  const today = await localToday(client, timeZone);
+  const overrides = await client.query<
+    DayRow & { id: string; staff_member_id: string; on_date: string; display_name: string }
+  >(
+    `SELECT o.id, o.staff_member_id, ${DATE_TEXT('o.on_date')} AS on_date, o.is_working,
+            o.start1_min, o.end1_min, o.start2_min, o.end2_min, m.display_name
+       FROM booking.staff_day_override o
+       JOIN booking.staff_member m ON m.id = o.staff_member_id
+      WHERE m.archived_at IS NULL AND o.archived_at IS NULL AND o.is_working
+        AND o.on_date >= $1::date
+        AND EXTRACT(ISODOW FROM o.on_date)::int = ANY($2::int[])
+        AND ${scope(3)}
+      ORDER BY o.on_date
+      FOR UPDATE OF o`,
+    locationId ? [today, changed, locationId] : [today, changed],
+  );
+  for (const r of overrides.rows) {
+    const cut = clipToBusiness(
+      toWorkDay(r),
+      week.find((d) => d.weekday === weekdayOf(r.on_date)),
+    );
+    if (!cut.changed) continue;
+    await client.query(
+      `UPDATE booking.staff_day_override
+          SET is_working = $2, start1_min = $3, end1_min = $4, start2_min = $5, end2_min = $6
+        WHERE id = $1`,
+      [r.id, cut.day.isWorking, ...dayColumns(cut.day)],
+    );
+    note(r.staff_member_id, r.display_name).dates.push(r.on_date);
+  }
+  for (const a of affected.values()) {
+    await audit(
+      exec,
+      ctx,
+      AuditActions.bookingStaffScheduleUpdated,
+      'booking_staff_member',
+      a.staffMemberId,
+      {
+        kind: 'cut_to_business_hours',
+        weekdays: a.weekdays,
+        dates: a.dates,
+      },
+    );
+  }
+  return [...affected.values()];
 }
 
 // ── the members in the calendar ─────────────────────────────────────────────────────────────
@@ -542,7 +572,6 @@ export async function listStaffInOrg(ctx: TenantContext): Promise<StaffList> {
   return withBookingTx(
     ctx.organizationId,
     async (client) => {
-      const business = await readBusinessWeek(client);
       const today = await localToday(client, timeZone);
       const { rows } = await client.query<StaffRow>(
         `SELECT ${STAFF_COLUMNS} FROM booking.staff_member
@@ -550,6 +579,11 @@ export async function listStaffInOrg(ctx: TenantContext): Promise<StaffList> {
       );
       const active = rows.filter((r) => !r.archived_at);
       const ids = active.map((r) => r.id);
+      // B.10b: each member inside the week of their location (its own, or the business's)
+      const weeks = new Map<string | null, BusinessDay[]>();
+      for (const loc of new Set(active.map((r) => r.location_id))) {
+        weeks.set(loc, await readScheduleWeek(client, loc));
+      }
       const weekly = (
         await client.query<DayRow & { staff_member_id: string; weekday: number }>(
           `SELECT staff_member_id, weekday, is_working, start1_min, end1_min, start2_min, end2_min
@@ -583,6 +617,7 @@ export async function listStaffInOrg(ctx: TenantContext): Promise<StaffList> {
         const own = new Map<number, WorkDay>(
           weekly.filter((w) => w.staff_member_id === r.id).map((w) => [w.weekday, toWorkDay(w)]),
         );
+        const business = weeks.get(r.location_id)!;
         const week = [1, 2, 3, 4, 5, 6, 7].map((weekday) => {
           const day =
             r.schedule_mode === 'custom'
@@ -816,7 +851,8 @@ export async function setStaffWeeklyHoursInOrg(
   const id = requireId(staffMemberId);
   await withBookingTx(ctx.organizationId, async (client, exec) => {
     const staff = await readActiveStaff(client, id);
-    const week = validateStaffWeek(days, await readBusinessWeek(client));
+    // B.10b (founder, 02.12): inside the week of the member's location (its own, or the business's)
+    const week = validateStaffWeek(days, await readScheduleWeek(client, staff.location_id));
     for (const d of week) {
       await client.query(
         `INSERT INTO booking.staff_weekly_hours
@@ -855,8 +891,8 @@ export async function setStaffDayOverrideInOrg(
   const date = requireLocalDate('date', params.date);
   const day = validateWorkDay('day', { isWorking: params.isWorking, intervals: params.intervals });
   return withBookingTx(ctx.organizationId, async (client, exec) => {
-    await readActiveStaff(client, id);
-    const business = await readBusinessWeek(client);
+    const staff = await readActiveStaff(client, id);
+    const business = await readScheduleWeek(client, staff.location_id);
     requireWithinBusiness(
       'day',
       day,
@@ -1064,7 +1100,7 @@ export async function getStaffAvailabilityInOrg(
       if (only && staff.length === 0) throw new ResourceNotFound();
       const local = await staffLocalDays(
         client,
-        staff.map((s) => ({ id: s.id, scheduleMode: s.scheduleMode })),
+        staff.map((s) => ({ id: s.id, scheduleMode: s.scheduleMode, locationId: s.locationId })),
         from,
         to,
       );
@@ -1144,11 +1180,23 @@ export async function readCalendarStaff(
  */
 export async function staffLocalDays(
   client: PoolClient,
-  staff: ReadonlyArray<{ id: string; scheduleMode: 'business' | 'custom' }>,
+  staff: ReadonlyArray<{
+    id: string;
+    scheduleMode: 'business' | 'custom';
+    /** B.10b: the member's location (its own week and days off); null = every location. */
+    locationId?: string | null;
+  }>,
   from: string,
   to: string,
 ): Promise<Array<{ staffMemberId: string; date: string; intervals: Interval[] }>> {
-  const business = await readBusinessWeek(client);
+  // B.10b: each location's week (its own, or the business's) and the days off that touch the range
+  const places = [...new Set(staff.map((s) => s.locationId ?? null))];
+  const weeks = new Map<string | null, BusinessDay[]>();
+  const closed = new Map<string | null, Map<string, string | null>>();
+  for (const loc of places) {
+    weeks.set(loc, await readScheduleWeek(client, loc));
+    closed.set(loc, await readClosedDates(client, [loc], from, to));
+  }
   const ids = staff.map((s) => s.id);
   const weekly = (
     await client.query<DayRow & { staff_member_id: string; weekday: number }>(
@@ -1179,7 +1227,13 @@ export async function staffLocalDays(
     const week = new Map<number, WorkDay>(
       weekly.filter((w) => w.staff_member_id === s.id).map((w) => [w.weekday, toWorkDay(w)]),
     );
+    const business = weeks.get(s.locationId ?? null)!;
+    const off = closed.get(s.locationId ?? null)!;
     for (const date of eachDate(from, to)) {
+      if (off.has(date)) {
+        local.push({ staffMemberId: s.id, date, intervals: [] });
+        continue;
+      }
       const o = overrides.find((x) => x.staff_member_id === s.id && x.on_date === date);
       const onLeave = leaves.some(
         (l) => l.staff_member_id === s.id && l.starts_on <= date && l.ends_on >= date,
@@ -1214,7 +1268,9 @@ export async function staffDayIntervals(
   date: string,
 ): Promise<Interval[]> {
   const staff = await readStaff(client, staffMemberId);
-  const business = await readBusinessWeek(client);
+  // B.10b: the location's week (its own, or the business's); nothing on a day off
+  if ((await readClosedDates(client, [staff.location_id], date, date)).has(date)) return [];
+  const business = await readScheduleWeek(client, staff.location_id);
   const weekday = weekdayOf(date);
   const weekly = (
     await client.query<DayRow & { weekday: number }>(

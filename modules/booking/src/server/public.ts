@@ -33,12 +33,12 @@ import {
   type ClientInput,
   type ClientLocale,
 } from './appointments';
-import { getFreeSlotsInOrg, type FreeSlots } from './availability';
+import { SLOT_LIMITS, getFreeSlotsInOrg, type FreeSlots } from './availability';
 import { isHighRisk } from './behavior';
 import { joinClassSession, readSession, SESSION_SELECT, type SessionRow } from './classes';
 import { withBookingTx } from './db';
 import { locationFilter } from './locations';
-import { maskEmail, todayHours, type TodayHours } from './public-contact';
+import { closedDaysAhead, maskEmail, todayHours, type TodayHours } from './public-contact';
 import { issueManageToken } from './manage-token';
 import { requireLocalDate } from './schedule';
 import { isUuid } from './validation';
@@ -143,8 +143,8 @@ export type PublicBookingPage = {
   /** B.11c: the business's hours today (one location, or none). */
   today: TodayHours;
   /**
-   * B.10 / B.11c: the locations; each with its phone (else the business's) and today's hours (the
-   * business's for now: per location in the lot after B.22).
+   * B.10 / B.11c / B.10b: the locations; each with its phone (else the business's), today's hours
+   * (its own week, or the business's; closed on a day off) and its days off ahead.
    */
   locations: Array<{
     id: string;
@@ -152,7 +152,10 @@ export type PublicBookingPage = {
     address: string | null;
     phone: string | null;
     today: TodayHours;
+    closedDays: Array<{ date: string; reason: string | null }>;
   }>;
+  /** BookingClosures (S150): the business's days off in the online window (30 days). */
+  closedDays: Array<{ date: string; reason: string | null }>;
   services: Array<{
     id: string;
     name: string;
@@ -262,9 +265,30 @@ export async function getPublicBookingPage(slug: unknown): Promise<PublicBooking
     .filter((q) => q.serviceIds === null || q.serviceIds.some((id) => shown.has(id)))
     .map(toPublicQuestion);
   const phone = await getOrganizationPhone({ organizationId: p.ctx.organizationId });
-  const today = await withBookingTx(
+  const { today, closedDays, perLocation } = await withBookingTx(
     p.ctx.organizationId,
-    (client) => todayHours(client, p.timeZone),
+    async (client) => {
+      const per = new Map<
+        string,
+        { today: TodayHours; closedDays: Array<{ date: string; reason: string | null }> }
+      >();
+      for (const l of locations) {
+        per.set(l.id, {
+          today: await todayHours(client, p.timeZone, new Date(), l.id),
+          closedDays: await closedDaysAhead(
+            client,
+            p.timeZone,
+            SLOT_LIMITS.onlineHorizonDays,
+            l.id,
+          ),
+        });
+      }
+      return {
+        today: await todayHours(client, p.timeZone),
+        closedDays: await closedDaysAhead(client, p.timeZone, SLOT_LIMITS.onlineHorizonDays, null),
+        perLocation: per,
+      };
+    },
     true,
   );
   return {
@@ -277,8 +301,10 @@ export async function getPublicBookingPage(slug: unknown): Promise<PublicBooking
       name: l.name,
       address: l.address,
       phone: l.phone ?? phone,
-      today,
+      today: perLocation.get(l.id)!.today,
+      closedDays: perLocation.get(l.id)!.closedDays,
     })),
+    closedDays,
     services: online ? services : [],
     questions: online ? questions : [],
     online,
@@ -911,6 +937,7 @@ export async function verifyPublicBooking(
         'appointment_overlap',
         'staff_unavailable',
         'resource_unavailable',
+        'closed_day',
         'class_full',
         'class_session_cancelled',
       ].includes(err.message)
