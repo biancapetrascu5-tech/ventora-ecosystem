@@ -25,7 +25,7 @@
 
 | Punct | Fișier | Test |
 | --- | --- | --- |
-| Setările taxelor (anulare târzie, neprezentare): pornit/oprit, sumă fixă (moneda afacerii, 1–100 000) sau 10–100% din preț | migrarea `20261114000007_booking_fees_refunds` (`fee_settings`), `server/fees.ts`, `contract/fees.ts` | `fees-refunds.integration.test.ts` „the fees in Setări …” |
+| Setările taxelor (anulare târzie, neprezentare): pornit/oprit, sumă fixă (moneda afacerii, 1–100 000) sau 10–100% din preț | migrarea `20261208000002_booking_fees_refunds` (`fee_settings`), `server/fees.ts`, `contract/fees.ts` | `fees-refunds.integration.test.ts` „the fees in Setări …” |
 | Suma taxei: plafonată la preț, procentul rotunjit la unitate, 100% = prețul exact, cealaltă monedă → fără sumă fixă | `server/deposit-amount.ts` (`feeAmount`, `lateCancelSplit`, exportate și în `@ventora/booking/ui`) | `deposit-amount.test.ts` (7/7, rulat) |
 | Salonul anulează → tot ce s-a plătit online se întoarce pe card, o singură dată | `server/refunds.ts` (`settleCancellationMoney`), `appointments.ts` (`cancelRow`) | „the salon cancels …” |
 | Clientul anulează în fereastra gratuită (regula `window`) sau oricând înainte (regula `before`) → integral | `refunds.ts` | „the client cancels within …”, „the rule „any time before” …” |
