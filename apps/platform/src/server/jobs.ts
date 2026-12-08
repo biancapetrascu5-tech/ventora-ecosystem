@@ -29,7 +29,7 @@ import {
   runDepositExpiryJob,
   runPublicHoldCleanupJob,
 } from '@ventora/booking';
-import { runCrmBinJob, runCrmImportJob } from '@ventora/crm';
+import { runCrmAutomationJob, runCrmBinJob, runCrmImportJob } from '@ventora/crm';
 import {
   growthConversionConsumer,
   growthSignalConsumer,
@@ -401,6 +401,42 @@ export const platformJobs = new JobRegistry()
         );
       }
       return report;
+    },
+  })
+  // ClientDesk CR.13a: automatizările predefinite (D-WF-6). Din oră în oră „Lead fără răspuns”;
+  // zilnic „Deal blocat” și „Client inactiv”. Iese imediat dacă nicio afacere nu le are pornite.
+  .register({
+    id: 'crm.automations-hourly',
+    owner: 'CRM automatizări',
+    description: 'Automatizările ClientDesk: lead fără răspuns → sarcină',
+    trigger: { cron: '7 * * * *' },
+    run: async () => {
+      const report = await runCrmAutomationJob('hourly');
+      if (report.errors.length) {
+        throw new AggregateError(
+          report.errors.map((f) => f.error),
+          `[crm] automations: ${report.errors.length} errors: ` +
+            report.errors.map((f) => `${f.code}@${f.organizationId}`).join(', '),
+        );
+      }
+      return { ...report, errors: 0 };
+    },
+  })
+  .register({
+    id: 'crm.automations-daily',
+    owner: 'CRM automatizări',
+    description: 'Automatizările ClientDesk: deal blocat → sarcină; client inactiv → „Reactivare”',
+    trigger: { cron: '15 4 * * *' },
+    run: async () => {
+      const report = await runCrmAutomationJob('daily');
+      if (report.errors.length) {
+        throw new AggregateError(
+          report.errors.map((f) => f.error),
+          `[crm] automations: ${report.errors.length} errors: ` +
+            report.errors.map((f) => `${f.code}@${f.organizationId}`).join(', '),
+        );
+      }
+      return { ...report, errors: 0 };
     },
   })
   // Declarate; logica vine în lotul fiecăruia, cu platformJobs.attach(id, run).

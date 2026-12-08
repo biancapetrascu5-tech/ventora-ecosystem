@@ -9,6 +9,7 @@ import { createDealInOrg } from './deals';
 import { readSubject, requireMentionable } from './subjects';
 import { scoreLead, scoreSql, type LeadScore } from './scoring';
 import { pickSource } from './lead-sources';
+import { rotateNewLeadInTx } from './automations';
 import {
   LIMITS,
   isUuid,
@@ -365,6 +366,10 @@ export async function createLeadInOrg(
       ],
     );
     await audit(exec, ctx, AuditActions.crmLeadCreated, id, { source, ownerUserId: owner });
+    // CR.13a: a new lead without an owner → the rotation, if the business switched it on
+    if (owner === null && (await rotateNewLeadInTx(client, exec, ctx, id))) {
+      return toLead(await readLead(client, id));
+    }
     return toLead(rows[0]!);
   });
 }

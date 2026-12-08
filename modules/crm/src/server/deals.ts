@@ -11,6 +11,7 @@ import {
 } from '@ventora/errors';
 import { commitQuota, freeStockQuota, releaseQuota, reserveQuota } from '@ventora/quota';
 import { withCrmTx } from './db';
+import { onDealWonInTx } from './automations';
 import type { ContactScope } from './contacts';
 import { readSubject, requireMentionable } from './subjects';
 import { isUuid, page, requireId, requiredText } from './validation';
@@ -1070,6 +1071,8 @@ export async function winDealInOrg(
       currency: row.currency,
       stageId: row.stage_id,
     });
+    // CR.13a: the tag „Client” and the follow-up task, if the business switched it on
+    await onDealWonInTx(client, exec, ctx, row);
     return toDeal(await readDeal(client, id));
   });
 }
