@@ -1416,7 +1416,66 @@
       "required": "Responda a esta pregunta."
     },
     "yes": "Sí",
-    "no": "No"
+    "no": "No",
+    "title": "Preguntas al reservar",
+    "lead": "Campos adicionales que el cliente completa al reservar. Los ve en el detalle de la cita.",
+    "add": "Añadir una pregunta",
+    "col": {
+      "label": "Pregunta",
+      "type": "Tipo",
+      "services": "En",
+      "required": "Obligatoria"
+    },
+    "servicesAll": "Todos los servicios",
+    "type": {
+      "short": "Texto corto",
+      "long": "Texto largo",
+      "yesno": "Sí / No",
+      "single": "Una sola opción",
+      "multi": "Varias opciones",
+      "number": "Número",
+      "date": "Fecha"
+    },
+    "order": "El orden es el que ve el cliente. Arrastre el asa para cambiarlo.",
+    "healthNote": "Para información médica use los Campos médicos: tienen consentimiento aparte y solo los ve quien debe.",
+    "editTitle": "Nueva pregunta",
+    "editTitleEdit": "Editar pregunta",
+    "label": "Pregunta",
+    "labelHelp": "Corta y clara. Por ejemplo: «¿Cómo nos conoció?»",
+    "typeLabel": "Tipo de respuesta",
+    "options": "Opciones",
+    "optionsHelp": "Al menos dos. El cliente las ve en este orden.",
+    "optionAdd": "Añadir una opción",
+    "optionRemove": "Quitar opción",
+    "help": "Texto de ayuda",
+    "helpHelp": "Aparece bajo la pregunta. Opcional.",
+    "required": "Respuesta obligatoria",
+    "services": "En qué servicios aparece",
+    "servicesHelp": "Déjelo vacío para todos los servicios.",
+    "where": "También aparece cuando el equipo reserva desde el Hub",
+    "save": "Guardar pregunta",
+    "create": "Añadir pregunta",
+    "err": {
+      "label": "Escriba la pregunta.",
+      "options": "Añada al menos dos opciones.",
+      "summary": "Corrija los campos marcados y guarde."
+    },
+    "detail": {
+      "section": "Respuestas a las preguntas",
+      "empty": "Sin respuesta"
+    },
+    "health": {
+      "notice": "No ponga aquí preguntas sobre salud (alergias, afecciones, tratamientos). Para ellas use los campos médicos, que piden el consentimiento aparte del cliente.",
+      "link": "Abrir los campos médicos",
+      "off": "Los campos médicos están desactivados en su negocio."
+    },
+    "photo": {
+      "label": "El cliente puede añadir una foto",
+      "help": "PNG o JPEG, máx. 10 MB, una foto por pregunta.",
+      "badge": "Con foto",
+      "detail": "Foto del cliente"
+    },
+    "remove": "Eliminar la pregunta"
   },
   "health": {
     "f": {

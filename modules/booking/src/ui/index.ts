@@ -315,3 +315,22 @@ export {
   type ClientsRow,
   type ClientsSort,
 } from './clients/BookingClientsView';
+// BookingCustomForms (S127, S146; server B.12): Setări › Rezervări online › „Întrebări la rezervare”
+export {
+  BookingFormsView,
+  FORM_KINDS,
+  toServerKind,
+  fromServerKind,
+  type BookingFormsViewProps,
+  type FormKind,
+  type QuestionRow,
+} from './forms/BookingFormsView';
+export {
+  FormQuestionDrawer,
+  emptyQuestion,
+  isChoice,
+  validateQuestion,
+  type FormQuestionDrawerProps,
+  type QuestionErrors,
+  type QuestionForm,
+} from './forms/FormQuestionDrawer';

@@ -1416,7 +1416,66 @@
       "required": "Risponda a questa domanda."
     },
     "yes": "Sì",
-    "no": "No"
+    "no": "No",
+    "title": "Domande alla prenotazione",
+    "lead": "Campi aggiuntivi che il cliente compila alla prenotazione. Li vede nel dettaglio dell’appuntamento.",
+    "add": "Aggiungi una domanda",
+    "col": {
+      "label": "Domanda",
+      "type": "Tipo",
+      "services": "Su",
+      "required": "Obbligatoria"
+    },
+    "servicesAll": "Tutti i servizi",
+    "type": {
+      "short": "Testo breve",
+      "long": "Testo lungo",
+      "yesno": "Sì / No",
+      "single": "Scelta singola",
+      "multi": "Scelta multipla",
+      "number": "Numero",
+      "date": "Data"
+    },
+    "order": "L’ordine è quello in cui le vede il cliente. Trascini la maniglia per cambiarlo.",
+    "healthNote": "Per le informazioni sanitarie usi i Campi sanitari: hanno un consenso separato e li vede solo chi deve.",
+    "editTitle": "Nuova domanda",
+    "editTitleEdit": "Modifica domanda",
+    "label": "Domanda",
+    "labelHelp": "Breve e chiara. Per esempio: «Come ci ha conosciuti?»",
+    "typeLabel": "Tipo di risposta",
+    "options": "Opzioni",
+    "optionsHelp": "Almeno due. Il cliente le vede in quest’ordine.",
+    "optionAdd": "Aggiungi un’opzione",
+    "optionRemove": "Rimuovi opzione",
+    "help": "Testo di aiuto",
+    "helpHelp": "Compare sotto la domanda. Facoltativo.",
+    "required": "Risposta obbligatoria",
+    "services": "Per quali servizi compare",
+    "servicesHelp": "Lasci vuoto per tutti i servizi.",
+    "where": "Compare anche quando il team prenota dall’Hub",
+    "save": "Salva domanda",
+    "create": "Aggiungi domanda",
+    "err": {
+      "label": "Scriva la domanda.",
+      "options": "Aggiunga almeno due opzioni.",
+      "summary": "Corregga i campi evidenziati, poi salvi."
+    },
+    "detail": {
+      "section": "Risposte alle domande",
+      "empty": "Nessuna risposta"
+    },
+    "health": {
+      "notice": "Non inserisca qui domande sulla salute (allergie, patologie, trattamenti). Per queste usi i campi sanitari, che chiedono il consenso separato del cliente.",
+      "link": "Apri i campi sanitari",
+      "off": "I campi sanitari sono disattivati per la Sua attività."
+    },
+    "photo": {
+      "label": "Il cliente può aggiungere una foto",
+      "help": "PNG o JPEG, max. 10 MB, una foto per domanda.",
+      "badge": "Con foto",
+      "detail": "Foto del cliente"
+    },
+    "remove": "Elimina la domanda"
   },
   "health": {
     "f": {

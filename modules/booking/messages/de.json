@@ -1416,7 +1416,66 @@
       "required": "Bitte beantworten Sie diese Frage."
     },
     "yes": "Ja",
-    "no": "Nein"
+    "no": "Nein",
+    "title": "Fragen bei der Buchung",
+    "lead": "Zusätzliche Felder, die der Kunde bei der Buchung ausfüllt. Sie sehen sie in den Termindetails.",
+    "add": "Frage hinzufügen",
+    "col": {
+      "label": "Frage",
+      "type": "Typ",
+      "services": "Für",
+      "required": "Pflicht"
+    },
+    "servicesAll": "Alle Leistungen",
+    "type": {
+      "short": "Kurzer Text",
+      "long": "Langer Text",
+      "yesno": "Ja / Nein",
+      "single": "Einfachauswahl",
+      "multi": "Mehrfachauswahl",
+      "number": "Zahl",
+      "date": "Datum"
+    },
+    "order": "Die Reihenfolge ist die, in der der Kunde sie sieht. Ziehen Sie am Griff, um sie zu ändern.",
+    "healthNote": "Für Gesundheitsangaben nutzen Sie die Gesundheitsfelder: Sie haben eine eigene Einwilligung und sind nur für Berechtigte sichtbar.",
+    "editTitle": "Neue Frage",
+    "editTitleEdit": "Frage bearbeiten",
+    "label": "Frage",
+    "labelHelp": "Kurz und klar. Zum Beispiel: „Wie haben Sie von uns erfahren?“",
+    "typeLabel": "Antworttyp",
+    "options": "Optionen",
+    "optionsHelp": "Mindestens zwei. Der Kunde sieht sie in dieser Reihenfolge.",
+    "optionAdd": "Option hinzufügen",
+    "optionRemove": "Option entfernen",
+    "help": "Hilfetext",
+    "helpHelp": "Erscheint unter der Frage. Optional.",
+    "required": "Antwort ist Pflicht",
+    "services": "Bei welchen Leistungen",
+    "servicesHelp": "Leer lassen für alle Leistungen.",
+    "where": "Erscheint auch, wenn das Team im Hub bucht",
+    "save": "Frage speichern",
+    "create": "Frage hinzufügen",
+    "err": {
+      "label": "Geben Sie die Frage ein.",
+      "options": "Fügen Sie mindestens zwei Optionen hinzu.",
+      "summary": "Korrigieren Sie die markierten Felder und speichern Sie."
+    },
+    "detail": {
+      "section": "Antworten auf Fragen",
+      "empty": "Keine Antwort"
+    },
+    "health": {
+      "notice": "Stellen Sie hier keine Gesundheitsfragen (Allergien, Erkrankungen, Behandlungen). Nutzen Sie dafür die Gesundheitsfelder, die eine eigene Einwilligung des Kunden verlangen.",
+      "link": "Gesundheitsfelder öffnen",
+      "off": "Die Gesundheitsfelder sind für Ihr Unternehmen aus."
+    },
+    "photo": {
+      "label": "Der Kunde kann ein Foto hinzufügen",
+      "help": "PNG oder JPEG, max. 10 MB, ein Foto pro Frage.",
+      "badge": "Mit Foto",
+      "detail": "Foto des Kunden"
+    },
+    "remove": "Frage löschen"
   },
   "health": {
     "f": {

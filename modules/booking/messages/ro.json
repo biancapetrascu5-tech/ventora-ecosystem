@@ -1416,7 +1416,66 @@
       "required": "Răspundeți la această întrebare."
     },
     "yes": "Da",
-    "no": "Nu"
+    "no": "Nu",
+    "title": "Întrebări la rezervare",
+    "lead": "Câmpuri în plus pe care clientul le completează când rezervă. Le vezi în detaliul programării.",
+    "add": "Adaugă o întrebare",
+    "col": {
+      "label": "Întrebarea",
+      "type": "Tip",
+      "services": "La",
+      "required": "Obligatorie"
+    },
+    "servicesAll": "Toate serviciile",
+    "type": {
+      "short": "Text scurt",
+      "long": "Text lung",
+      "yesno": "Da / Nu",
+      "single": "O singură alegere",
+      "multi": "Mai multe alegeri",
+      "number": "Număr",
+      "date": "Dată"
+    },
+    "order": "Ordinea e cea în care le vede clientul. Trage de mâner ca să o schimbi.",
+    "healthNote": "Pentru informații medicale folosește Câmpurile medicale: au consimțământ separat și sunt văzute doar de cine trebuie.",
+    "editTitle": "Întrebare nouă",
+    "editTitleEdit": "Editează întrebarea",
+    "label": "Întrebarea",
+    "labelHelp": "Scurtă și clară. De exemplu: „Cum ați aflat de noi?”",
+    "typeLabel": "Tipul răspunsului",
+    "options": "Variantele",
+    "optionsHelp": "Cel puțin două. Clientul le vede în ordinea asta.",
+    "optionAdd": "Adaugă o variantă",
+    "optionRemove": "Scoate varianta",
+    "help": "Text ajutător",
+    "helpHelp": "Apare sub întrebare. Opțional.",
+    "required": "Răspunsul e obligatoriu",
+    "services": "La ce servicii apare",
+    "servicesHelp": "Lasă gol pentru toate serviciile.",
+    "where": "Apare și când echipa face programarea din Hub",
+    "save": "Salvează întrebarea",
+    "create": "Adaugă întrebarea",
+    "err": {
+      "label": "Scrie întrebarea.",
+      "options": "Adaugă cel puțin două variante.",
+      "summary": "Corectează câmpurile marcate, apoi salvează."
+    },
+    "detail": {
+      "section": "Răspunsuri la întrebări",
+      "empty": "Fără răspuns"
+    },
+    "health": {
+      "notice": "Nu puneți aici întrebări despre sănătate (alergii, afecțiuni, tratamente). Pentru ele folosiți câmpurile medicale, care cer acordul separat al clientului.",
+      "link": "Deschide câmpurile medicale",
+      "off": "Câmpurile medicale sunt oprite pentru afacerea ta."
+    },
+    "photo": {
+      "label": "Clientul poate adăuga o poză",
+      "help": "PNG sau JPEG, max. 10 MB, o poză pe întrebare.",
+      "badge": "Cu poză",
+      "detail": "Poza clientului"
+    },
+    "remove": "Șterge întrebarea"
   },
   "health": {
     "f": {
