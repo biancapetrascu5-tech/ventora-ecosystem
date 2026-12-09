@@ -1007,6 +1007,34 @@ export async function stopCampaign(
  * threshold stays the same, so an unchanged campaign stops again. Who said „Nu mă interesează”
  * still does not see it for the cooldown (their suppression stays).
  */
+/**
+ * S149: whether „Repornește” is blocked (24 h after the second automatic stop in 7 days) — until
+ * when, and the two stops for the Notice („{first} și {second}”, newest last). null: it can restart.
+ */
+export async function getCampaignRestartBlock(
+  params: FounderParams & { campaignId: string },
+): Promise<{ until: Date; stops: Date[] } | null> {
+  await requireFounderSession(params.founderHeaders);
+  const campaignId = uuid('campaignId', params.campaignId);
+  return withFounderTx(
+    null,
+    async (c) => {
+      const b = await c.query<{ until: Date | null }>(
+        `SELECT growth.campaign_restart_blocked_until($1) AS until`,
+        [campaignId],
+      );
+      const until = b.rows[0]?.until ?? null;
+      if (!until) return null;
+      const s = await c.query<{ stopped_at: Date }>(
+        `SELECT stopped_at FROM growth.campaign_recent_auto_stops($1)`,
+        [campaignId],
+      );
+      return { until, stops: s.rows.map((r) => r.stopped_at).reverse() };
+    },
+    true,
+  );
+}
+
 export async function restartCampaign(
   params: FounderParams & {
     campaignId: string;

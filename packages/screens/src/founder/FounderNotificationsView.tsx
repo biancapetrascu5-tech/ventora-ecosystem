@@ -17,9 +17,11 @@ import {
   Select,
   Sheet,
   SheetSection,
+  StatusPill,
   Tabs,
   Textarea,
   Toast,
+  Tooltip,
   type IconName,
 } from '@ventora/ui';
 import s from './notifications.module.css';
@@ -62,6 +64,12 @@ export type FounderAutoStopDetail = {
   stopped: string;
   when: string;
   businesses: string;
+  /**
+   * S149: „Repornește” blocked 24 h after the second automatic stop in 7 days
+   * (growth.campaign_restart_blocked_until / campaign_recent_auto_stops): until when, and the two
+   * stops, ready to show („15 nov., 09:41”, „8 nov.”, „14 nov., 09:41”).
+   */
+  blocked?: { time: string; first: string; second: string };
 };
 
 export type FounderNotifTab = 'unread' | 'all';
@@ -282,6 +290,79 @@ export function AutoStopDrawer({
   const t = useTranslations('founder.notifications');
   const ui = useTranslations('ui');
   const mob = mode === 'mobile';
+  const b = detail.blocked;
+  if (b) {
+    const until = t('restartBlocked.until', { time: b.time });
+    const untilLine = (
+      <span id="blk-until" className={`caption muted ${s.blkUntil}`}>
+        <Icon icon="lock" size={14} />
+        {until}
+      </span>
+    );
+    return (
+      <Drawer
+        isOpen
+        contained={framed}
+        onOpenChange={(o) => !o && onClose?.()}
+        onClose={onClose}
+        layout={mob ? 'full' : 'auto'}
+        width={620}
+        title={t('a.title')}
+        subtitle={detail.subtitle}
+        closeLabel={ui('close')}
+        backLabel={ui('back')}
+        footer={
+          <div className={mob ? `${s.foot} ${s.footMob}` : s.foot}>
+            {!mob && untilLine}
+            <span className={s.grow} />
+            <Button variant="secondary" onPress={onClose}>
+              {t('close')}
+            </Button>
+            <Tooltip content={until}>
+              <span className={mob ? s.block : undefined}>
+                <Button
+                  variant="primary"
+                  icon="refresh-cw"
+                  isDisabled
+                  block={mob}
+                  aria-describedby="blk-until"
+                >
+                  {t('a.restart')}
+                </Button>
+              </span>
+            </Tooltip>
+          </div>
+        }
+      >
+        <div className={s.stack}>
+          <div>
+            <StatusPill tone="attention" icon="lock">
+              {t('restartBlocked.badge')}
+            </StatusPill>
+          </div>
+          <Notice tone="attention" icon="lock" title={t('restartBlocked.title', { time: b.time })}>
+            {t('restartBlocked.body', { first: b.first, second: b.second })}
+          </Notice>
+          <dl className={s.kv}>
+            {(
+              [
+                [t('restartBlocked.reason'), detail.reason],
+                [t('a.stopped'), detail.stopped],
+                [t('a.when'), detail.when],
+              ] as Array<[string, string]>
+            ).map(([k, v]) => (
+              <div key={k} style={{ display: 'contents' }}>
+                <dt className="caption">{k}</dt>
+                <dd className="body-small">{v}</dd>
+              </div>
+            ))}
+          </dl>
+          {mob && <p className={s.m0}>{untilLine}</p>}
+          <Line>{t('restartBlocked.meanwhile')}</Line>
+        </div>
+      </Drawer>
+    );
+  }
   const kv: Array<[string, string]> = [
     [t('a.reason'), detail.reason],
     [t('a.stopped'), detail.stopped],

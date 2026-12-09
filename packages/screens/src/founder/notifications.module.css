@@ -166,6 +166,23 @@
   flex: 1 1 auto;
 }
 
+/* S149: „Poți reporni după {time}” (footer on desktop, above the button on the phone) */
+.blkUntil {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.block {
+  display: block;
+  width: 100%;
+}
+
+.m0 {
+  margin: 0;
+}
+
 .footMob .grow {
   display: none;
 }

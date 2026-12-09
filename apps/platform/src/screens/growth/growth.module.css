@@ -61,3 +61,10 @@
   align-items: center;
   gap: var(--space-2);
 }
+
+/* S149 · the report dialog: the error Notice above the reason */
+.reportBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}

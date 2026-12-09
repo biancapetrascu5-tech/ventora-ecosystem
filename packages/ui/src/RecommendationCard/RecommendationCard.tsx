@@ -42,6 +42,11 @@ export interface RecommendationCardProps {
   status?: 'pending' | 'activated' | 'declined';
   onDismiss?: () => void;
   onRemindLater?: (when: 'week' | 'month') => void;
+  /**
+   * S149: „Nu e relevant pentru mine” în meniul ⋯, după „Amintește-mi mai târziu”. Doar pentru
+   * proprietar: pentru alt rol e ignorat. Confirmarea (cu motivul) o deschide aplicația.
+   */
+  onReport?: () => void;
   /** Recomandare venită de la Ventora (are „…” și „Nu mă interesează”). */
   proactive?: boolean;
   labels: RecommendationCardLabels;
@@ -66,10 +71,12 @@ export function RecommendationCard({
   status,
   onDismiss,
   onRemindLater,
+  onReport,
   proactive = true,
   labels,
   className,
 }: RecommendationCardProps) {
+  const report = role === 'owner' ? onReport : undefined;
   return (
     <section
       className={cn(styles.reco, className)}
@@ -77,8 +84,8 @@ export function RecommendationCard({
     >
       <div className={styles.head}>
         <RecommendationLabel label={labels.recommendation} />
-        {proactive && onRemindLater && (
-          <RemindMenu onRemindLater={onRemindLater} labels={labels.remind} />
+        {proactive && (onRemindLater || report) && (
+          <RemindMenu onRemindLater={onRemindLater} onReport={report} labels={labels.remind} />
         )}
       </div>
       <div className={styles.body}>

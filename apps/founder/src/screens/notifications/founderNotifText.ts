@@ -145,7 +145,14 @@ export function useFounderNotifText() {
     category: 'operational',
   });
 
-  const detail = (i: FounderBellItem, now = new Date()): FounderAutoStopDetail => {
+  /** S149: „15 nov., 09:41” (the day, and the hour when it matters). */
+  const dayTime = (d: Date) => `${day.format(d)}, ${time.format(d)}`;
+
+  const detail = (
+    i: FounderBellItem,
+    now = new Date(),
+    block?: { until: string; stops: string[] } | null,
+  ): FounderAutoStopDetail => {
     const p = i.params;
     const name = str(p.campaign);
     const d = new Date(i.createdAt);
@@ -171,6 +178,16 @@ export function useFounderNotifText() {
           : t('live.stoppedNoOffer', { name }),
       when: at,
       businesses: num.format(n(p.businesses)),
+      ...(block
+        ? {
+            blocked: {
+              time: dayTime(new Date(block.until)),
+              // the design: the first stop as a day („8 nov.”), the second with its hour
+              first: block.stops[0] ? day.format(new Date(block.stops[0])) : '',
+              second: block.stops[1] ? dayTime(new Date(block.stops[1])) : '',
+            },
+          }
+        : {}),
     };
   };
 

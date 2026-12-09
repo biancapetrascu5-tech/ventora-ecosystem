@@ -860,6 +860,21 @@
         "errorTitle": "El período de prueba no se ha iniciado",
         "errorBody": "No ha cambiado nada. Vuelve a intentarlo en un momento.",
         "open": "Abrir {app}"
+      },
+      "report": {
+        "menu": "No es relevante para mí",
+        "title": "¿No es relevante para ti?",
+        "body": "Dejarás de ver esta recomendación. El aviso llega al equipo de Ventora Systems y nos ayuda a mostrarte menos cosas que no te interesan.",
+        "reason": "Motivo",
+        "placeholder": "Por ejemplo: No hacemos campañas.",
+        "help": "Máximo 200 caracteres.",
+        "count": "{n} / 200",
+        "tooLong": "El motivo tiene {n} caracteres. Acórtalo a 200.",
+        "submit": "Reportar",
+        "thanks": "¡Gracias! Ya no verás esta recomendación.",
+        "thanksBody": "Tu aviso ha llegado al equipo de Ventora Systems.",
+        "error": "No hemos podido enviar el aviso. Revisa la conexión e inténtalo de nuevo.",
+        "cancel": "Cancelar"
       }
     },
     "empty": {

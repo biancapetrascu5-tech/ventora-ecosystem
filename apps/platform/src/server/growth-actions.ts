@@ -18,10 +18,13 @@ import { reportActionError } from './report-error';
 
 export type GrowthInteractionInput = {
   contentId: string;
-  kind: 'click' | 'dismiss' | 'snooze' | 'recommend' | 'undo';
+  /** complaint (S149): „Nu e relevant pentru mine”, doar proprietarul (verificat în core). */
+  kind: 'click' | 'dismiss' | 'snooze' | 'recommend' | 'undo' | 'complaint';
   /** Generată în client, una pe gest: un dublu click sau o reîncercare se înregistrează o dată. */
   key: string;
   snooze?: 'week' | 'month';
+  /** S149: motivul opțional al plângerii (cel mult 200 de caractere). */
+  note?: string;
 };
 
 export async function growthInteraction(input: GrowthInteractionInput): Promise<{ ok: boolean }> {
@@ -39,6 +42,7 @@ export async function growthInteraction(input: GrowthInteractionInput): Promise<
       kind: input.kind,
       idempotencyKey: input.key,
       ...(input.kind === 'snooze' ? { snooze: input.snooze ?? 'week' } : {}),
+      ...(input.kind === 'complaint' && input.note ? { note: input.note } : {}),
     });
     return { ok: true };
   } catch (err) {
