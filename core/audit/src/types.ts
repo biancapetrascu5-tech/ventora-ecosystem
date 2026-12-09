@@ -161,6 +161,11 @@ export type AuditLogEntry = {
   userAgent: string | null;
   requestId: string | null;
   metadata: Record<string, unknown>;
+  /**
+   * The keyset cursor of this row (time in microseconds + id): pass it back as `beforeCursor`
+   * for the next page. Opaque.
+   */
+  cursor: string;
 };
 
 export type AuditLogFilters = {
@@ -177,8 +182,14 @@ export type AuditLogFilters = {
    * a deal). Both the type and the id; served by the index on (organization, target, time).
    */
   target?: { type: AuditTargetType; id: string };
-  /** Rows strictly older than this (keyset pagination on created_at). */
+  /**
+   * Rows strictly older than this instant. Milliseconds only (JS Date), while the log keeps
+   * microseconds: not for paging — `before: entry.createdAt` skips the rows written in the same
+   * millisecond. Page with `beforeCursor`.
+   */
   before?: Date;
+  /** The rows after `entry.cursor` in the order of the read (created_at DESC, id DESC). */
+  beforeCursor?: string;
   /** Default 50, max 200. */
   limit?: number;
 };

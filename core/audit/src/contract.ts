@@ -24,6 +24,22 @@ function checkTarget(target: AuditLogFilters['target']): { type: string; id: str
   if (id.length === 0 || id.length > 255) throw new Error('[audit] target.id is invalid');
   return { type: target.type, id };
 }
+/**
+ * The keyset cursor of a row: its time in microseconds (UTC, as PostgreSQL stores it) and its id,
+ * in the order of the reads (created_at DESC, id DESC). A JS Date keeps only milliseconds, so
+ * `before: entry.createdAt` skips the older rows written in the same millisecond; the cursor does
+ * not. Opaque for the callers: they pass back `entry.cursor` as `beforeCursor`.
+ */
+const CURSOR_RE =
+  /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z)\|([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
+
+function checkCursor(cursor: string | undefined): { at: string; id: string } | undefined {
+  if (cursor === undefined) return undefined;
+  const m = CURSOR_RE.exec(String(cursor));
+  if (!m) throw new Error('[audit] beforeCursor is invalid');
+  return { at: m[1]!, id: m[2]! };
+}
+
 const DEFAULT_LIMIT = 50;
 const MAX_LIMIT = 200;
 
@@ -33,7 +49,8 @@ const APPEND_SQL = `SELECT audit.append_event(
 
 const SELECT_COLUMNS = `id::text AS id, created_at, category, action, outcome, actor_type, actor_id,
   founder_id, support_session_id::text AS support_session_id, organization_id::text AS organization_id,
-  target_type, target_id, host(ip) AS ip, user_agent, request_id, metadata`;
+  target_type, target_id, host(ip) AS ip, user_agent, request_id, metadata,
+  to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') || '|' || id::text AS cursor`;
 
 /**
  * Appends one row inside a transaction the caller already owns (mode `required` with real
@@ -104,6 +121,7 @@ export async function readOrganizationAuditLog(
   filters: AuditLogFilters = {},
 ): Promise<AuditLogEntry[]> {
   const target = checkTarget(filters.target);
+  const cursor = checkCursor(filters.beforeCursor);
   return withAuditTransaction('app', async (exec) => {
     await exec.exec('SET LOCAL ROLE audit_org_reader');
     await exec.query(`SELECT set_config('app.organization_id', $1, true)`, [organizationId]);
@@ -116,6 +134,7 @@ export async function readOrganizationAuditLog(
           AND ($5::text[] IS NULL OR action = ANY($5::text[]))
           AND ($6::text IS NULL OR category = $6)
           AND ($7::text IS NULL OR (target_type = $7 AND target_id = $8))
+          AND ($9::timestamptz IS NULL OR (created_at, id) < ($9::timestamptz, $10::uuid))
         ORDER BY created_at DESC, id DESC
         LIMIT $4`,
       [
@@ -127,6 +146,8 @@ export async function readOrganizationAuditLog(
         filters.category ?? null,
         target?.type ?? null,
         target?.id ?? null,
+        cursor?.at ?? null,
+        cursor?.id ?? null,
       ],
     );
     return rows.map(toEntry);
@@ -141,6 +162,7 @@ export async function readAuditLogAsFounder(
   founderId: string,
   filters: FounderAuditLogFilters = {},
 ): Promise<AuditLogEntry[]> {
+  const cursor = checkCursor(filters.beforeCursor);
   return withAuditTransaction('founder', async (exec) => {
     await exec.exec('SET LOCAL ROLE audit_founder_reader');
     const rows = await exec.query(
@@ -152,6 +174,7 @@ export async function readAuditLogAsFounder(
           AND ($4::text IS NULL OR action = $4)
           AND ($5::timestamptz IS NULL OR created_at < $5)
           AND ($7::text[] IS NULL OR action = ANY($7::text[]))
+          AND ($8::timestamptz IS NULL OR (created_at, id) < ($8::timestamptz, $9::uuid))
         ORDER BY created_at DESC, id DESC
         LIMIT $6`,
       [
@@ -162,6 +185,8 @@ export async function readAuditLogAsFounder(
         filters.before ?? null,
         clampLimit(filters.limit),
         filters.actions ?? null,
+        cursor?.at ?? null,
+        cursor?.id ?? null,
       ],
     );
     await appendAuditEventInTx(exec, {
@@ -230,5 +255,6 @@ function toEntry(row: Record<string, unknown>): AuditLogEntry {
     userAgent: (row.user_agent as string | null) ?? null,
     requestId: (row.request_id as string | null) ?? null,
     metadata: (row.metadata as Record<string, unknown>) ?? {},
+    cursor: row.cursor as string,
   };
 }
