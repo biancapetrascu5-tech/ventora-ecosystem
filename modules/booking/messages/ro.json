@@ -1831,5 +1831,94 @@
     },
     "onDone": "Ai pornit nota de comportament",
     "pageLead": "Regulile generale ale salonului."
+  },
+  "resources": {
+    "title": "Resurse",
+    "lead": "Camere, echipamente sau spații de care au nevoie serviciile. Sunt coloanele vederii pe resurse din calendar.",
+    "search": "Caută o resursă",
+    "filter": {
+      "label": "Arată",
+      "active": "Active · {n}",
+      "archived": "Arhivate · {n}"
+    },
+    "add": "Resursă nouă",
+    "col": {
+      "name": "Resursă",
+      "type": "Tip",
+      "services": "Servicii care o cer",
+      "capacity": "Simultan",
+      "archivedAt": "Arhivată"
+    },
+    "type": {
+      "room": "Cameră",
+      "space": "Spațiu",
+      "equipment": "Echipament"
+    },
+    "services": {
+      "none": "Niciun serviciu",
+      "more": "{list} și încă {n}"
+    },
+    "capacity": {
+      "one": "1 programare",
+      "few": "{n} programări",
+      "many": "{n} de programări"
+    },
+    "action": {
+      "edit": "Editează",
+      "archive": "Arhivează",
+      "restore": "Restaurează"
+    },
+    "form": {
+      "newTitle": "Resursă nouă",
+      "editTitle": "Editează resursa",
+      "name": "Numele resursei",
+      "nameHelp": "De exemplu: Cabinet 1, Sala de masaj, Aparat de presoterapie.",
+      "type": "Tip",
+      "services": "Servicii care o cer",
+      "servicesHelp": "O programare pentru aceste servicii are nevoie de un loc liber în resursă.",
+      "servicesPlaceholder": "Caută un serviciu",
+      "capacity": "Câte programări simultan",
+      "capacityHelp": "Câte programări pot folosi resursa în același timp. De exemplu, 3 pentru un coafor cu 3 posturi.",
+      "save": "Salvează resursa",
+      "create": "Adaugă resursa",
+      "cancel": "Renunță",
+      "archive": "Arhivează resursa"
+    },
+    "err": {
+      "nameRequired": "Scrie numele resursei.",
+      "nameDuplicate": "Ai deja o resursă numită „{name}”. Alege alt nume.",
+      "capacity": "Pune cel puțin 1.",
+      "summary": "Corectează câmpurile marcate, apoi salvează.",
+      "unitsMax": "Pune cel mult 50.",
+      "failed": "Nu am putut salva resursa. Nu s-a schimbat nimic.",
+      "archived": "Resursa e arhivată. Restaureaz-o, apoi schimbă serviciile.",
+      "forbidden": "Doar proprietarul și adminii pot schimba resursele."
+    },
+    "archive": {
+      "title": "Arhivezi „{name}”?",
+      "body": "Nu mai apare în calendar și nu mai poate fi aleasă la servicii. O poți restaura oricând.",
+      "services": "{n} servicii o cer: {list}. Cât e arhivată, se pot programa fără ea; la restaurare o cer din nou.",
+      "future": "Programările viitoare care o folosesc rămân în calendar.",
+      "submit": "Arhivează",
+      "done": "Am arhivat „{name}”. O găsești la „Arhivate”."
+    },
+    "archived": {
+      "title": "Resurse arhivate",
+      "lead": "Nu apar în calendar. Le poți restaura oricând."
+    },
+    "restore": {
+      "done": "Am restaurat „{name}”. Serviciile care o cereau o cer din nou.",
+      "taken": "Nu am putut restaura „{name}”: ai deja o resursă activă cu acest nume."
+    },
+    "saved": "Am salvat resursa „{name}”.",
+    "empty": {
+      "title": "Încă nu ai resurse",
+      "body": "Adaugă o resursă dacă un serviciu are nevoie de o cameră, un post sau un aparat. Fără resurse, programările depind doar de programul echipei.",
+      "action": "Adaugă prima resursă"
+    },
+    "emptyArchived": {
+      "title": "Nicio resursă arhivată",
+      "body": "Când arhivezi o resursă, apare aici și o poți restaura."
+    }
   }
 }
