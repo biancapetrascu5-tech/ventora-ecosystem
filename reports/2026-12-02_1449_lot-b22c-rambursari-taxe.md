@@ -77,10 +77,19 @@
 | `pnpm build` | verde |
 | `pnpm test:integration -- --only booking,billing` | booking 48/48 fișiere, 497/497 teste (inclusiv `fees-refunds.integration.test.ts`); billing 85 trecute, 3 sărite; garda de drift verde |
 
+## Verificări 09.12 (după rebase pe `d76575d`, rulate pe vârful B.22d)
+
+| Comandă | Rezultat |
+|---|---|
+| `pnpm format:check`, `lint`, `typecheck`, `test`, `build`, `i18n:check` | verzi |
+| `pnpm test:integration -- --only booking,billing` | booking 51/51 fișiere, 520/520 teste; billing 85 trecute, 3 sărite; garda de drift verde |
+
 ## SHA-uri
 
-PR #232 (bază `feat/b22b-booking-deposit`, #231). Toate pushed pe `origin/feat/b22c-booking-fees-refunds` (`git status -sb` fără „ahead”):
-- `9658db7` [SQL de revizuit] feat(booking): B.22c — rambursările avansului, taxele de anulare târzie și neprezentare
-- `03bd7fa` test(booking): auditul alegerii „fără taxă”; raportul cu deciziile din 02.12
-- `6888d7e` test(booking): legăturile taxelor și rambursărilor în UNTRIED; raportul după integrare
+PR #232 (bază `feat/b22b-booking-deposit`, #231). Toate pushed pe `origin/feat/b22c-booking-fees-refunds` (`git status -sb` fără „ahead”), după rebase pe `d76575d` (09.12):
+- `4f01887` [SQL de revizuit] feat(booking): B.22c — rambursările avansului, taxele de anulare târzie și neprezentare
+- `55075b6` test(booking): auditul alegerii „fără taxă”; raportul cu deciziile din 02.12
+- `0367188` test(booking): legăturile taxelor și rambursărilor în UNTRIED; raportul după integrare
+- `964e386` docs(booking): raportul B.22c — SHA-urile și PR #232
+- `d4c8b3b` chore(booking): migrarea redenumită `20261208000002_booking_fees_refunds` (după B.10b și B.22b)
 - commit-ul acestei secțiuni (doar raportul)
