@@ -6,6 +6,7 @@ import ro from '@ventora/i18n/messages/ro.json';
 import crmRo from '@ventora/crm/messages/ro.json';
 import {
   AutomationDrawer,
+  amountText,
   CrmAutomationRunsView,
   CrmAutomationsView,
   useAutomationTexts,
@@ -204,7 +205,11 @@ function Body({ mode, item }: { mode: ScreenMode; item: Item }) {
           framed
           automation={open}
           members={TEAM}
-          form={{ enabled: open.enabled, memberIds: open.settings.memberIds ?? [] }}
+          form={{
+            enabled: open.enabled,
+            memberIds: open.settings.memberIds ?? [],
+            amount: amountText(open),
+          }}
           onChange={noop}
           now={NOW}
           onSave={noop}

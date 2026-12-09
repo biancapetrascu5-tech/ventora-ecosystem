@@ -133,6 +133,7 @@ import {
   Plane,
   Kanban,
   Target,
+  Handshake,
 } from 'lucide-react';
 
 export const ICON_REGISTRY = {
@@ -282,6 +283,8 @@ export const ICON_REGISTRY = {
   kanban: Kanban,
   // S133: ClientDesk — „Leaduri” în Spine, cu numele din bundle
   target: Target,
+  // S130: ClientDeskHome — „Dealuri blocate” în „Au nevoie de tine”, cu numele din bundle
+  handshake: Handshake,
 } as const satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICON_REGISTRY;

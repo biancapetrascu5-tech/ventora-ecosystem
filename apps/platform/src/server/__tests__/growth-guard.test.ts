@@ -50,7 +50,8 @@ describe('Growth: niciun slot în fluxurile critice', () => {
   });
 
   // B.6b: + booking.today.aside, odată cu ecranul BookingToday (BOOKING.md §B.35)
-  it('slotul se citește doar pe server, din locurile v1 (launcher, abonament, catalog, clopoțelul, EasyBook · Azi)', () => {
+  // CR-UI.1b: + crm.home.aside, pagina principală ClientDesk (S130)
+  it('slotul se citește doar pe server, din locurile v1 (launcher, abonament, catalog, clopoțelul, EasyBook · Azi, ClientDesk · Acasă)', () => {
     const readers = all
       .filter((p) => !rel(p).includes('/__tests__/'))
       .filter((p) => /\breadGrowthSlot\(/.test(readFileSync(p, 'utf8')))
@@ -59,6 +60,7 @@ describe('Growth: niciun slot în fluxurile critice', () => {
     expect(readers).toEqual([
       'src/server/booking-today-actions.ts',
       'src/server/catalog-actions.ts',
+      'src/server/crm-home-actions.ts',
       'src/server/growth-actions.ts',
       'src/server/growth-slot.ts',
       'src/server/launcher-actions.ts',

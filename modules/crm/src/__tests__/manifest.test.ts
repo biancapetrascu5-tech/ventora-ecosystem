@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { validateManifestGrowth } from '@ventora/contracts';
 import { manifest } from '../manifest';
 
 // Lot CR.0 (plans/CRM.md): the permissions (D-CRM-15 = a) and the quota keys (D-CRM-4 = a,
@@ -52,5 +53,12 @@ describe('crm manifest', () => {
         refundable: false,
       });
     }
+  });
+
+  it('CR-UI.1b: one Growth slot, the side column of the home page (S130), never critical', () => {
+    expect(manifest.placements).toEqual([
+      { id: 'crm.home.aside', kind: 'card', critical: false, userInitiated: false },
+    ]);
+    expect(validateManifestGrowth(manifest, [])).toEqual([]);
   });
 });

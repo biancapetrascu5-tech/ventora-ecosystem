@@ -39,6 +39,7 @@ import type { GrowthSlotView } from '@/server/growth-slot';
 import { useCostLine } from '@/screens/growth/cost';
 import { GrowthUpgrade } from '@/screens/growth/GrowthUpgrade';
 import { BOOKING_BOTTOM, bookingActive, useBookingNav } from '@/screens/booking/useBookingNav';
+import { CRM_BOTTOM, crmActive, useCrmNav } from '@/screens/crm/useCrmNav';
 
 /* Shell-ul Hub (HubSettings din preview-urile ecranelor Hub, Lot 2.8): Spine cu „Contul tău”,
    „Afacerea” și „Ajutor”, ContextBar cu afacerea, notificările și contul. Navigația arată doar
@@ -344,8 +345,15 @@ export function HubShell({
   // Lot B.1-UI: under /booking the shell is EasyBook's (Spine app=booking, BK_SECTIONS, the meter)
   const booking = pathname === '/booking' || pathname.startsWith('/booking/');
   const bookingNav = useBookingNav(booking);
-  const nav = booking ? bookingNav.sections : hubNav;
-  const active = booking ? bookingActive(pathname) : activeFor(pathname);
+  // Lot CR-UI.1: under /crm the shell is ClientDesk's (Spine app=crm, CD_NAV, the contacts meter)
+  const crm = pathname === '/crm' || pathname.startsWith('/crm/');
+  const crmNav = useCrmNav(crm);
+  const nav = booking ? bookingNav.sections : crm ? crmNav.sections : hubNav;
+  const active = booking
+    ? bookingActive(pathname)
+    : crm
+      ? crmActive(pathname)
+      : activeFor(pathname);
   // S117: catalogul (HubCatalogBundles, HubCatalog, HubCatalogApp) se deschide fără Spine, cu
   // sigla în bară; titlul barei e al paginii.
   const under = (base: string) => pathname === base || pathname.startsWith(`${base}/`);
@@ -390,12 +398,18 @@ export function HubShell({
       spine={
         catalog || home ? undefined : (
           <Spine
-            app={booking ? 'booking' : undefined}
+            app={booking ? 'booking' : crm ? 'crm' : undefined}
             sections={nav}
             activeId={active}
             onBackToHub={() => go('/')}
-            bottomItems={booking ? BOOKING_BOTTOM : ['securitate', 'echipa', 'abonament', 'suport']}
-            footer={booking ? bookingNav.footer : undefined}
+            bottomItems={
+              booking
+                ? BOOKING_BOTTOM
+                : crm
+                  ? CRM_BOTTOM
+                  : ['securitate', 'echipa', 'abonament', 'suport']
+            }
+            footer={booking ? bookingNav.footer : crm ? crmNav.footer : undefined}
             labels={{
               backToHub: ui('backToHub'),
               expandMenu: ui('expandMenu'),

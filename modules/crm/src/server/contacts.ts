@@ -637,9 +637,24 @@ export type ListContactsParams = {
   tagId?: unknown;
   /** CR.4: the contacts a segment matches now (its rules; a member still sees only theirs). */
   segmentId?: unknown;
+  /**
+   * CR-UI.1b (decision 09.12.2026): added from (inclusive) / before (exclusive), ISO instants;
+   * the home page's „Contacte noi în <lună>” and the month before, in the business's time zone.
+   */
+  createdFrom?: unknown;
+  createdBefore?: unknown;
   limit?: unknown;
   offset?: unknown;
 };
+
+const ISO_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z$/;
+
+/** An ISO instant in UTC (…Z), as the platform sends it; anything else is refused. */
+function requireInstant(field: string, v: unknown): string {
+  if (typeof v !== 'string' || !ISO_INSTANT.test(v) || Number.isNaN(Date.parse(v)))
+    throw new InvalidInput(field, 'invalid');
+  return v;
+}
 
 export async function listContactsInOrg(
   ctx: TenantContext,
@@ -677,6 +692,14 @@ export async function listContactsInOrg(
     where.push(`${arg(requireId('tagId', params.tagId))}::uuid = ANY(tag_ids)`);
   if (params.companyId !== undefined)
     where.push(`company_id = ${arg(requireId('companyId', params.companyId))}`);
+  if (params.createdFrom !== undefined && params.createdFrom !== null)
+    where.push(
+      `created_at >= ${arg(requireInstant('createdFrom', params.createdFrom))}::timestamptz`,
+    );
+  if (params.createdBefore !== undefined && params.createdBefore !== null)
+    where.push(
+      `created_at < ${arg(requireInstant('createdBefore', params.createdBefore))}::timestamptz`,
+    );
   if (params.q !== undefined && params.q !== null && params.q !== '') {
     if (typeof params.q !== 'string' || params.q.length > 100)
       throw new InvalidInput('q', 'invalid');

@@ -1,9 +1,10 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Button, Combobox, Drawer, FormField, Notice, Select, Toggle } from '@ventora/ui';
+import { Button, Combobox, Drawer, FormField, Input, Notice, Select, Toggle } from '@ventora/ui';
 import { Info, useAutomationTexts } from './CrmAutomationsView';
 import {
+  AMOUNT_FIELD,
   automationParams,
   type AutomationItem,
   type Member,
@@ -15,11 +16,17 @@ import s from './automations.module.css';
    not backwards), when, what it does, the last run, the runs in 30 days; the members of the
    rotation („Între cine se rotește”, in this order); for the form automation, the transactional
    template and the owner of the lead, with the note that the confirmation is transactional.
-   Without leave in v1 (decision 08.12.2026): no „Sari peste cine e în concediu”. Controlled: the
-   page keeps the form. */
+   Without leave in v1 (decision 08.12.2026): no „Sari peste cine e în concediu”. The hours / days
+   each automation waits for: a number field (decision 09.12.2026, not drawn: texts PROPUS, for
+   design). Controlled: the page keeps the form. */
 
-export type AutomationForm = { enabled: boolean; memberIds: string[] };
-export type AutomationErrors = { members?: boolean; failed?: boolean };
+export type AutomationForm = {
+  enabled: boolean;
+  memberIds: string[];
+  /** The hours / days as typed (AMOUNT_FIELD); '' for the automations without a number. */
+  amount: string;
+};
+export type AutomationErrors = { members?: boolean; amount?: boolean; failed?: boolean };
 
 export type AutomationDrawerProps = {
   mode: ScreenMode;
@@ -47,6 +54,7 @@ export function AutomationDrawer(p: AutomationDrawerProps) {
   const a = p.automation;
   const e = p.errors ?? {};
   const textOf = (k: 'trigger' | 'action') => t(`a.${a.code}.${k}`, automationParams(a));
+  const amount = AMOUNT_FIELD[a.code];
   const footer = (
     <div className={`${s.foot} ${mob ? s.m : ''}`}>
       {p.onHistory ? (
@@ -117,6 +125,25 @@ export function AutomationDrawer(p: AutomationDrawerProps) {
               options={p.members.map((m) => ({ value: m.id, label: m.name }))}
               value={p.form.memberIds}
               onChange={(v) => p.onChange?.({ memberIds: v.map(String) })}
+            />
+          </FormField>
+        ) : null}
+        {amount ? (
+          <FormField
+            label={t(`f.amount.${a.code}`)}
+            isRequired
+            hint={e.amount ? undefined : t('f.amountHelp', { min: amount.min, max: amount.max })}
+            error={e.amount ? t('err.amount', { min: amount.min, max: amount.max }) : undefined}
+          >
+            <Input
+              type="number"
+              inputMode="numeric"
+              min={amount.min}
+              max={amount.max}
+              value={p.form.amount}
+              onChange={(ev) => p.onChange?.({ amount: ev.target.value })}
+              isInvalid={!!e.amount}
+              suffix={<span className="body-small muted">{t(`f.unit.${amount.unit}`)}</span>}
             />
           </FormField>
         ) : null}

@@ -18,9 +18,13 @@ export {
   type RunFilter,
 } from './automations/CrmAutomationRunsView';
 export {
+  AMOUNT_FIELD,
   AUTOMATION_ORDER,
+  amountText,
+  parseAmount,
   toAutomationItem,
   toAutomationRunItem,
+  type AmountField,
   type AutomationCode,
   type AutomationItem,
   type AutomationRunItem,
@@ -29,3 +33,17 @@ export {
   type Member,
   type ScreenMode,
 } from './automations/automations-format';
+// Lot CR-UI.1b: the home page (ClientDeskHome, S130)
+export { CrmHomeView, type CrmHomeViewProps } from './home/CrmHomeView';
+export {
+  HOME_LIST_MAX,
+  daysBetween,
+  type ActivityKindView,
+  type HomeAgendaItem,
+  type HomeData,
+  type HomeDeal,
+  type HomeLead,
+  type HomeTask,
+  type Money,
+  type SubjectRef,
+} from './home/home-format';

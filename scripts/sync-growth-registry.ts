@@ -11,6 +11,7 @@
 
 import { Pool } from 'pg';
 import { manifest as bookingManifest } from '../modules/booking/src/manifest.js';
+import { manifest as crmManifest } from '../modules/crm/src/manifest.js';
 import { manifest as marketingManifest } from '../modules/marketing/src/manifest.js';
 import { platformManifest } from '../core/access/src/platform-manifest.js';
 import {
@@ -19,7 +20,13 @@ import {
   syncPlacements,
 } from '../core/growth/src/index.js';
 
-const SOURCES = [HUB_PLACEMENT_SOURCE, platformManifest, bookingManifest, marketingManifest];
+const SOURCES = [
+  HUB_PLACEMENT_SOURCE,
+  platformManifest,
+  bookingManifest,
+  crmManifest,
+  marketingManifest,
+];
 
 async function main() {
   const connectionString = process.env.DIRECT_URL ?? process.env.DATABASE_URL;

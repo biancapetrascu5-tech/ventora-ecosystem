@@ -571,6 +571,37 @@ describe('CR.2 — who sees what (D-CRM-15 = a, S130)', () => {
     // % and _ are plain text
     expect((await listContacts({ sessionToken: t, q: '%' })).total).toBe(0);
   });
+
+  it('CR-UI.1b: added from / before (the home page months), ISO instants only', async () => {
+    const b = await business();
+    const t = b.owner.token;
+    const oct = await createContact({ sessionToken: t, name: 'Octombrie' });
+    const nov = await createContact({ sessionToken: t, name: 'Noiembrie' });
+    await adminQuery(`UPDATE crm.contact SET created_at = $2 WHERE id = $1`, [
+      oct.id,
+      '2026-10-31T21:59:59Z',
+    ]);
+    await adminQuery(`UPDATE crm.contact SET created_at = $2 WHERE id = $1`, [
+      nov.id,
+      '2026-10-31T22:00:00Z',
+    ]);
+    // November in Bucharest starts at 2026-10-31T22:00:00Z
+    const names = async (p: { createdFrom?: string; createdBefore?: string }) =>
+      (await listContacts({ sessionToken: t, ...p })).items.map((c) => c.name);
+    expect(await names({ createdFrom: '2026-10-31T22:00:00Z' })).toEqual(['Noiembrie']);
+    expect(
+      await names({ createdFrom: '2026-09-30T21:00:00Z', createdBefore: '2026-10-31T22:00:00Z' }),
+    ).toEqual(['Octombrie']);
+    expect(
+      (await listContacts({ sessionToken: t, createdFrom: '2026-12-01T00:00:00.000Z' })).total,
+    ).toBe(0);
+    for (const bad of ['2026-11-01', '2026-11-01T00:00:00+02:00', 'mâine', 5]) {
+      await expect(listContacts({ sessionToken: t, createdFrom: bad })).rejects.toMatchObject({
+        code: 'INVALID_INPUT',
+        field: 'createdFrom',
+      });
+    }
+  });
 });
 
 describe('CR.2 — the companies (S130)', () => {

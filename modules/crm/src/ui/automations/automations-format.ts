@@ -166,3 +166,39 @@ export function toAutomationRunItem(r: AutomationRun): AutomationRunItem {
     createdAt: r.createdAt.toISOString(),
   };
 }
+
+/**
+ * The number each automation waits for (decision 09.12.2026: a field in the Drawer, texts
+ * PROPUS): its key in `settings`, the unit and the server's limits (AUTOMATION_LIMITS, checked
+ * again there; a test keeps the two equal). null: no number (rotation, the site form).
+ */
+export type AmountField = {
+  key: 'hours' | 'days' | 'followUpDays';
+  unit: 'hours' | 'days';
+  min: number;
+  max: number;
+  default: number;
+};
+
+export const AMOUNT_FIELD: Record<AutomationCode, AmountField | null> = {
+  lead_round_robin: null,
+  lead_no_reply: { key: 'hours', unit: 'hours', min: 1, max: 168, default: 24 },
+  deal_stuck: { key: 'days', unit: 'days', min: 3, max: 90, default: 14 },
+  deal_won: { key: 'followUpDays', unit: 'days', min: 1, max: 60, default: 7 },
+  client_inactive: { key: 'days', unit: 'days', min: 30, max: 365, default: 90 },
+  site_form: null,
+};
+
+/** The field's text as it starts in the Drawer: the saved number, else the default. */
+export function amountText(a: Pick<AutomationItem, 'code' | 'settings'>): string {
+  const f = AMOUNT_FIELD[a.code];
+  return f ? String(a.settings[f.key] ?? f.default) : '';
+}
+
+/** The typed number, when it is a whole number inside the limits; otherwise null. */
+export function parseAmount(code: AutomationCode, text: string): number | null {
+  const f = AMOUNT_FIELD[code];
+  if (!f || !/^\d+$/.test(text.trim())) return null;
+  const n = Number(text.trim());
+  return n >= f.min && n <= f.max ? n : null;
+}

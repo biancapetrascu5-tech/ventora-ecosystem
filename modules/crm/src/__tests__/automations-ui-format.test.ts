@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  AMOUNT_FIELD,
   AUTOMATION_ORDER,
+  amountText,
+  parseAmount,
   automationParams,
   didKey,
   reasonKey,
@@ -125,5 +128,31 @@ describe('CR.13b — the automations screens', () => {
       reason: 'tag_missing',
       createdAt: '2026-11-09T15:00:00.000Z',
     });
+  });
+
+  it('keeps the hours / days fields inside the limits of the server', () => {
+    const L = AUTOMATION_LIMITS;
+    expect(AMOUNT_FIELD.lead_no_reply).toMatchObject({ key: 'hours', ...L.hours });
+    expect(AMOUNT_FIELD.deal_stuck).toMatchObject({ key: 'days', ...L.stuckDays });
+    expect(AMOUNT_FIELD.deal_won).toMatchObject({ key: 'followUpDays', ...L.followUpDays });
+    expect(AMOUNT_FIELD.client_inactive).toMatchObject({ key: 'days', ...L.inactiveDays });
+    expect(AMOUNT_FIELD.lead_round_robin).toBeNull();
+    expect(AMOUNT_FIELD.site_form).toBeNull();
+    expect(amountText({ code: 'deal_stuck', settings: {} })).toBe('14');
+    expect(amountText({ code: 'deal_won', settings: { followUpDays: 10 } })).toBe('10');
+    expect(amountText({ code: 'lead_round_robin', settings: {} })).toBe('');
+    expect(parseAmount('lead_no_reply', ' 48 ')).toBe(48);
+    expect(parseAmount('lead_no_reply', '0')).toBeNull();
+    expect(parseAmount('lead_no_reply', '169')).toBeNull();
+    expect(parseAmount('client_inactive', '29')).toBeNull();
+    expect(parseAmount('client_inactive', '12.5')).toBeNull();
+    expect(parseAmount('client_inactive', '')).toBeNull();
+    expect(parseAmount('site_form', '5')).toBeNull();
+  });
+
+  it('has the field texts for every automation with a number', () => {
+    for (const code of AUTOMATION_ORDER) {
+      if (AMOUNT_FIELD[code]) expect(ro.auto.f.amount[code as 'deal_won']).toBeTruthy();
+    }
   });
 });

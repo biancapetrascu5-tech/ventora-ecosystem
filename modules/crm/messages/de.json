@@ -148,11 +148,23 @@
       "owner": "Responsabilul leadului",
       "ownerRot": "Prin rotație",
       "transactional": "E-mailul de confirmare e tranzacțional: răspunde unei cereri, deci nu cere consimțământ de marketing.",
-      "log": "Fiecare rulare apare în istoricul contactului și în istoricul rulărilor."
+      "log": "Fiecare rulare apare în istoricul contactului și în istoricul rulărilor.",
+      "amount": {
+        "lead_no_reply": "După câte ore fără răspuns",
+        "deal_stuck": "După câte zile în aceeași etapă",
+        "deal_won": "Follow-up după câte zile",
+        "client_inactive": "După câte zile fără activitate"
+      },
+      "amountHelp": "Între {min} și {max}.",
+      "unit": {
+        "hours": "ore",
+        "days": "zile"
+      }
     },
     "err": {
       "members": "Alege cel puțin un membru.",
-      "failed": "Nu am putut salva. Încearcă din nou."
+      "failed": "Nu am putut salva. Încearcă din nou.",
+      "amount": "Scrie un număr întreg între {min} și {max}."
     },
     "save": "Salvează",
     "cancel": "Renunță",
@@ -166,6 +178,109 @@
       "deal_won": "Se aplică dealurilor câștigate de acum încolo.",
       "client_inactive": "Se aplică clienților care devin inactivi de acum încolo.",
       "site_form": "Se aplică cererilor noi de acum încolo."
+    }
+  },
+  "nav": {
+    "home": "Pagina principală",
+    "homeShort": "Acasă",
+    "contacts": "Contacte",
+    "companies": "Companii",
+    "leads": "Leaduri",
+    "deals": "Dealuri",
+    "activities": "Activități",
+    "business": "Afacere",
+    "reports": "Rapoarte",
+    "settings": "Setări"
+  },
+  "usage": {
+    "label": "Contacte în abonament"
+  },
+  "home": {
+    "title": "Pagina principală",
+    "hello": "Bună dimineața, {name}",
+    "helloDay": "Bună ziua, {name}",
+    "helloEvening": "Bună seara, {name}",
+    "lead": "{day} · ce s-a schimbat la clienții, leadurile și dealurile tale",
+    "leadMember": "{day} · contactele tale și cele neatribuite",
+    "memberNote": "Vezi contactele atribuite ție și pe cele neatribuite. Cifrele de mai jos sunt doar ale tale.",
+    "newContact": "Contact nou",
+    "kpi": {
+      "new": "Contacte noi în {month}",
+      "vs": "față de {month}",
+      "leads": "Leaduri deschise",
+      "deals": "Dealuri în lucru",
+      "dealsValue": "în valoare de {amount}",
+      "late": "Sarcini restante",
+      "mine": "Contactele mele"
+    },
+    "needs": {
+      "title": "Au nevoie de tine",
+      "late": "Sarcini întârziate · {n}",
+      "lateLead": "Trebuiau făcute până azi.",
+      "leads": "Leaduri fără răspuns · {n}",
+      "leadsLead": "Au scris și nu le-a răspuns nimeni de peste 24 de ore.",
+      "stuck": "Dealuri blocate · {n}",
+      "stuckLead": "Nicio mișcare de 14 zile în aceeași etapă.",
+      "calmTitle": "Totul e la zi",
+      "calmBody": "Nicio sarcină întârziată, niciun lead fără răspuns, niciun deal blocat."
+    },
+    "due": {
+      "yesterday": "Trebuia ieri",
+      "date": "Trebuia {date}"
+    },
+    "ago": {
+      "hours": "acum {n, plural, one {# oră} few {# ore} other {# de ore}}",
+      "days": "acum {n, plural, one {# zi} few {# zile} other {# de zile}}"
+    },
+    "unassigned": "neatribuit",
+    "leadTitle": "{name}: {request}",
+    "stuckMeta": "„{stage}” de {days, plural, one {# zi} few {# zile} other {# de zile}}",
+    "src": {
+      "form": "Formular site",
+      "phone": "Telefon",
+      "email": "E-mail",
+      "referral": "Recomandare",
+      "event": "Eveniment",
+      "manual": "Adăugat manual",
+      "custom": "Altă sursă"
+    },
+    "act": {
+      "done": "Gata",
+      "open": "Deschide",
+      "reply": "Răspunde"
+    },
+    "today": {
+      "title": "Azi",
+      "item": "{kind}: {title}",
+      "none": "Nicio activitate cu oră azi."
+    },
+    "kind": {
+      "task": "Sarcină",
+      "call": "Telefon",
+      "meeting": "Întâlnire",
+      "email": "E-mail",
+      "reminder": "Reminder"
+    },
+    "growth": {
+      "label": "Recomandare"
+    },
+    "first": {
+      "title": "Încă nu ai contacte",
+      "body": "Adaugă primul contact sau importă-ți lista dintr-un fișier CSV. Leadurile și dealurile pornesc de la contacte.",
+      "add": "Adaugă un contact",
+      "import": "Importă din CSV",
+      "ebTitle": "Clienții din EasyBook apar aici singuri",
+      "ebBody": "Fiecare client care își face o programare în EasyBook devine contact în ClientDesk, marcat „EasyBook”. Nu se numără în limita de contacte."
+    },
+    "doneToast": "Am bifat sarcina",
+    "err": {
+      "failed": "Nu am putut bifa sarcina. Încearcă din nou."
+    },
+    "stage": {
+      "new_contact": "Contact nou",
+      "proposal_sent": "Ofertă trimisă",
+      "negotiation": "Negociere",
+      "other": "Etapă"
     }
   }
 }

@@ -1,0 +1,90 @@
+/* ClientDeskHome (S130): the classes of preview.html (x-body, x-stats, cd-grid, cd-side, cd-pad,
+   cx-rows, cx-col, cx-grow, cd-today, ss-toast), 1:1 */
+.body {
+  padding: 0 0 var(--space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+.body.m {
+  gap: var(--space-4);
+}
+.pad {
+  padding: 0 var(--space-4);
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.stats.m {
+  grid-template-columns: 1fr 1fr;
+  padding: 0 var(--space-4);
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: var(--space-6);
+  align-items: start;
+}
+.grid.t,
+.grid.m {
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.rows {
+  display: flex;
+  flex-direction: column;
+  border: var(--border-width) solid var(--line);
+  border-radius: var(--radius-md);
+  margin: 0;
+  padding: 0;
+}
+.rows > li {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--border-width) solid var(--line);
+  flex-wrap: wrap;
+}
+.rows > li:last-child {
+  border-bottom: 0;
+}
+.today > li {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+.grow {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.toast {
+  position: absolute;
+  right: var(--space-6);
+  bottom: var(--space-6);
+  width: var(--panel-width);
+  z-index: var(--z-toast);
+}
+.toast.m {
+  left: var(--space-4);
+  right: var(--space-4);
+  bottom: calc(var(--space-16) + var(--space-4));
+  width: auto;
+}
+/* In the application the toast stays in the window */
+.toastFixed {
+  position: fixed;
+}

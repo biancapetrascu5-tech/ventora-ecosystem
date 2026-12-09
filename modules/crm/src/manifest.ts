@@ -3,8 +3,9 @@ import type { ApplicationManifest } from '@ventora/contracts';
 /*
  * Lot CR.0 — the ClientDesk manifest (plans/CRM.md). The permissions are checked by authorize() in
  * every contract (T3 generated from here); the quota keys are synced into the commercial registry
- * at deploy (scripts/sync-commercial-registry.ts). The Growth placements and signals (§8.7) are
- * not declared: ApplicationManifest has no such fields yet (D-GRW-3); they come with Growth v1.
+ * at deploy (scripts/sync-commercial-registry.ts). CR-UI.1b: the Growth slot of the home page
+ * (ClientDeskHome, S130: the side column), synced at deploy (scripts/sync-growth-registry.ts);
+ * no Growth signals yet.
  *
  * D-CRM-15 = a: owner, admin and the application manager see everything; a member works on the
  * contacts, leads and deals assigned to them and the unassigned ones (filtered in the contracts,
@@ -56,6 +57,8 @@ export const manifest = {
       description: 'Sales pipelines',
     },
   ],
+  placements: [{ id: 'crm.home.aside', kind: 'card', critical: false, userInitiated: false }],
+  growthSignals: [],
 } as const satisfies ApplicationManifest;
 
 export type CrmPermission = (typeof manifest.permissions)[number]['name'];
