@@ -7,7 +7,7 @@ import {
   BookingLocationsView,
   BookingSettingsHeader,
   LocationDrawer,
-  SETTINGS_TABS_S150,
+  SETTINGS_TABS_APP,
   SettingsToast,
   WEEKDAYS,
   minToTime,
@@ -139,7 +139,7 @@ export function LocationsScreen({ initial }: { initial: LocationsPageData }) {
       <BookingSettingsHeader
         mode={mode}
         tab="locations"
-        tabs={SETTINGS_TABS_S150}
+        tabs={SETTINGS_TABS_APP}
         title={settings('tabs.locations')}
         description={null}
         onTabChange={(tab) => {

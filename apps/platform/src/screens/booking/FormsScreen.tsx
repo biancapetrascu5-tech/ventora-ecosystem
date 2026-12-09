@@ -8,7 +8,7 @@ import {
   BookingFormsView,
   BookingSettingsHeader,
   FormQuestionDrawer,
-  SETTINGS_TABS_S127,
+  SETTINGS_TABS_APP,
   SettingsToast,
   emptyQuestion,
   fromServerKind,
@@ -135,7 +135,7 @@ export function FormsScreen({ initial }: { initial: FormsPageData }) {
       <BookingSettingsHeader
         mode={mode}
         tab="online"
-        tabs={SETTINGS_TABS_S127}
+        tabs={SETTINGS_TABS_APP}
         description={null}
         onTabChange={(tab) => {
           if (tab !== 'online') router.push(`/booking/settings/${tab}`);

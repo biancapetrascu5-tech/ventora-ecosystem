@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { DialogTrigger } from '@ventora/ui';
 import {
   BookingSettingsHeader,
+  SETTINGS_TABS_APP,
   BookingTeamView,
   ExceptionDialog,
   SettingsToast,
@@ -263,6 +264,7 @@ export function TeamScreen({ initial }: { initial: TeamPageData }) {
     <>
       <BookingSettingsHeader
         mode={mode}
+        tabs={SETTINGS_TABS_APP}
         tab="team"
         description={t('lead')}
         onTabChange={(tab) => {

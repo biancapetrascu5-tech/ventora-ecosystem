@@ -1638,5 +1638,113 @@
     "removeBody": "Din {range} se pot face din nou rezervări, după programul obișnuit.",
     "closedDay": "Închis · {reason}",
     "calNote": "Nu se pot face programări în această zi."
+  },
+  "online": {
+    "lead": "Tot ce văd clienții pe pagina de rezervare, într-un singur loc.",
+    "st": {
+      "on": "Pornită",
+      "off": "Oprită",
+      "setup": "Neconfigurată"
+    },
+    "setup": {
+      "title": "Pagina de rezervare nu e gata încă",
+      "body": "Termină primii 3 pași din ghidul de configurare; după ei poți porni pagina.",
+      "action": "Deschide ghidul",
+      "done": "Făcut",
+      "todo": "De făcut",
+      "step": {
+        "business": "Datele afacerii și programul",
+        "services": "Serviciile",
+        "team": "Echipa și cine ce face"
+      }
+    },
+    "page": {
+      "title": "Pagina de rezervare",
+      "toggle": "Pagina e pornită",
+      "onHelp": "Clienții se programează singuri, oricând, din link sau din codul QR.",
+      "offHelp": "Oprită. Pagina le spune clienților să sune la salon, la {phone}.",
+      "setupHelp": "Se poate porni după primii 3 pași din ghid.",
+      "offNotice": "Rezervările online sunt oprite din {date}. Programările deja făcute rămân.",
+      "link": "Linkul paginii",
+      "copy": "Copiază linkul",
+      "copied": "Am copiat linkul.",
+      "preview": "Previzualizează",
+      "qr": "Descarcă codul QR",
+      "qrHelp": "Pentru recepție, oglindă sau cartea de vizită."
+    },
+    "svc": {
+      "title": "Ce servicii apar online",
+      "lead": "Clienții văd doar serviciile bifate. Ce nu face nimeni din echipă e ascuns singur.",
+      "count": "{n} din {total} servicii apar online",
+      "col": {
+        "service": "Serviciu",
+        "who": "Cine îl face",
+        "online": "Online"
+      },
+      "hidden": "Ascuns online",
+      "hiddenWhy": "Nu îl face nimeni din echipă",
+      "fix": "Alege cine îl face",
+      "off": "Doar la telefon",
+      "nobody": "Nimeni",
+      "all": "Toată echipa"
+    },
+    "dep": {
+      "title": "Avansul și garanția",
+      "lead": "Se plătesc online, prin Stripe, în contul salonului.",
+      "services": "La ce servicii",
+      "servicesV": "{n} servicii: {list}",
+      "amount": "Cât",
+      "amountV": "{percent} din preț",
+      "card": "Cardul salvat ca garanție",
+      "cardV": "La serviciile fără avans; nu se ia nimic la rezervare",
+      "fee": "Taxa de anulare târzie",
+      "feeV": "{amount}, după termenul de anulare gratuită",
+      "feeNever": "Taxa nu se ia niciodată automat: o ceri tu, din programare, după ce vezi ce s-a întâmplat.",
+      "edit": "Schimbă în Plăți și avans",
+      "noStripe": "Avansul și cardul ca garanție pornesc după ce conectezi Stripe."
+    },
+    "chg": {
+      "title": "Mutarea și anularea de către client",
+      "lead": "Din linkul din e-mailul de confirmare, fără cont.",
+      "until": "Până cu câte ore înainte",
+      "untilHelp": "Implicit 2 ore. După aceea, clientul vă sună.",
+      "hours": "ore",
+      "moves": "Mutări online",
+      "movesV": "O singură mutare pe programare; a doua, la telefon",
+      "free": "Anularea gratuită",
+      "freeV": "Cu cel puțin {hours} de ore înainte; termenul vine din Setări › General",
+      "err": "Pune un număr de ore între 1 și 72."
+    },
+    "q": {
+      "title": "Întrebări la rezervare",
+      "lead": "{n} întrebări active, la {m} servicii.",
+      "open": "Deschide întrebările"
+    },
+    "blk": {
+      "title": "Clienți blocați și „Risc ridicat”",
+      "blocked": "Clienții blocați nu pot rezerva online",
+      "blockedHelp": "Văd „Sunați la salon” și telefonul. Nu află că sunt blocați.",
+      "count": "{n} clienți blocați",
+      "list": "Vezi lista",
+      "risk": "Avans obligatoriu pentru „Risc ridicat”",
+      "riskHelp": "La orice serviciu, chiar dacă serviciul nu cere avans. Clientul nu vede nota.",
+      "riskOff": "Nota de comportament e oprită. O pornești din Setări › General."
+    },
+    "msg": {
+      "title": "Mesajul pentru client după rezervare",
+      "lead": "Apare pe ecranul de confirmare și în e-mailul de confirmare.",
+      "label": "Mesajul",
+      "help": "Opțional, cel mult 300 de caractere. Scrie-l cum vorbești cu clienții.",
+      "sample": "Vă așteptăm cu 5 minute mai devreme. Parcarea din curtea din spate e gratuită.",
+      "count": "{n} / 300",
+      "err": "Cel mult 300 de caractere."
+    },
+    "ro": {
+      "title": "Doar citire",
+      "body": "Setările le schimbă proprietarul sau un admin. Le vezi ca să știi ce văd clienții."
+    },
+    "saved": "Am salvat setările rezervărilor online.",
+    "saveErr": "Nu am putut salva setările. Nu s-a schimbat nimic.",
+    "forbidden": "Doar proprietarul și adminii pot schimba setările."
   }
 }
