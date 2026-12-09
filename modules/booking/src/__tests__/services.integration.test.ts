@@ -765,6 +765,9 @@ describe('B.1 — the role and the grants (§2.3)', () => {
       'client_note_removal',
       // B.10b: the days off
       'closure',
+      // B.22b: the deposit (its checkout and its settings)
+      'deposit_checkout',
+      'deposit_settings',
       // B.12: the salon's questions
       'form_question',
       // B.10b: the location's week

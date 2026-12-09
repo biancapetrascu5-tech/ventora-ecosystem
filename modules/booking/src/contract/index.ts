@@ -499,3 +499,27 @@ export {
 export type { ClosureFields, LocationScheduleParams, SetLocationScheduleParams } from './closures';
 export { CLOSURE_LIMITS } from '../server/closures';
 export type { Closure, LocationSchedule, LocationScheduleSaved } from '../server/closures';
+
+// Lot B.22b: the deposit at the online booking (settings, resuming the payment, webhook, job)
+export {
+  getDepositSettings,
+  setDepositSettings,
+  resumePublicDeposit,
+  handleDepositEvent,
+  runDepositExpiryJob,
+  DEPOSIT_LIMITS,
+  DEPOSIT_MINIMUM_MINOR,
+  depositAmount,
+} from './deposits';
+export type {
+  SetDepositSettingsParams,
+  DepositCurrency,
+  DepositExpiryReport,
+  DepositKind,
+  DepositPayment,
+  DepositRefund,
+  DepositRule,
+  DepositScope,
+  DepositSettings,
+  SettleOutcome,
+} from './deposits';

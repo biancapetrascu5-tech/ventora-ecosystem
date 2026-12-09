@@ -36,6 +36,12 @@ import {
 import { SLOT_LIMITS, getFreeSlotsInOrg, type FreeSlots } from './availability';
 import { isHighRisk } from './behavior';
 import { joinClassSession, readSession, SESSION_SELECT, type SessionRow } from './classes';
+import {
+  depositRuleFor,
+  expireDueDepositsInOrg,
+  startDepositCheckout,
+  type DepositPayment,
+} from './deposits';
 import { withBookingTx } from './db';
 import { locationFilter } from './locations';
 import { closedDaysAhead, maskEmail, todayHours, type TodayHours } from './public-contact';
@@ -322,6 +328,8 @@ export type PublicSlotQuery = {
 export async function getPublicFreeSlots(slug: unknown, q: PublicSlotQuery): Promise<FreeSlots> {
   const { ctx } = await place(slug);
   await requireOnline(ctx);
+  // B.22b: a time whose deposit was not paid in time is free again
+  await expireDueDepositsInOrg(ctx.organizationId);
   return getFreeSlotsInOrg(ctx, {
     serviceId: q.serviceId,
     staffMemberId: q.staffMemberId,
@@ -628,6 +636,8 @@ export async function startPublicBooking(
     locale: input.locale,
   } as ClientInput);
   const message = normalizeMessage(input.message);
+  // B.22b: a time whose deposit was not paid in time is free again
+  await expireDueDepositsInOrg(ctx.organizationId);
   const classSessionId =
     input.classSessionId === undefined || input.classSessionId === null
       ? null
@@ -823,8 +833,11 @@ function requireHoldId(value: unknown): string {
 export type PublicBookingResult = {
   appointmentId: string;
   number: number;
-  /** „confirmed” (automatic confirmation) or „unconfirmed” (sent to the salon). */
-  status: 'confirmed' | 'unconfirmed';
+  /**
+   * „confirmed” (automatic confirmation), „unconfirmed” (sent to the salon) or, B.22b,
+   * „awaiting_payment”: the deposit is asked (`payment`), the time held until payment.dueAt.
+   */
+  status: 'confirmed' | 'unconfirmed' | 'awaiting_payment';
   startsAt: Date;
   /**
    * B.11b: the client's link for moving or cancelling (/r/<slug>/m/<token>), shown once: only its
@@ -835,6 +848,8 @@ export type PublicBookingResult = {
   emailMasked: string;
   /** B.11d: the business's message after booking (Setări › Rezervări online), or null. */
   afterBookingMessage: string | null;
+  /** B.22b: the Payment Element on the salon's account, while „awaiting_payment”; else null. */
+  payment: DepositPayment | null;
 };
 
 export async function verifyPublicBooking(
@@ -906,8 +921,13 @@ export async function verifyPublicBooking(
   const clientId = client.id;
   const settings = await getBookingSettingsInOrg(ctx);
   const highRisk = await withBookingTx(ctx.organizationId, (c) => isHighRisk(c, clientId), true);
-  // D-B-6: „Risc ridicat” needs the deposit (B.22); until then the salon confirms it
+  // D-B-6: „Risc ridicat” without a deposit → the salon confirms it
   const confirmed = settings.confirmationMode === 'auto' && !highRisk;
+  // B.22b: the deposit, when the salon asks one for this service or client (not for a class seat:
+  // NEFĂCUT in B.22b); paid → „Confirmată” whatever the confirmation mode (founder, 02.12.2026)
+  const deposit = hold.class_session_id
+    ? null
+    : await depositRuleFor(ctx.organizationId, hold.service_id, highRisk);
 
   let appointment: Appointment;
   try {
@@ -929,6 +949,7 @@ export async function verifyPublicBooking(
           confirmed,
           teamNote: hold.message,
           ...(hold.location_id ? { locationId: hold.location_id } : {}),
+          deposit: deposit?.rule ?? null,
         });
   } catch (err) {
     if (
@@ -961,14 +982,26 @@ export async function verifyPublicBooking(
     await settle(c, holdId, 'confirmed', appointment.id);
     return issueManageToken(c, ctx.organizationId, appointment.id);
   });
+  // B.22b: the price of this member asked a deposit → the Checkout Session on the salon's account
+  const payment =
+    appointment.status === 'awaiting_payment' && deposit
+      ? await startDepositCheckout(ctx, {
+          appointmentId: appointment.id,
+          accountId: deposit.accountId,
+          slug: slug as string,
+          manageToken,
+          email: hold.client_email,
+        })
+      : null;
   return {
     appointmentId: appointment.id,
     number: appointment.number,
-    status: confirmed ? 'confirmed' : 'unconfirmed',
+    status: payment ? 'awaiting_payment' : confirmed ? 'confirmed' : 'unconfirmed',
     startsAt: appointment.startsAt,
     manageToken,
     emailMasked: maskEmail(hold.client_email ?? ''),
     afterBookingMessage: settings.afterBookingMessage,
+    payment,
   };
 }
 

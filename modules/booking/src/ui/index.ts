@@ -221,6 +221,14 @@ export {
 } from './client/BookingClientCardView';
 // Lot B.14c: the limits of „Când pleacă” (pure, the same numbers as the server)
 export { SEND_TIMING_LIMITS, THANKS_WHEN, type ThanksWhen } from '../server/send-timing';
+// B.22b: the deposit of a service (pure: „Avans {amount}”, the example of the percentage)
+export {
+  DEPOSIT_LIMITS,
+  DEPOSIT_MINIMUM_MINOR,
+  depositAmount,
+  type DepositCurrency,
+  type DepositRule,
+} from '../server/deposit-amount';
 // BookingMoney (B.21, S127; Decision 7, screen 5): „Plată” in the detail, „Încasează”, refunds
 export {
   MoneyBlock,

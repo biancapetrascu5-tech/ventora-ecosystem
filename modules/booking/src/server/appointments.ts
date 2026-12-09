@@ -26,6 +26,7 @@ import { staffDayIntervals, staffEligibility } from './staff';
 import { requireOpenAt, requireOpenDay } from './closures';
 import { isUuid, LIMITS } from './validation';
 import { SEND_TIMING_LIMITS, THANKS_WHEN, type ThanksWhen } from './send-timing';
+import { DEPOSIT_LIMITS, depositAmount, type DepositRule } from './deposit-amount';
 
 /*
  * Lot B.4a — the appointments and their 7 states (BOOKING.md §3 B.4; plan
@@ -1180,6 +1181,11 @@ export type CreateAppointmentInput = {
    * Conflict('staff_other_location').
    */
   locationId?: unknown;
+  /**
+   * B.22b: the deposit rule of the public page (never from the Hub): when the service asks one
+   * (depositAmount), the appointment is made „Așteaptă plata”, the time held 15 minutes.
+   */
+  deposit?: DepositRule | null;
 };
 
 export type ServiceForBooking = {
@@ -1230,6 +1236,8 @@ export type AppointmentInsert = {
    * resource of its own (the session holds the room).
    */
   classSession?: { id: string; seats: number } | null;
+  /** B.22b: the deposit rule (public page); the amount comes from the price the member applies. */
+  deposit?: DepositRule | null;
 };
 
 /**
@@ -1258,15 +1266,21 @@ export async function insertAppointmentRow(
     )
   ).rows[0]!.last_number;
 
+  // B.22b: a deposit asked → „Așteaptă plata”, the time held until payment_due_at
+  const deposit = v.deposit
+    ? depositAmount(v.deposit, v.price.priceMinor, v.service.currency)
+    : null;
+
   const { rows } = await db.query<AppointmentRow>(
     `INSERT INTO booking.appointment
        (id, organization_id, number, staff_member_id, service_id, client_id, starts_at, ends_at,
         duration_minutes, capacity, status, service_name, staff_display_name, client_name,
         price_kind, price_minor, price_max_minor, currency, team_note, source,
         created_by_user_id, location_id, visit_id, visit_step, visit_steps, break_after_minutes,
-        series_id, series_index, class_session_id)
+        series_id, series_index, class_session_id, deposit_minor, deposit_currency, payment_due_at)
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18,
-             $19, $22, $20, $21, $23, $24, $25, $26, $27, $28, $29)
+             $19, $22, $20, $21, $23, $24, $25, $26, $27, $28, $29, $30, $31,
+             CASE WHEN $30::int IS NULL THEN NULL ELSE now() + make_interval(mins => $32) END)
      ON CONFLICT (id) DO NOTHING
      RETURNING ${APPOINTMENT_COLUMNS}`,
     [
@@ -1280,7 +1294,7 @@ export async function insertAppointmentRow(
       v.endsAt,
       v.duration,
       v.classSession?.seats ?? v.service.capacity,
-      v.status,
+      deposit === null ? v.status : 'awaiting_payment',
       v.service.name,
       v.staffDisplayName,
       v.client.name,
@@ -1299,6 +1313,9 @@ export async function insertAppointmentRow(
       v.series?.id ?? null,
       v.series?.index ?? null,
       v.classSession?.id ?? null,
+      deposit,
+      deposit === null ? null : v.service.currency,
+      DEPOSIT_LIMITS.holdMinutes,
     ],
   );
   // B.3b: one unit of every resource, in the same transaction (the trigger checks it)
@@ -1342,6 +1359,8 @@ export async function createAppointmentInOrg(
     throw new InvalidInput('confirmed', 'invalid');
   }
   const status: AppointmentStatus = input.confirmed === false ? 'unconfirmed' : 'confirmed';
+  // B.22b: only the public page asks a deposit (the team's appointments never do)
+  const depositRule = isPublicContext(ctx) ? (input.deposit ?? null) : null;
   if (input.clientId === undefined && input.client === undefined) {
     throw new InvalidInput('clientId', 'required');
   }
@@ -1497,6 +1516,7 @@ export async function createAppointmentInOrg(
           teamNote,
           locationId,
           visit: null,
+          deposit: depositRule,
         });
 
       // „Oricine e liber”: the next member when the time was taken in the meantime (D-B5-4)

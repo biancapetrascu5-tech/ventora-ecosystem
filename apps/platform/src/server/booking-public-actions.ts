@@ -21,6 +21,7 @@ import {
   type PublicBookingPage,
 } from '@ventora/booking';
 import { localOf } from './booking-time';
+import { toDepositPaymentData, type DepositPaymentData } from './deposit-payment-data';
 import { reportActionError } from './report-error';
 
 /* Decision 7, screen 6 — the public pages of EasyBook, without a session (B.11a / B.11b):
@@ -191,7 +192,13 @@ export async function startPublicBookingAction(params: {
 }
 
 export type VerifyResult =
-  | { ok: true; status: 'confirmed' | 'unconfirmed'; manageToken: string }
+  | {
+      ok: true;
+      status: 'confirmed' | 'unconfirmed' | 'awaiting_payment';
+      manageToken: string;
+      /** B.22b: only with 'awaiting_payment'. */
+      payment: DepositPaymentData | null;
+    }
   | {
       ok: false;
       error: 'wrong' | 'expired' | 'tooMany' | 'invalid' | 'failed';
@@ -206,7 +213,12 @@ export async function verifyPublicBookingAction(params: {
 }): Promise<VerifyResult> {
   try {
     const r = await verifyPublicBooking(params);
-    return { ok: true, status: r.status, manageToken: r.manageToken };
+    return {
+      ok: true,
+      status: r.status,
+      manageToken: r.manageToken,
+      payment: r.payment ? toDepositPaymentData(r.payment) : null,
+    };
   } catch (err) {
     reportActionError('booking.public.verify', err, { quietIfExpected: true });
     const code = codeOf(err);
