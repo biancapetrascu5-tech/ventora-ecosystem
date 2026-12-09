@@ -74,10 +74,19 @@
 
 - `composite-fks.integration.test.ts`: `deposit_checkout.appointment_id` adăugată în `UNTRIED` (fixture-ul nu are avans online), ca la loturile B.13 și B.9d2. Cheia ei e compusă, verificată de testul de catalog.
 
+## Verificări 09.12 (după rebase pe `d76575d`, rulate pe vârful B.22d)
+
+| Comandă | Rezultat |
+|---|---|
+| `pnpm format:check`, `lint`, `typecheck`, `test`, `build`, `i18n:check` | verzi |
+| `pnpm test:integration -- --only booking,billing` | booking 51/51 fișiere, 520/520 teste; billing 85 trecute, 3 sărite; garda de drift verde |
+
 ## SHA-uri
 
-PR #231. Toate pushed pe `origin/feat/b22b-booking-deposit` (`git status -sb` fără „ahead”):
-- `041e856` [SQL de revizuit] feat(booking): B.22b — avansul la rezervarea online
-- `428150c` docs(booking): raportul B.22b — locația pe interval NEFĂCUT
-- `cc0dca4` test(booking): deposit_checkout.appointment_id în UNTRIED; raportul după integrare
+PR #231. Toate pushed pe `origin/feat/b22b-booking-deposit` (`git status -sb` fără „ahead”), după rebase pe `d76575d` (09.12):
+- `6d52508` [SQL de revizuit] feat(booking): B.22b — avansul la rezervarea online
+- `e77a5ef` docs(booking): raportul B.22b — locația pe interval NEFĂCUT
+- `e567cea` test(booking): deposit_checkout.appointment_id în UNTRIED; raportul după integrare
+- `a01b858` docs(booking): raportul B.22b — SHA-urile și PR #231
+- `a25a2ab` chore(booking): migrarea redenumită `20261208000001_booking_deposits` (după B.10b, `20261202000001`)
 - commit-ul acestei secțiuni (doar raportul)
