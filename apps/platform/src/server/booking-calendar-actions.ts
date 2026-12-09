@@ -8,14 +8,22 @@ import {
   getBusinessHours,
   getFreeSlots,
   listAppointments,
+  listClosures,
+  listLocationSchedules,
   listServices,
   listStaff,
   listTimeBlocks,
   type Appointment,
+  type BusinessDay,
   type TimeBlock,
 } from '@ventora/booking';
 import { getSession } from '@ventora/identity';
-import { getOrganizationTimeZone } from '@ventora/organizations';
+import {
+  getOrganization,
+  getOrganizationTimeZone,
+  listLocations,
+  resolveOrgContext,
+} from '@ventora/organizations';
 import { addDays, hhmm, instantsAround, localOf, weekdayOf } from './booking-time';
 import { reportActionError } from './report-error';
 
@@ -25,7 +33,28 @@ import { reportActionError } from './report-error';
    and „HH:MM” in the business's time zone (C.0) here, so the screen never depends on the browser's
    zone. The data reaches the screen without Date objects. */
 
-export type CalendarStaffData = { id: string; name: string; role: string };
+export type CalendarStaffData = {
+  id: string;
+  name: string;
+  role: string;
+  /** B.10: the member's location; null = every location. */
+  locationId: string | null;
+};
+/** BookingLocations S150 (screen 7, lot C): the calendar's location picker. */
+export type CalendarLocationData = {
+  id: string;
+  name: string;
+  address: string | null;
+  /** Its own week, or null while „La fel ca programul afacerii”. */
+  week: CalendarBusinessDay[] | null;
+};
+/** BookingClosures S150: the days off from today on (null location = the whole business). */
+export type CalendarClosureData = {
+  startsOn: string;
+  endsOn: string;
+  locationId: string | null;
+  reason: string | null;
+};
 export type CalendarAppointmentData = {
   id: string;
   staffId: string;
@@ -57,6 +86,11 @@ export type CalendarRangeData = {
 
 export type CalendarPageData = {
   staff: CalendarStaffData[];
+  /** Two or more: the picker in the header (one or none: no picker). */
+  locations: CalendarLocationData[];
+  /** „Salon Aurora · Centru” in the picker. */
+  businessName: string;
+  closures: CalendarClosureData[];
   business: CalendarBusinessDay[];
   services: CalendarServiceData[];
   timeZone: string;
@@ -155,6 +189,7 @@ export async function readCalendarPage(): Promise<CalendarPage> {
   const token = await sessionToken();
   if (!token) return { kind: 'signedOut' };
   let organizationId: string;
+  let userId: string;
   try {
     const ctx = await authorize({
       sessionToken: token,
@@ -162,6 +197,7 @@ export async function readCalendarPage(): Promise<CalendarPage> {
       permission: 'booking:read',
     });
     organizationId = ctx.organizationId;
+    userId = ctx.userId;
   } catch (err) {
     const code = codeOf(err);
     if (code === 'APP_NOT_ENABLED') return { kind: 'notEnabled' };
@@ -172,23 +208,48 @@ export async function readCalendarPage(): Promise<CalendarPage> {
   const timeZone = await getOrganizationTimeZone({ organizationId });
   const here = localOf(new Date(), timeZone);
   const monday = addDays(here.date, 1 - weekdayOf(here.date));
-  const [staff, business, services, week] = await Promise.all([
+  const [staff, business, services, week, locations, schedules, closures] = await Promise.all([
     listStaff({ sessionToken: token }),
     getBusinessHours({ sessionToken: token }),
     listServices({ sessionToken: token }),
     readRange(token, timeZone, daysOf(monday, addDays(monday, 6))),
+    listLocations({ organizationId }),
+    listLocationSchedules({ sessionToken: token }),
+    listClosures({ sessionToken: token, when: 'upcoming' }),
   ]);
+  const businessName =
+    locations.length > 1
+      ? (await getOrganization(await resolveOrgContext({ userId, organizationId }))).name
+      : '';
+  const weekOf = (days: BusinessDay[]): CalendarBusinessDay[] =>
+    days.map((d) => ({
+      weekday: d.weekday,
+      open:
+        d.isOpen && d.opensAtMin !== null && d.closesAtMin !== null
+          ? { from: hhmm(d.opensAtMin), to: hhmm(d.closesAtMin) }
+          : null,
+    }));
   return {
     kind: 'ok',
     data: {
-      staff: staff.members.map((m) => ({ id: m.id, name: m.displayName, role: m.role })),
-      business: business.map((d) => ({
-        weekday: d.weekday,
-        open:
-          d.isOpen && d.opensAtMin !== null && d.closesAtMin !== null
-            ? { from: hhmm(d.opensAtMin), to: hhmm(d.closesAtMin) }
-            : null,
+      staff: staff.members.map((m) => ({
+        id: m.id,
+        name: m.displayName,
+        role: m.role,
+        locationId: m.locationId,
       })),
+      locations: locations.map((l) => {
+        const own = schedules.find((x) => x.locationId === l.id && x.ownHours);
+        return { id: l.id, name: l.name, address: l.address, week: own ? weekOf(own.days) : null };
+      }),
+      businessName,
+      closures: closures.map((c) => ({
+        startsOn: c.startsOn,
+        endsOn: c.endsOn,
+        locationId: c.locationId,
+        reason: c.reason,
+      })),
+      business: weekOf(business),
       services: services.map((s) => ({
         id: s.id,
         name: s.name,

@@ -286,10 +286,11 @@ export type PublicLocation = {
   id: string;
   name: string;
   address: string | null;
+  /** „09:00–19:00”; null = „Închis azi” (its week or a day off, S150); absent: no line. */
   today?: string | null;
 };
 
-/** „Alegeți salonul” — pasul 1 din 5 (BookingLocations, frame 6). */
+/** „Alegeți salonul” — pasul 1 din 5 (BookingLocations, frames 6 and 12: „Azi: …” / „Închis azi”). */
 export function PublicLocationStep(
   p: PublicFrame & {
     locations: PublicLocation[];
@@ -317,9 +318,16 @@ export function PublicLocationStep(
             <Radio
               value={l.id}
               className={s.optRadio}
-              description={[l.address, l.today ? t('hours', { hours: l.today }) : null]
-                .filter(Boolean)
-                .join(' · ')}
+              description={
+                <span className={s.lhPub}>
+                  {l.address ? <span>{l.address}</span> : null}
+                  {l.today ? (
+                    <span>{t('hours', { hours: l.today })}</span>
+                  ) : l.today === null ? (
+                    <span className={s.lhClosed}>{t('closedToday')}</span>
+                  ) : null}
+                </span>
+              }
             >
               {`${p.business.name} · ${l.name}`}
             </Radio>

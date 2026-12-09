@@ -17,7 +17,12 @@ import {
   type Client,
 } from '@ventora/booking';
 import { getSession } from '@ventora/identity';
-import { getOrganizationTimeZone } from '@ventora/organizations';
+import {
+  getOrganization,
+  getOrganizationTimeZone,
+  listLocations,
+  resolveOrgContext,
+} from '@ventora/organizations';
 import { localOf } from './booking-time';
 import { reportActionError } from './report-error';
 
@@ -40,7 +45,15 @@ export type NewServiceData = {
   currency: 'RON' | 'EUR';
   staffIds: string[];
 };
-export type NewStaffData = { id: string; name: string; role: string };
+export type NewStaffData = {
+  id: string;
+  name: string;
+  role: string;
+  /** B.10: the member's location; null = every location. */
+  locationId: string | null;
+};
+/** BookingLocations S150 (screen 7, lot C): „Locație” first, with two or more. */
+export type NewLocationData = { id: string; name: string; address: string | null };
 export type NewTermsData = {
   staffId: string;
   serviceId: string;
@@ -65,6 +78,9 @@ export type NewPageData = {
   scope: 'all' | 'own';
   /** The member's own calendar entry, for 'own'. */
   myStaffId: string | null;
+  locations: NewLocationData[];
+  /** „Salon Aurora · Turnișor”. */
+  businessName: string;
 };
 
 export type NewPage =
@@ -105,17 +121,22 @@ export async function readNewPage(params: { clientId?: string }): Promise<NewPag
   const all =
     ctx.role !== 'support' && (await checkRolePermission(ctx.role, 'booking', 'booking:admin'));
   const timeZone = await getOrganizationTimeZone({ organizationId: ctx.organizationId });
-  const [services, categories, staff, terms, business, recent, card] = await Promise.all([
-    listServices({ sessionToken: token }),
-    listServiceCategories({ sessionToken: token }),
-    listStaff({ sessionToken: token }),
-    listStaffServiceTerms({ sessionToken: token }),
-    getBusinessHours({ sessionToken: token }),
-    searchClients({ sessionToken: token, limit: RECENT }),
-    params.clientId
-      ? getClientCard({ sessionToken: token, clientId: params.clientId }).catch(() => null)
-      : Promise.resolve(null),
-  ]);
+  const [services, categories, staff, terms, business, recent, card, locations, org] =
+    await Promise.all([
+      listServices({ sessionToken: token }),
+      listServiceCategories({ sessionToken: token }),
+      listStaff({ sessionToken: token }),
+      listStaffServiceTerms({ sessionToken: token }),
+      getBusinessHours({ sessionToken: token }),
+      searchClients({ sessionToken: token, limit: RECENT }),
+      params.clientId
+        ? getClientCard({ sessionToken: token, clientId: params.clientId }).catch(() => null)
+        : Promise.resolve(null),
+      listLocations({ organizationId: ctx.organizationId }),
+      resolveOrgContext({ userId: ctx.userId, organizationId: ctx.organizationId }).then(
+        getOrganization,
+      ),
+    ]);
   const order = new Map(categories.map((c, i) => [c.id, i]));
   const nameOf = new Map(categories.map((c) => [c.id, c.name]));
   const active = services
@@ -145,7 +166,12 @@ export async function readNewPage(params: { clientId?: string }): Promise<NewPag
         currency: s.currency,
         staffIds: s.doneBy.staffMemberIds,
       })),
-      staff: staff.members.map((m) => ({ id: m.id, name: m.displayName, role: m.role })),
+      staff: staff.members.map((m) => ({
+        id: m.id,
+        name: m.displayName,
+        role: m.role,
+        locationId: m.locationId,
+      })),
       terms: terms.map((x) => ({
         staffId: x.staffMemberId,
         serviceId: x.serviceId,
@@ -162,6 +188,8 @@ export async function readNewPage(params: { clientId?: string }): Promise<NewPag
       fromClient,
       scope: all ? 'all' : 'own',
       myStaffId: mine?.id ?? null,
+      locations: locations.map((l) => ({ id: l.id, name: l.name, address: l.address })),
+      businessName: org.name,
     },
   };
 }
@@ -174,6 +202,8 @@ export async function readNewSlots(params: {
   staffId: string;
   date: string;
   durationMinutes?: number;
+  /** B.10: the chosen location (a member of every location, „Oricine e liber”). */
+  locationId?: string;
 }): Promise<{ ok: true; slots: NewSlotData[] } | { ok: false }> {
   const token = await sessionToken();
   if (!token) return { ok: false };
@@ -185,6 +215,7 @@ export async function readNewSlots(params: {
       from: params.date,
       to: params.date,
       durationMinutes: params.durationMinutes,
+      ...(params.locationId ? { locationId: params.locationId } : {}),
     });
     const day = free.days.find((d) => d.date === params.date);
     return {
@@ -229,6 +260,8 @@ export type NewCreateInput = {
   clientId?: string;
   newClient?: { name: string; phone: string };
   note?: string;
+  /** B.10: the chosen location. */
+  locationId?: string;
 };
 
 /** A refusal the screen shows: a key of booking.new.err, or the overlap notice, or the limit. */
@@ -242,7 +275,8 @@ export type NewCreateError =
   | 'resource'
   | 'serviceArchived'
   | 'phoneTaken'
-  | 'limit';
+  | 'limit'
+  | 'closedDay';
 
 export type NewCreateResult = { ok: true; id: string } | { ok: false; error: NewCreateError };
 
@@ -263,6 +297,7 @@ export async function createNewAppointment(input: NewCreateInput): Promise<NewCr
         ? { client: { name: input.newClient.name.trim(), phone: phone ? phone : null } }
         : { clientId: input.clientId }),
       teamNote: input.note?.trim() ? input.note.trim() : null,
+      ...(input.locationId ? { locationId: input.locationId } : {}),
     });
     return { ok: true, id: saved.id };
   } catch (err) {
@@ -279,6 +314,8 @@ function errorOf(err: unknown, any: boolean): NewCreateError {
   switch (reasonOf(err)) {
     case 'appointment_overlap':
       return any ? 'anyTaken' : 'overlap';
+    case 'closed_day':
+      return 'closedDay';
     case 'staff_unavailable':
     case 'staff_member_removed':
       return 'staffUnavailable';

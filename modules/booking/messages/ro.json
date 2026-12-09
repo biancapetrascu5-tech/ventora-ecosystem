@@ -25,7 +25,8 @@
       "online": "Rezervări online",
       "messages": "Mesaje",
       "payments": "Plăți și avans",
-      "promo": "Promoții"
+      "promo": "Promoții",
+      "locations": "Locații"
     }
   },
   "services": {
@@ -592,7 +593,8 @@
       "who": "Cu cine",
       "when": "Când",
       "price": "Preț",
-      "none": "—"
+      "none": "—",
+      "where": "Unde"
     },
     "book": "Programează",
     "bookAt": "Programează · {time}",
@@ -620,7 +622,8 @@
       "serviceArchived": "Serviciul a fost arhivat între timp.",
       "phoneTaken": "Există deja un client cu acest telefon. Caută-l în listă.",
       "limit": "Ai atins limita de programări a lunii.",
-      "anyTaken": "Nu mai e nimeni liber la ora aleasă. Alege altă oră."
+      "anyTaken": "Nu mai e nimeni liber la ora aleasă. Alege altă oră.",
+      "closedDay": "Nu se pot face programări în această zi."
     },
     "overlap": {
       "title": "{name} are deja o programare la {time}",
@@ -1304,7 +1307,10 @@
       "errCount": "Ați adăugat deja 5 poze la această programare. Ștergeți una ca să adăugați alta.",
       "retry": "Încearcă din nou",
       "privacy": "Poza o vede doar salonul și se șterge la 30 de zile după programare."
-    }
+    },
+    "closedTitle": "Închis în această zi",
+    "closedBody": "{reason}. Alegeți altă zi.",
+    "closedBodyNoReason": "Alegeți altă zi."
   },
   "manage": {
     "title": "Programarea dumneavoastră",
@@ -1407,8 +1413,59 @@
   "locations": {
     "pub": {
       "title": "Alegeți salonul",
-      "hours": "Azi: {hours}"
-    }
+      "hours": "Azi: {hours}",
+      "closedToday": "Închis azi"
+    },
+    "label": "Locație",
+    "all": "Toate locațiile",
+    "title": "Locații",
+    "lead": "Fiecare locație are adresa, programul și echipa ei. Clienții aleg locația pe pagina de rezervare.",
+    "add": "Locație nouă",
+    "col": {
+      "name": "Locație",
+      "address": "Adresa",
+      "hours": "Program",
+      "team": "Echipa"
+    },
+    "team": {
+      "one": "1 membru",
+      "few": "{n} membri",
+      "many": "{n} de membri"
+    },
+    "editTitle": "Editează locația",
+    "name": "Numele locației",
+    "nameHelp": "Așa o văd clienții. De exemplu: Centru, Turnișor.",
+    "address": "Adresa",
+    "phone": "Telefonul locației",
+    "hours": "Programul locației",
+    "members": "Cine lucrează aici",
+    "membersHelp": "Un membru poate lucra în mai multe locații, în zile diferite. Zilele le alegi în Programul echipei.",
+    "days": "{days} aici",
+    "memberOther": "{days} la {location}",
+    "pickerNote": "Membrii din calendar sunt cei care lucrează azi în {location}.",
+    "newNote": "Lista de membri și orele libere sunt cele din {location}.",
+    "sched": {
+      "where": "Unde"
+    },
+    "twoPlaces": "Același membru nu poate fi în două locații în aceeași zi la aceeași oră.",
+    "phoneHelp": "Cu prefixul țării. Fără el, pe pagina publică apare telefonul afacerii.",
+    "phonePh": "+40 7xx xxx xxx",
+    "phoneErr": "Scrie numărul cu prefixul țării, de exemplu +40 722 123 456.",
+    "sameHours": "La fel ca programul afacerii",
+    "sameHoursHelp": "Programul afacerii îl schimbi în Setări › General. Oprește ca să dai locației alt program.",
+    "ownHours": "Program propriu",
+    "bizHours": "Programul afacerii",
+    "hoursErr": "Ora de închidere trebuie să fie după ora de deschidere.",
+    "closed": "Închis",
+    "save": "Salvează",
+    "nameErr": "Scrie numele locației.",
+    "addressErr": "Scrie adresa locației.",
+    "saveErr": {
+      "failed": "Nu am putut salva locația. Nimic nu s-a schimbat.",
+      "limit": "Ai atins numărul de locații din abonament.",
+      "forbidden": "Doar proprietarul și adminii pot schimba locațiile."
+    },
+    "saved": "Locația a fost salvată"
   },
   "forms": {
     "pub": {
@@ -1540,5 +1597,46 @@
     },
     "retry": "Încearcă din nou",
     "open": "Deschide fișa"
+  },
+  "closures": {
+    "title": "Zile libere",
+    "lead": "Sărbători, concedii sau zile în care afacerea sau o locație e închisă. În aceste zile nu se pot face rezervări, nici online, nici din calendar.",
+    "add": "Adaugă zile libere",
+    "upcoming": "Următoarele",
+    "past": "Trecute",
+    "col": {
+      "when": "Perioada",
+      "where": "Unde",
+      "reason": "Motiv"
+    },
+    "whereAll": "Toată afacerea",
+    "daysOne": "1 zi",
+    "daysFew": "{n} zile",
+    "daysMany": "{n} de zile",
+    "newTitle": "Zile libere noi",
+    "editTitle": "Editează zilele libere",
+    "from": "De la",
+    "to": "Până la (inclusiv)",
+    "toHelp": "Pentru o singură zi, alege aceeași dată.",
+    "where": "Unde",
+    "reason": "Motivul",
+    "reasonPh": "De exemplu: Crăciun, Concediu de vară",
+    "reasonHelp": "Opțional, cel mult 60 de caractere. Clienții văd „Închis” și motivul, dacă îl scrii.",
+    "save": "Salvează",
+    "remove": "Șterge",
+    "conflictTitle": "Ai {n} programări în aceste zile",
+    "conflictBody": "Nu se anulează singure. Mută-le sau anulează-le, iar clienții primesc mesajul obișnuit.",
+    "conflictOpen": "Vezi programările",
+    "errOrder": "Data de sfârșit trebuie să fie aceeași zi sau după data de început.",
+    "errOverlap": "Se suprapune cu „{reason}” ({range}). Schimbă perioada sau editează-l pe cel existent.",
+    "emptyTitle": "Nicio zi liberă",
+    "emptyBody": "Adaugă din timp sărbătorile și concediile, ca nimeni să nu poată rezerva atunci.",
+    "errorTitle": "Nu am putut salva zilele libere",
+    "errorBody": "Nimic nu s-a schimbat. Încearcă din nou peste câteva secunde.",
+    "saved": "Zilele libere au fost salvate",
+    "removeTitle": "Ștergi zilele libere „{reason}”?",
+    "removeBody": "Din {range} se pot face din nou rezervări, după programul obișnuit.",
+    "closedDay": "Închis · {reason}",
+    "calNote": "Nu se pot face programări în această zi."
   }
 }

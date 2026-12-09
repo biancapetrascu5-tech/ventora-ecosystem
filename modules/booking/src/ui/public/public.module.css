@@ -364,3 +364,13 @@
 .stretch {
   align-self: stretch;
 }
+
+/* BookingLocations S150, frame 12: the address, then „Azi: …” or „Închis azi” */
+.lhPub {
+  display: flex;
+  flex-direction: column;
+}
+.lhClosed {
+  color: var(--ink);
+  font-weight: 600;
+}

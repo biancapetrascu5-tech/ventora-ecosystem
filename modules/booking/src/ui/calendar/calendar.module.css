@@ -27,3 +27,11 @@
 .notice {
   margin-bottom: var(--space-3);
 }
+
+/* BookingLocations S150, frames 1–2: the location's Select in the page header (260 / 200 px) */
+.locpick {
+  width: 260px;
+}
+.locpickM {
+  width: 200px;
+}

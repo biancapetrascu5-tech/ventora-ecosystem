@@ -213,8 +213,11 @@ export function PublicTimeStep(
   p: PublicFrame & {
     summary: [string, string][];
     picker: Omit<Parameters<typeof PublicDayPicker>[0], 'mode'>;
-    /** 'slots': the free times; 'noday': none that day; 'none': nothing online in 30 days. */
-    state: 'slots' | 'noday' | 'none';
+    /**
+     * 'slots': the free times; 'noday': none that day; 'none': nothing online in 30 days;
+     * 'closed': a day off of the business or of the location (BookingClosures S150, frames 10–11).
+     */
+    state: 'slots' | 'noday' | 'none' | 'closed';
     slots: SlotItem[];
     time: string | null;
     onTime?: (time: string) => void;
@@ -228,6 +231,8 @@ export function PublicTimeStep(
     };
     /** 'none': the service and the salon's phone. */
     none?: { service: string; phone: string; onCall?: () => void };
+    /** 'closed': the reason (if written) and the next free day („2 dec.”). */
+    closed?: { reason: string | null; nextShort: string | null; onNext?: () => void };
     /** B.9d2: a class shows its sessions (PublicSessions) instead of the free times. */
     sessions?: ReactNode;
     /** With `sessions`: a session is chosen. */
@@ -245,9 +250,11 @@ export function PublicTimeStep(
       {...shell(p)}
       step={p.steps ?? { n: 3, total: 4 }}
       title={t('s.time')}
-      aside={<PublicSummary rows={p.summary} policy={t('policy')} />}
+      aside={
+        p.summary.length > 0 ? <PublicSummary rows={p.summary} policy={t('policy')} /> : undefined
+      }
     >
-      {mob && <PublicSummary rows={p.summary} compact />}
+      {mob && p.summary.length > 0 && <PublicSummary rows={p.summary} compact />}
       {p.state !== 'none' && <PublicDayPicker mode={p.mode} {...p.picker} />}
       {p.state === 'noday' && p.noDay ? (
         <EmptyState
@@ -264,6 +271,22 @@ export function PublicTimeStep(
                 {t('noSlotsAnyone')}
               </Button>
             </>
+          }
+        />
+      ) : p.state === 'closed' && p.closed ? (
+        <EmptyState
+          size="sm"
+          icon="calendar-off"
+          title={t('closedTitle')}
+          description={
+            p.closed.reason ? t('closedBody', { reason: p.closed.reason }) : t('closedBodyNoReason')
+          }
+          actions={
+            p.closed.nextShort ? (
+              <Button variant="primary" icon="calendar" onPress={p.closed.onNext}>
+                {t('noSlotsNext', { date: p.closed.nextShort })}
+              </Button>
+            ) : undefined
           }
         />
       ) : p.state === 'none' && p.none ? (
@@ -290,7 +313,7 @@ export function PublicTimeStep(
           label={t('free')}
         />
       )}
-      {p.state !== 'none' && (
+      {p.state !== 'none' && p.state !== 'closed' && (
         <PublicActions mode={p.mode}>
           <Button variant="quiet" icon="arrow-left" onPress={p.onBack}>
             {t('back')}
