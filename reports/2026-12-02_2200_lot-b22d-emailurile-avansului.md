@@ -58,10 +58,11 @@
 | `pnpm guards:verify` | verde |
 | `pnpm brand:check` | verde |
 | `pnpm build` | verde |
-| `pnpm test:integration -- --only billing` (08.12, după rebase pe `main` `e4b76a1`) | verde: 85 passed, 3 skipped |
-| `pnpm test:integration -- --only booking` (08.12) | 511 passed, 9 failed. Cele 9 pică la fel pe `main` (CI-ul de la #233): date fixe în decembrie 2026, acum în trecut (availability, classes, packages, series, visits). Testele B.22b/c/d trec toate. Fără push până la decizia fondatoarei |
+| `pnpm test:integration -- --only booking,billing` (09.12, după rebase pe `main` `d76575d`, cu reparația datelor #234) | verde: booking 51/51 fișiere, 520/520 teste; billing 85 trecute, 3 sărite; garda de drift verde |
 | `notifications` (02.12) | 12/12 |
 
 ## SHA-uri
 
-De completat la push.
+PR „[SQL de revizuit] B.22d” (bază `feat/b22c-booking-fees-refunds`, #232). Pushed pe `origin/feat/b22d-booking-deposit-emails` (`git status -sb` fără „ahead”):
+- `b8421d0` [SQL de revizuit] feat(booking): B.22d — e-mailurile avansului; migrarea `20261208000003_booking_deposit_emails`
+- commit-ul acestei secțiuni (doar raportul)
