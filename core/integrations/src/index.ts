@@ -21,4 +21,4 @@ export {
 } from './jobs/inngest';
 export { outboxDispatchJob, OUTBOX_DISPATCH_JOB_ID, OUTBOX_WRITTEN_EVENT } from './jobs/outbox-job';
 export type { OutboxDispatchResult } from './jobs/outbox-job';
-export { wakeDispatcherOnOutboxWrite } from './jobs/outbox-wake';
+export { outboxWakeEnabled, wakeDispatcherOnOutboxWrite } from './jobs/outbox-wake';

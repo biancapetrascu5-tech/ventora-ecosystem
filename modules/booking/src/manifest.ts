@@ -54,6 +54,11 @@ export const manifest = {
       description: 'Phones connected for SMS (D-SMS-4)',
     },
   ],
+  // Lot B.35 (D5-18 = a, GROWTH_ENGINE §2.2): the slot of the BookingToday column, read by
+  // booking-today-actions.ts for the owner and the admins. Synced into growth.placement at deploy
+  // (scripts/sync-growth-registry.ts); not declared, the recommendation on „Azi” never showed.
+  placements: [{ id: 'booking.today.aside', kind: 'card', critical: false, userInitiated: false }],
+  growthSignals: [],
 } as const satisfies ApplicationManifest;
 
 export type BookingPermission = (typeof manifest.permissions)[number]['name'];

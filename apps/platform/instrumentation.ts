@@ -19,8 +19,12 @@ export async function register() {
     }
     // Lotul Inngest (13.11): o scriere în outbox trezește dispecerul (evenimentul
     // platform/outbox.written); fără serviciul de evenimente, cron-ul de siguranță livrează.
-    const { createJobsClient, wakeDispatcherOnOutboxWrite } = await import('@ventora/integrations');
-    const client = createJobsClient();
-    wakeDispatcherOnOutboxWrite((event) => client.send(event));
+    // Pe un preview Vercel fără INNGEST_ENV nu se trimite (Inngest: „Branch environment does not exist”).
+    const { createJobsClient, outboxWakeEnabled, wakeDispatcherOnOutboxWrite } =
+      await import('@ventora/integrations');
+    if (outboxWakeEnabled()) {
+      const client = createJobsClient();
+      wakeDispatcherOnOutboxWrite((event) => client.send(event));
+    }
   }
 }

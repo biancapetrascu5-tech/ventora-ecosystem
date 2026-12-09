@@ -59,21 +59,36 @@ export function targetOf(row: Record<string, unknown>): GrowthOfferTarget {
   }
 }
 
+/** One connection runs one query at a time: the queries go one after another, not in a Promise.all
+ *  (pg warns „client.query() when the client is already executing a query”, seen on /booking/today). */
+async function inOrder<T extends readonly (() => Promise<unknown>)[] | []>(
+  steps: T,
+): Promise<{ -readonly [K in keyof T]: Awaited<ReturnType<T[K]>> }> {
+  const out: unknown[] = [];
+  for (const step of steps) out.push(await step());
+  return out as { -readonly [K in keyof T]: Awaited<ReturnType<T[K]>> };
+}
+
 async function readCatalog(client: PoolClient): Promise<CatalogSnapshot> {
-  const [control, placements, offers, texts, campaigns, slots] = await Promise.all([
-    client.query(`SELECT paused, daily_per_user, weekly_per_user, dismiss_cooldown_days
+  const [control, placements, offers, texts, campaigns, slots] = await inOrder([
+    () =>
+      client.query(`SELECT paused, daily_per_user, weekly_per_user, dismiss_cooldown_days
                     FROM growth.control WHERE id = 1`),
-    client.query(`SELECT id, user_initiated, stopped, retired_at IS NOT NULL AS retired
+    () =>
+      client.query(`SELECT id, user_initiated, stopped, retired_at IS NOT NULL AS retired
                     FROM growth.placement`),
-    client.query(`SELECT id, type, application_id, plan_version_id, addon_code, feature_key,
+    () =>
+      client.query(`SELECT id, type, application_id, plan_version_id, addon_code, feature_key,
                          trial_days
                     FROM growth.offer WHERE status = 'published'`),
-    client.query(`SELECT offer_id, locale, title, body FROM growth.offer_text
+    () =>
+      client.query(`SELECT offer_id, locale, title, body FROM growth.offer_text
                    WHERE status = 'approved'`),
-    client.query(`SELECT id, offer_id, mode, signal_type, signal_version, starts_at, ends_at, rule,
+    () =>
+      client.query(`SELECT id, offer_id, mode, signal_type, signal_version, starts_at, ends_at, rule,
                          audience_role, priority, max_impressions_per_user
                     FROM growth.campaign WHERE status = 'active'`),
-    client.query(`SELECT campaign_id, slot_id FROM growth.campaign_slot`),
+    () => client.query(`SELECT campaign_id, slot_id FROM growth.campaign_slot`),
   ]);
   const c = control.rows[0];
   const offerMap = new Map<string, CatalogOffer>();
@@ -132,31 +147,36 @@ async function readPersonState(
   campaignIds: string[],
   now: Date,
 ): Promise<PersonState> {
-  const [day, week, suppressed, perCampaign, signals] = await Promise.all([
-    client.query(`SELECT growth.proactive_impressions_since($1, $2) AS n`, [
-      userId,
-      new Date(now.getTime() - DAY_MS),
-    ]),
-    client.query(`SELECT growth.proactive_impressions_since($1, $2) AS n`, [
-      userId,
-      new Date(now.getTime() - 7 * DAY_MS),
-    ]),
-    client.query(`SELECT offer_id FROM growth.suppression WHERE user_id = $1 AND until > $2`, [
-      userId,
-      now,
-    ]),
-    client.query(
-      `SELECT campaign_id, count(*)::int AS n, max(shown_at) AS last
+  const [day, week, suppressed, perCampaign, signals] = await inOrder([
+    () =>
+      client.query(`SELECT growth.proactive_impressions_since($1, $2) AS n`, [
+        userId,
+        new Date(now.getTime() - DAY_MS),
+      ]),
+    () =>
+      client.query(`SELECT growth.proactive_impressions_since($1, $2) AS n`, [
+        userId,
+        new Date(now.getTime() - 7 * DAY_MS),
+      ]),
+    () =>
+      client.query(`SELECT offer_id FROM growth.suppression WHERE user_id = $1 AND until > $2`, [
+        userId,
+        now,
+      ]),
+    () =>
+      client.query(
+        `SELECT campaign_id, count(*)::int AS n, max(shown_at) AS last
          FROM growth.impression WHERE user_id = $1 AND campaign_id = ANY($2::uuid[])
         GROUP BY campaign_id`,
-      [userId, campaignIds],
-    ),
-    client.query(
-      `SELECT DISTINCT event_type, event_version, (user_id IS NOT NULL) AS by_user
+        [userId, campaignIds],
+      ),
+    () =>
+      client.query(
+        `SELECT DISTINCT event_type, event_version, (user_id IS NOT NULL) AS by_user
          FROM growth.signal_hit
         WHERE expires_at > $2 AND (user_id IS NULL OR user_id = $1)`,
-      [userId, now],
-    ),
+        [userId, now],
+      ),
   ]);
   return {
     proactiveLastDay: day.rows[0].n,
