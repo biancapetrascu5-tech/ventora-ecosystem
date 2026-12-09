@@ -13,11 +13,11 @@
 
 ## NEFĂCUT
 
-- **`booking.limit.dialog`** (din `BOOKING.md` §B.35): nu-l declar. Niciun cod nu îl citește, iar dialogul de limită folosește `hub.limit.dialog`. Un slot declarat fără cititor ar apărea în Founder ca slot gol. NECESITĂ DECIZIE dacă îl vrem acum.
+- **`booking.limit.dialog`** (din `BOOKING.md` §B.35): nu-l declar. Niciun cod nu îl citește, iar dialogul de limită folosește `hub.limit.dialog`. Un slot declarat fără cititor ar apărea în Founder ca slot gol. **Decizia fondatoarei (09.12): nu se declară.**
 
 ## DE VALIDAT TEHNIC
 
-- **Din ce mediu vine 404-ul.** Din cod reiese că vine de pe preview-uri. Dacă staging rulează ca preview Vercel și are un mediu de ramură Inngest, setăm `INNGEST_ENV` acolo ca să rămână trezirea; fără el, pe staging livrează doar cron-ul (rar, `JOBS_SCHEDULE=quiet`).
+- **Preview (decizia fondatoarei, 09.12):** pe preview rămâne doar cron-ul, fără `INNGEST_ENV`.
 - **Slotul pe staging/producție:** apare după următoarea rulare a `sync-growth-registry` la deploy (scrie rândul în `growth.placement`). Apoi, din Founder, o campanie trebuie legată de slot.
 
 ## Verificări
@@ -25,9 +25,11 @@
 | Comandă | Rezultat |
 | --- | --- |
 | `pnpm format:check`, `lint`, `typecheck`, `test`, `i18n:check`, `guards:verify` | verzi |
-| `pnpm build` | de rulat, la rândul meu la Docker |
-| `pnpm test:integration -- --only growth,integrations,booking` | de rulat, la rândul meu la Docker (atinge `core/` și `modules/`) |
+| `pnpm build` | verde |
+| `pnpm test:integration -- --only growth,integrations,booking` | exit 0: integrations 2/2 fișiere, 14 teste; booking 49/49, 492 teste; growth 7/7, 65 teste; garda de drift verde |
 
 ## SHA-uri
 
-De completat la push.
+Pushed pe `origin/fix/booking-today-small` (`git status -sb` fără „ahead”):
+- `02db6b7` fix(booking): /booking/today — interogările Growth una după alta, trezirea outbox-ului pe preview, slotul `booking.today.aside`
+- commit-ul acestei secțiuni (doar raportul)
