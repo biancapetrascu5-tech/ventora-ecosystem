@@ -204,7 +204,11 @@ export {
   type WhenOption,
 } from './messages/MessageEditorDrawer';
 export { EmailPreview, type EmailPreviewData } from './messages/EmailPreview';
-export { SETTINGS_TABS_S127, SETTINGS_TABS_S150 } from './services/BookingSettingsHeader';
+export {
+  SETTINGS_TABS_APP,
+  SETTINGS_TABS_S127,
+  SETTINGS_TABS_S150,
+} from './services/BookingSettingsHeader';
 export {
   TEMPLATE_LIMITS,
   TEMPLATE_VARS,

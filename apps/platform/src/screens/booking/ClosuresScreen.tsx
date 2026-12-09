@@ -9,7 +9,7 @@ import {
   BookingSettingsHeader,
   ClosureDialog,
   RemoveClosureDialog,
-  SETTINGS_TABS_S150,
+  SETTINGS_TABS_APP,
   SettingsToast,
   type ClosureForm,
   type ClosureFormError,
@@ -121,7 +121,7 @@ export function ClosuresScreen({ initial }: { initial: ClosuresPageData }) {
       <BookingSettingsHeader
         mode={mode}
         tab="general"
-        tabs={SETTINGS_TABS_S150}
+        tabs={SETTINGS_TABS_APP}
         title={settings('tabs.general')}
         description={null}
         onTabChange={(next) => {

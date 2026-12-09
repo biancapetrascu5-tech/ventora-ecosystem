@@ -67,7 +67,7 @@ export type BookingOnlineSettingsViewProps = {
   onToggle?: (on: boolean) => void;
   onCopy?: () => void;
   onPreview?: () => void;
-  /** „Descarcă codul QR” (needs a QR encoder; absent → not drawn). */
+  /** „Descarcă codul QR” (absent → not drawn; the page saves an SVG, online-qr.ts). */
   onQr?: () => void;
   services: OnlineServiceRow[];
   onServiceToggle?: (id: string, on: boolean) => void;

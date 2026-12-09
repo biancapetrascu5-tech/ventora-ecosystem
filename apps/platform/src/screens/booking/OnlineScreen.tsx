@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import {
   BookingOnlineSettingsView,
   BookingSettingsHeader,
-  SETTINGS_TABS_S127,
+  SETTINGS_TABS_APP,
   SettingsToast,
 } from '@ventora/booking/ui';
 import {
@@ -23,14 +23,15 @@ import {
   type OnlineErrors,
   type OnlineForm,
 } from './online-format';
+import { downloadQr } from './online-qr';
 import { useMode } from './useMode';
 
 /* Decision 7, screen 8 — EasyBook · Setări › „Rezervări online” (BookingOnlineSettings, S146): the
    state and the actions of the page. The view is in modules/booking/src/ui (the same component as
    the gallery). A member without booking:settings sees it read only (frame 4).
-   Not drawn here, for lack of data or of a package (the gallery draws them; the report lists them):
-   the setup state (the S140 guide is not built), „Descarcă codul QR” (no QR encoder in the repo),
-   the deposit rows and „Avans obligatoriu pentru «Risc ridicat»” (B.22b). */
+   „Descarcă codul QR” saves the link as an SVG, with the repo's encoder (online-qr.ts).
+   Not drawn here, for lack of data (the gallery draws them; the report lists them): the setup
+   state (the S140 guide is not built), the deposit rows and „Avans obligatoriu pentru «Risc ridicat»” (B.22b). */
 
 const formOf = (d: OnlinePageData): OnlineForm => ({
   enabled: d.enabled,
@@ -102,7 +103,7 @@ export function OnlineScreen({ initial }: { initial: OnlinePageData }) {
       <BookingSettingsHeader
         mode={mode}
         tab="online"
-        tabs={SETTINGS_TABS_S127}
+        tabs={SETTINGS_TABS_APP}
         description={t('lead')}
         onTabChange={(tab) => {
           if (tab !== 'online') router.push(`/booking/settings/${tab}`);
@@ -123,6 +124,7 @@ export function OnlineScreen({ initial }: { initial: OnlinePageData }) {
           );
         }}
         onPreview={() => window.open(url, '_blank', 'noopener')}
+        onQr={() => downloadQr(url, data.slug)}
         services={data.services.map((x) => ({
           id: x.id,
           name: x.name,

@@ -9,7 +9,7 @@ import {
   EmailPreview,
   MessageEditorDrawer,
   SEND_TIMING_LIMITS,
-  SETTINGS_TABS_S127,
+  SETTINGS_TABS_APP,
   SettingsToast,
   TEMPLATE_LIMITS,
   TEMPLATE_VARS,
@@ -283,7 +283,7 @@ export function MessagesScreen({ initial }: { initial: MessagesPageData }) {
       <BookingSettingsHeader
         mode={mode}
         tab="messages"
-        tabs={SETTINGS_TABS_S127}
+        tabs={SETTINGS_TABS_APP}
         description={t('lead')}
         onTabChange={(tab) => {
           if (tab !== 'messages') router.push(`/booking/settings/${tab}`);

@@ -38,6 +38,22 @@ export const SETTINGS_TABS_S127 = [
  * „Locații”, „Servicii”, „Echipa”; the page title is the tab's („Locații”, „General”).
  */
 export const SETTINGS_TABS_S150 = ['general', 'locations', 'services', 'team'] as const;
+/**
+ * The founder's decision (08.12.2026, varianta a): one set of tabs on every Setări page of the
+ * application — the S150 order, then the other S127 tabs. Not drawn yet (desen cerut); the
+ * galleries keep the tabs of their designs.
+ */
+export const SETTINGS_TABS_APP = [
+  'general',
+  'locations',
+  'services',
+  'team',
+  'resources',
+  'messages',
+  'online',
+  'payments',
+  'promo',
+] as const;
 export type SettingsTab =
   | (typeof SETTINGS_TABS)[number]
   | (typeof SETTINGS_TABS_S127)[number]

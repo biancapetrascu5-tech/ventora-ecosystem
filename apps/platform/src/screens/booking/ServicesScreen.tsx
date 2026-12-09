@@ -8,6 +8,7 @@ import {
   ArchiveServiceDialog,
   BookingServicesView,
   BookingSettingsHeader,
+  SETTINGS_TABS_APP,
   CategoryBlockedDialog,
   CategoryDialog,
   CategoryOrderDialog,
@@ -409,6 +410,7 @@ export function ServicesScreen({
     <>
       <BookingSettingsHeader
         mode={mode}
+        tabs={SETTINGS_TABS_APP}
         onTabChange={(tab) => {
           if (tab !== 'services') router.push(`/booking/settings/${tab}`);
         }}
