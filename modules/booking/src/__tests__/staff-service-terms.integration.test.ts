@@ -15,6 +15,7 @@ import {
   setStaffServices,
 } from '../contract/index.js';
 import { closeBookingPool } from '../server/db.js';
+import { grid } from './support/when.js';
 
 /*
  * Lot B.2c on a real Postgres (BOOKING.md §3 B.2c): a member's own duration and price for a
@@ -170,10 +171,11 @@ const WEEK_9_18 = [1, 2, 3, 4, 5, 6, 7].map((weekday) =>
     ? { weekday, isOpen: true, opensAtMin: 540, closesAtMin: 1080 }
     : { weekday, isOpen: false },
 );
-/** A local time in Bucharest in March 2027 (UTC+2 until the 28th). 2027-03-01 is a Monday. */
-const mar = (day: number, hhmm: string) =>
-  `2027-03-${String(day).padStart(2, '0')}T${hhmm}:00+02:00`;
-const M = (day: number) => `2027-03-${String(day).padStart(2, '0')}`;
+/**
+ * The test grid, counted from today (support/when.ts): M(1) is a Monday a week or more ahead;
+ * mar(day, hhmm) the local time in Bucharest, iso(day, hhmm) the UTC instant.
+ */
+const { D: M, at: mar, iso } = grid(1);
 
 let A: { org: string; owner: Person; admin: Person; member: Person };
 let B: { org: string; owner: Person };
@@ -293,7 +295,7 @@ describe('B.2c — a member’s own duration and price', () => {
     const senior = await book(sAdmin, svcCut, mar(1, '10:00'));
     expect(senior).toMatchObject({ durationMinutes: 45 });
     expect(senior.price).toMatchObject({ kind: 'fixed', minor: 8000, currency: 'RON' });
-    expect(senior.endsAt.toISOString()).toBe('2027-03-01T08:45:00.000Z');
+    expect(senior.endsAt.toISOString()).toBe(iso(1, '10:45'));
     const owner = await book(sOwner, svcCut, mar(1, '10:00'));
     expect(owner).toMatchObject({ durationMinutes: 30 });
     expect(owner.price.minor).toBe(5000);

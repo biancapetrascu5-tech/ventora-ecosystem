@@ -19,6 +19,7 @@ import {
   setBusinessHours,
 } from '../contract/index.js';
 import { closeBookingPool } from '../server/db.js';
+import { grid } from './support/when.js';
 import { seriesDates } from '../server/series.js';
 
 /*
@@ -156,9 +157,12 @@ const WEEK_9_18 = [1, 2, 3, 4, 5, 6, 7].map((weekday) =>
     ? { weekday, isOpen: true, opensAtMin: 540, closesAtMin: 1080 }
     : { weekday, isOpen: false },
 );
-/** A local time in Bucharest in December (UTC+2); 2026-12-08 is a Tuesday. */
-const dec = (day: number, hhmm: string) =>
-  `2026-12-${String(day).padStart(2, '0')}T${hhmm}:00+02:00`;
+/**
+ * The test grid of the appointments, counted from today (support/when.ts): D(7) is a Monday a week
+ * or more ahead, D(8) the Tuesday of the series; dec(day, hhmm) the local time in Bucharest. The
+ * dates of the rule (seriesDates) stay fixed: they do not depend on today.
+ */
+const { D, at: dec } = grid(7);
 
 /** 'YYYY-MM-DD HH:MM' in Bucharest. */
 const local = (d: Date) =>
@@ -306,7 +310,7 @@ describe('B.9b — the dates of the rule', () => {
     expect(await refusal(previewSeries(rule(b, { until: { count: 53 } }) as never))).toBe(
       'until:invalid',
     );
-    expect(await refusal(previewSeries(rule(b, { until: { date: '2027-12-08' } }) as never))).toBe(
+    expect(await refusal(previewSeries(rule(b, { until: { date: D(380) } }) as never))).toBe(
       'until:too_long',
     );
     expect(await refusal(previewSeries(rule(b, { until: {} }) as never))).toBe('until:required');
@@ -319,25 +323,25 @@ describe('B.9b — the dates of the rule', () => {
 describe('B.9b — previewSeries / createSeries', () => {
   it('„2 din 8 date nu sunt libere”: the reason and the ways out of every date', async () => {
     const b = await business();
-    // 15 Dec: Ana is busy at 10:00; 22 Dec: Ana is on leave
+    // day 15: Ana is busy at 10:00; day 22: Ana is on leave
     await book(b, dec(15, '10:00'));
     await addStaffTimeOff({
       sessionToken: b.owner.token,
       staffMemberId: b.ana,
-      startsOn: '2026-12-22',
-      endsOn: '2026-12-22',
+      startsOn: D(22),
+      endsOn: D(22),
     });
     const p = await previewSeries(rule(b) as never);
     expect(p).toMatchObject({ frequency: 'weekly', time: '10:00', weekday: 1, unavailable: 2 });
     expect(p.occurrences.map((o) => o.date)).toEqual([
-      '2026-12-08',
-      '2026-12-15',
-      '2026-12-22',
-      '2026-12-29',
-      '2027-01-05',
-      '2027-01-12',
-      '2027-01-19',
-      '2027-01-26',
+      D(8),
+      D(15),
+      D(22),
+      D(29),
+      D(36),
+      D(43),
+      D(50),
+      D(57),
     ]);
     const taken = p.occurrences[1]!;
     expect(taken).toMatchObject({ index: 2, available: false, reason: 'taken' });
@@ -465,7 +469,7 @@ describe('B.9b — Doar aceasta / Aceasta și următoarele / Toate din serie', (
       '14:00',
     ]);
     // each keeps its date
-    expect(local(all[2]!.startsAt).slice(0, 10)).toBe('2026-12-22');
+    expect(local(all[2]!.startsAt).slice(0, 10)).toBe(D(22));
 
     const toMara = await moveSeries({
       sessionToken: b.owner.token,

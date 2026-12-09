@@ -17,6 +17,7 @@ import {
   unblockClient,
 } from '../contract/index.js';
 import { closeBookingPool } from '../server/db.js';
+import { grid } from './support/when.js';
 
 /*
  * Lot B.7a — the contracts of the client card on a real Postgres (plan
@@ -153,8 +154,11 @@ const WEEK_9_18 = [1, 2, 3, 4, 5, 6, 7].map((weekday) =>
     ? { weekday, isOpen: true, opensAtMin: 540, closesAtMin: 1080 }
     : { weekday, isOpen: false },
 );
-const may = (day: number, hhmm: string) =>
-  `2027-05-${String(day).padStart(2, '0')}T${hhmm}:00+03:00`;
+/**
+ * The test grid, counted from today (support/when.ts): day 3 is a Monday a week or more ahead;
+ * may(day, hhmm) the local time in Bucharest, iso(day, hhmm) the UTC instant.
+ */
+const { at: may, iso } = grid(3);
 
 let A: { org: string; owner: Person; member: Person };
 let B: { org: string; owner: Person };
@@ -250,8 +254,8 @@ describe('B.7a — the card and the appointments', () => {
     });
     expect(card.stats.upcoming).toBe(2);
     expect(card.recent.map((r) => r.startsAt.toISOString())).toEqual([
-      '2027-05-04T07:00:00.000Z',
-      '2027-05-03T07:00:00.000Z',
+      iso(4, '10:00'),
+      iso(3, '10:00'),
     ]);
     expect(card.block).toBeNull();
     expect(

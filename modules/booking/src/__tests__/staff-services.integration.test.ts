@@ -20,6 +20,7 @@ import {
   updateService,
 } from '../contract/index.js';
 import { closeBookingPool } from '../server/db.js';
+import { grid } from './support/when.js';
 
 /*
  * Lot B.2b on a real Postgres (BOOKING.md §3 B.2b, D-B5-6 = a; design S129): who does each service,
@@ -177,10 +178,11 @@ const WEEK_9_18 = [1, 2, 3, 4, 5, 6, 7].map((weekday) =>
     ? { weekday, isOpen: true, opensAtMin: 540, closesAtMin: 1080 }
     : { weekday, isOpen: false },
 );
-/** A local time in Bucharest in February 2027 (UTC+2). 2027-02-01 is a Monday. */
-const feb = (day: number, hhmm: string) =>
-  `2027-02-${String(day).padStart(2, '0')}T${hhmm}:00+02:00`;
-const F = (day: number) => `2027-02-${String(day).padStart(2, '0')}`;
+/**
+ * The test grid, counted from today (support/when.ts): F(1) is a Monday a week or more ahead;
+ * feb(day, hhmm) the local time in Bucharest.
+ */
+const { D: F, at: feb } = grid(1);
 
 type Org = {
   org: string;
