@@ -48,8 +48,9 @@ Fondatoarea a aprobat pe 08.12: datele se calculează față de ziua de azi, în
 | `pnpm test` | verde |
 | `pnpm i18n:check` | verde |
 | `pnpm build` | verde |
-| `pnpm test:integration -- --only booking` | de rulat, după acordul fondatoarei (UI rulează lanțul de verificări) |
+| `pnpm test:integration -- --only booking` (09.12) | exit 0 — 47 fișiere, 477 teste trecute, 0 picate; garda de drift verde pe toate schemele |
 
 ## SHA-uri
 
-De completat la push.
+- `348761c` — test(booking): datele testelor calculate față de ziua de azi — pushed pe `fix/booking-test-dates`.
+- Commit-ul raportului: vezi `git log` pe ramură (pushed).
