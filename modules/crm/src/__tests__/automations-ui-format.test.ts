@@ -4,6 +4,8 @@ import {
   automationParams,
   didKey,
   reasonKey,
+  toAutomationItem,
+  toAutomationRunItem,
   whenParts,
 } from '../ui/automations/automations-format';
 import { AUTOMATION_CODES, AUTOMATION_LIMITS } from '../server/automations';
@@ -68,6 +70,60 @@ describe('CR.13b — the automations screens', () => {
     expect(whenParts('2026-11-06T07:00:00Z', now, 'ro', TZ)).toMatchObject({
       kind: 'date',
       time: '09:00',
+    });
+  });
+
+  it('turns the contract rows into props: ISO dates, no server-only fields', () => {
+    const item = toAutomationItem({
+      code: 'client_inactive',
+      enabled: true,
+      available: true,
+      settings: { days: 90 },
+      tagId: '00000000-0000-4000-8000-000000000001',
+      segmentId: '00000000-0000-4000-8000-000000000002',
+      enabledAt: new Date('2026-11-01T10:00:00Z'),
+      lastRunAt: new Date('2026-11-10T06:15:00Z'),
+      runs30d: 4,
+    });
+    expect(item).toEqual({
+      code: 'client_inactive',
+      enabled: true,
+      available: true,
+      settings: { days: 90 },
+      lastRunAt: '2026-11-10T06:15:00.000Z',
+      runs30d: 4,
+    });
+    expect(
+      toAutomationItem({
+        code: 'site_form',
+        enabled: false,
+        available: false,
+        settings: {},
+        tagId: null,
+        segmentId: null,
+        enabledAt: null,
+        lastRunAt: null,
+        runs30d: 0,
+      }).lastRunAt,
+    ).toBeNull();
+    const run = toAutomationRunItem({
+      id: '00000000-0000-4000-8000-000000000003',
+      code: 'deal_won',
+      subjectType: 'deal',
+      subjectId: '00000000-0000-4000-8000-000000000004',
+      subjectName: null,
+      result: 'done',
+      reason: 'tag_missing',
+      createdAt: new Date('2026-11-09T15:00:00Z'),
+      cursor: '2026-11-09T15:00:00.000000Z|00000000-0000-4000-8000-000000000003',
+    });
+    expect(run).toEqual({
+      id: '00000000-0000-4000-8000-000000000003',
+      code: 'deal_won',
+      subjectName: null,
+      result: 'done',
+      reason: 'tag_missing',
+      createdAt: '2026-11-09T15:00:00.000Z',
     });
   });
 });

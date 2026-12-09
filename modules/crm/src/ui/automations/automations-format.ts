@@ -1,5 +1,10 @@
 import type { IconName } from '@ventora/ui';
-import type { AutomationCode, AutomationRunResult } from '../../server/automations';
+import type {
+  Automation,
+  AutomationCode,
+  AutomationRun,
+  AutomationRunResult,
+} from '../../server/automations';
 
 export type { AutomationCode, AutomationRunResult };
 
@@ -133,4 +138,31 @@ export function whenParts(
   if (k === dayKey(new Date(now.getTime() - 86_400_000), timeZone))
     return { kind: 'yesterday', time, date };
   return { kind: 'date', time, date };
+}
+
+/**
+ * The contract's Automation as a row of the screen: the dates as ISO strings (props cross the
+ * server / client boundary), without the server-only fields (tag, segment, enabledAt).
+ */
+export function toAutomationItem(a: Automation): AutomationItem {
+  return {
+    code: a.code,
+    enabled: a.enabled,
+    available: a.available,
+    settings: { ...a.settings },
+    lastRunAt: a.lastRunAt ? a.lastRunAt.toISOString() : null,
+    runs30d: a.runs30d,
+  };
+}
+
+/** The contract's AutomationRun as a row of „Istoricul rulărilor” (the cursor stays on the page). */
+export function toAutomationRunItem(r: AutomationRun): AutomationRunItem {
+  return {
+    id: r.id,
+    code: r.code,
+    subjectName: r.subjectName,
+    result: r.result,
+    reason: r.reason,
+    createdAt: r.createdAt.toISOString(),
+  };
 }
