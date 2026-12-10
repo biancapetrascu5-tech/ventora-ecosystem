@@ -1831,5 +1831,94 @@
     },
     "onDone": "Verhaltensnotiz aktiviert",
     "pageLead": "Die allgemeinen Regeln des Salons."
+  },
+  "resources": {
+    "title": "Ressourcen",
+    "lead": "Räume, Geräte oder Plätze, die Leistungen benötigen. Sie bilden die Spalten der Ressourcenansicht im Kalender.",
+    "search": "Ressource suchen",
+    "filter": {
+      "label": "Anzeigen",
+      "active": "Aktiv · {n}",
+      "archived": "Archiviert · {n}"
+    },
+    "add": "Neue Ressource",
+    "col": {
+      "name": "Ressource",
+      "type": "Typ",
+      "services": "Leistungen, die sie brauchen",
+      "capacity": "Gleichzeitig",
+      "archivedAt": "Archiviert"
+    },
+    "type": {
+      "room": "Raum",
+      "space": "Platz",
+      "equipment": "Gerät"
+    },
+    "services": {
+      "none": "Keine Leistung",
+      "more": "{list} und {n} weitere"
+    },
+    "capacity": {
+      "one": "1 Termin",
+      "few": "{n} Termine",
+      "many": "{n} Termine"
+    },
+    "action": {
+      "edit": "Bearbeiten",
+      "archive": "Archivieren",
+      "restore": "Wiederherstellen"
+    },
+    "form": {
+      "newTitle": "Neue Ressource",
+      "editTitle": "Ressource bearbeiten",
+      "name": "Name der Ressource",
+      "nameHelp": "Zum Beispiel: Kabine 1, Massageraum, Pressotherapie-Gerät.",
+      "type": "Typ",
+      "services": "Leistungen, die sie brauchen",
+      "servicesHelp": "Ein Termin für diese Leistungen braucht einen freien Platz in der Ressource.",
+      "servicesPlaceholder": "Leistung suchen",
+      "capacity": "Gleichzeitige Termine",
+      "capacityHelp": "Wie viele Termine die Ressource gleichzeitig nutzen können. Zum Beispiel 3 für einen Salon mit 3 Plätzen.",
+      "save": "Ressource speichern",
+      "create": "Ressource hinzufügen",
+      "cancel": "Abbrechen",
+      "archive": "Ressource archivieren"
+    },
+    "err": {
+      "nameRequired": "Geben Sie den Namen der Ressource ein.",
+      "nameDuplicate": "Sie haben bereits eine Ressource „{name}“. Wählen Sie einen anderen Namen.",
+      "capacity": "Mindestens 1 angeben.",
+      "summary": "Korrigieren Sie die markierten Felder und speichern Sie.",
+      "unitsMax": "Höchstens 50.",
+      "failed": "Die Ressource konnte nicht gespeichert werden. Es wurde nichts geändert.",
+      "archived": "Die Ressource ist archiviert. Stelle sie wieder her und ändere dann die Leistungen.",
+      "forbidden": "Nur Inhaber und Admins können Ressourcen ändern."
+    },
+    "archive": {
+      "title": "„{name}“ archivieren?",
+      "body": "Sie erscheint nicht mehr im Kalender und ist für Leistungen nicht wählbar. Sie können sie jederzeit wiederherstellen.",
+      "services": "{n} Leistungen brauchen sie: {list}. Solange sie archiviert ist, sind sie ohne sie buchbar; nach der Wiederherstellung wieder mit.",
+      "future": "Künftige Termine, die sie nutzen, bleiben im Kalender.",
+      "submit": "Archivieren",
+      "done": "„{name}“ archiviert. Sie finden sie unter „Archiviert“."
+    },
+    "archived": {
+      "title": "Archivierte Ressourcen",
+      "lead": "Sie erscheinen nicht im Kalender. Sie können sie jederzeit wiederherstellen."
+    },
+    "restore": {
+      "done": "„{name}“ wiederhergestellt. Leistungen, die sie brauchten, brauchen sie wieder.",
+      "taken": "„{name}“ konnte nicht wiederhergestellt werden: Es gibt bereits eine aktive Ressource mit diesem Namen."
+    },
+    "saved": "Ressource „{name}“ gespeichert.",
+    "empty": {
+      "title": "Noch keine Ressourcen",
+      "body": "Fügen Sie eine Ressource hinzu, wenn eine Leistung einen Raum, Platz oder ein Gerät braucht. Ohne Ressourcen hängen Termine nur vom Teamplan ab.",
+      "action": "Erste Ressource hinzufügen"
+    },
+    "emptyArchived": {
+      "title": "Keine archivierten Ressourcen",
+      "body": "Archivierte Ressourcen erscheinen hier und lassen sich wiederherstellen."
+    }
   }
 }

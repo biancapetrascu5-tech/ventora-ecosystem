@@ -1831,5 +1831,94 @@
     },
     "onDone": "Behaviour note turned on",
     "pageLead": "The salon’s general rules."
+  },
+  "resources": {
+    "title": "Resources",
+    "lead": "Rooms, equipment or spaces that services need. They are the columns of the resource view in the calendar.",
+    "search": "Search resources",
+    "filter": {
+      "label": "Show",
+      "active": "Active · {n}",
+      "archived": "Archived · {n}"
+    },
+    "add": "New resource",
+    "col": {
+      "name": "Resource",
+      "type": "Type",
+      "services": "Services that need it",
+      "capacity": "Simultaneous",
+      "archivedAt": "Archived"
+    },
+    "type": {
+      "room": "Room",
+      "space": "Space",
+      "equipment": "Equipment"
+    },
+    "services": {
+      "none": "No services",
+      "more": "{list} and {n} more"
+    },
+    "capacity": {
+      "one": "1 appointment",
+      "few": "{n} appointments",
+      "many": "{n} appointments"
+    },
+    "action": {
+      "edit": "Edit",
+      "archive": "Archive",
+      "restore": "Restore"
+    },
+    "form": {
+      "newTitle": "New resource",
+      "editTitle": "Edit resource",
+      "name": "Resource name",
+      "nameHelp": "For example: Room 1, Massage room, Pressotherapy device.",
+      "type": "Type",
+      "services": "Services that need it",
+      "servicesHelp": "An appointment for these services needs a free place in the resource.",
+      "servicesPlaceholder": "Search for a service",
+      "capacity": "Simultaneous appointments",
+      "capacityHelp": "How many appointments can use the resource at the same time. For example, 3 for a salon with 3 stations.",
+      "save": "Save resource",
+      "create": "Add resource",
+      "cancel": "Cancel",
+      "archive": "Archive resource"
+    },
+    "err": {
+      "nameRequired": "Enter the resource name.",
+      "nameDuplicate": "You already have a resource called “{name}”. Choose another name.",
+      "capacity": "Enter at least 1.",
+      "summary": "Fix the highlighted fields, then save.",
+      "unitsMax": "Enter at most 50.",
+      "failed": "We couldn't save the resource. Nothing was changed.",
+      "archived": "The resource is archived. Restore it, then change the services.",
+      "forbidden": "Only the owner and admins can change resources."
+    },
+    "archive": {
+      "title": "Archive “{name}”?",
+      "body": "It no longer appears in the calendar and can’t be chosen for services. You can restore it any time.",
+      "services": "{n} services need it: {list}. While it’s archived, they can be booked without it; on restore they need it again.",
+      "future": "Future appointments that use it stay in the calendar.",
+      "submit": "Archive",
+      "done": "“{name}” archived. You’ll find it under “Archived”."
+    },
+    "archived": {
+      "title": "Archived resources",
+      "lead": "They don’t appear in the calendar. You can restore them any time."
+    },
+    "restore": {
+      "done": "“{name}” restored. The services that needed it need it again.",
+      "taken": "We couldn't restore “{name}”: you already have an active resource with this name."
+    },
+    "saved": "Resource “{name}” saved.",
+    "empty": {
+      "title": "No resources yet",
+      "body": "Add a resource if a service needs a room, a station or a device. Without resources, appointments depend only on the team schedule.",
+      "action": "Add first resource"
+    },
+    "emptyArchived": {
+      "title": "No archived resources",
+      "body": "When you archive a resource, it appears here and you can restore it."
+    }
   }
 }

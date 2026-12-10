@@ -1831,5 +1831,94 @@
     },
     "onDone": "Nota sul comportamento attivata",
     "pageLead": "Le regole generali del salone."
+  },
+  "resources": {
+    "title": "Risorse",
+    "lead": "Stanze, attrezzature o spazi di cui hanno bisogno i servizi. Sono le colonne della vista per risorse del calendario.",
+    "search": "Cerca una risorsa",
+    "filter": {
+      "label": "Mostra",
+      "active": "Attive · {n}",
+      "archived": "Archiviate · {n}"
+    },
+    "add": "Nuova risorsa",
+    "col": {
+      "name": "Risorsa",
+      "type": "Tipo",
+      "services": "Servizi che la richiedono",
+      "capacity": "In contemporanea",
+      "archivedAt": "Archiviata"
+    },
+    "type": {
+      "room": "Stanza",
+      "space": "Spazio",
+      "equipment": "Attrezzatura"
+    },
+    "services": {
+      "none": "Nessun servizio",
+      "more": "{list} e altri {n}"
+    },
+    "capacity": {
+      "one": "1 appuntamento",
+      "few": "{n} appuntamenti",
+      "many": "{n} appuntamenti"
+    },
+    "action": {
+      "edit": "Modifica",
+      "archive": "Archivia",
+      "restore": "Ripristina"
+    },
+    "form": {
+      "newTitle": "Nuova risorsa",
+      "editTitle": "Modifica risorsa",
+      "name": "Nome della risorsa",
+      "nameHelp": "Per esempio: Cabina 1, Sala massaggi, Apparecchio per pressoterapia.",
+      "type": "Tipo",
+      "services": "Servizi che la richiedono",
+      "servicesHelp": "Un appuntamento per questi servizi ha bisogno di un posto libero nella risorsa.",
+      "servicesPlaceholder": "Cerca un servizio",
+      "capacity": "Appuntamenti in contemporanea",
+      "capacityHelp": "Quanti appuntamenti possono usare la risorsa contemporaneamente. Per esempio 3 per un salone con 3 postazioni.",
+      "save": "Salva risorsa",
+      "create": "Aggiungi risorsa",
+      "cancel": "Annulla",
+      "archive": "Archivia risorsa"
+    },
+    "err": {
+      "nameRequired": "Scriva il nome della risorsa.",
+      "nameDuplicate": "Ha già una risorsa chiamata «{name}». Scelga un altro nome.",
+      "capacity": "Indichi almeno 1.",
+      "summary": "Corregga i campi evidenziati, poi salvi.",
+      "unitsMax": "Inserisci al massimo 50.",
+      "failed": "Non è stato possibile salvare la risorsa. Non è cambiato nulla.",
+      "archived": "La risorsa è archiviata. Ripristinala, poi cambia i servizi.",
+      "forbidden": "Solo il titolare e gli admin possono modificare le risorse."
+    },
+    "archive": {
+      "title": "Archiviare «{name}»?",
+      "body": "Non compare più nel calendario e non si può scegliere per i servizi. Può ripristinarla quando vuole.",
+      "services": "{n} servizi la richiedono: {list}. Finché è archiviata, si possono prenotare senza; al ripristino la richiedono di nuovo.",
+      "future": "Gli appuntamenti futuri che la usano restano nel calendario.",
+      "submit": "Archivia",
+      "done": "«{name}» archiviata. La trova in «Archiviate»."
+    },
+    "archived": {
+      "title": "Risorse archiviate",
+      "lead": "Non compaiono nel calendario. Può ripristinarle quando vuole."
+    },
+    "restore": {
+      "done": "«{name}» ripristinata. I servizi che la richiedevano la richiedono di nuovo.",
+      "taken": "Non è stato possibile ripristinare «{name}»: hai già una risorsa attiva con questo nome."
+    },
+    "saved": "Risorsa «{name}» salvata.",
+    "empty": {
+      "title": "Ancora nessuna risorsa",
+      "body": "Aggiunga una risorsa se un servizio ha bisogno di una stanza, una postazione o un apparecchio. Senza risorse, gli appuntamenti dipendono solo dall’orario del team.",
+      "action": "Aggiungi la prima risorsa"
+    },
+    "emptyArchived": {
+      "title": "Nessuna risorsa archiviata",
+      "body": "Quando archivia una risorsa, compare qui e può ripristinarla."
+    }
   }
 }

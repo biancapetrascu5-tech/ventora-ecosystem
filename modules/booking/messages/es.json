@@ -1831,5 +1831,94 @@
     },
     "onDone": "Nota de comportamiento activada",
     "pageLead": "Las reglas generales del salón."
+  },
+  "resources": {
+    "title": "Recursos",
+    "lead": "Salas, equipos o espacios que necesitan los servicios. Son las columnas de la vista por recursos del calendario.",
+    "search": "Buscar un recurso",
+    "filter": {
+      "label": "Mostrar",
+      "active": "Activos · {n}",
+      "archived": "Archivados · {n}"
+    },
+    "add": "Nuevo recurso",
+    "col": {
+      "name": "Recurso",
+      "type": "Tipo",
+      "services": "Servicios que lo necesitan",
+      "capacity": "Simultáneo",
+      "archivedAt": "Archivado"
+    },
+    "type": {
+      "room": "Sala",
+      "space": "Espacio",
+      "equipment": "Equipo"
+    },
+    "services": {
+      "none": "Ningún servicio",
+      "more": "{list} y {n} más"
+    },
+    "capacity": {
+      "one": "1 cita",
+      "few": "{n} citas",
+      "many": "{n} citas"
+    },
+    "action": {
+      "edit": "Editar",
+      "archive": "Archivar",
+      "restore": "Restaurar"
+    },
+    "form": {
+      "newTitle": "Nuevo recurso",
+      "editTitle": "Editar recurso",
+      "name": "Nombre del recurso",
+      "nameHelp": "Por ejemplo: Cabina 1, Sala de masaje, Aparato de presoterapia.",
+      "type": "Tipo",
+      "services": "Servicios que lo necesitan",
+      "servicesHelp": "Una cita de estos servicios necesita un hueco libre en el recurso.",
+      "servicesPlaceholder": "Buscar un servicio",
+      "capacity": "Citas simultáneas",
+      "capacityHelp": "Cuántas citas pueden usar el recurso a la vez. Por ejemplo, 3 para una peluquería con 3 puestos.",
+      "save": "Guardar recurso",
+      "create": "Añadir recurso",
+      "cancel": "Cancelar",
+      "archive": "Archivar recurso"
+    },
+    "err": {
+      "nameRequired": "Escriba el nombre del recurso.",
+      "nameDuplicate": "Ya tiene un recurso llamado «{name}». Elija otro nombre.",
+      "capacity": "Ponga al menos 1.",
+      "summary": "Corrija los campos marcados y guarde.",
+      "unitsMax": "Indica como máximo 50.",
+      "failed": "No hemos podido guardar el recurso. No se ha cambiado nada.",
+      "archived": "El recurso está archivado. Restáuralo y luego cambia los servicios.",
+      "forbidden": "Solo el propietario y los administradores pueden cambiar los recursos."
+    },
+    "archive": {
+      "title": "¿Archivar «{name}»?",
+      "body": "Ya no aparece en el calendario ni se puede elegir en los servicios. Puede restaurarlo cuando quiera.",
+      "services": "{n} servicios lo necesitan: {list}. Mientras esté archivado, se pueden programar sin él; al restaurarlo lo vuelven a necesitar.",
+      "future": "Las citas futuras que lo usan se quedan en el calendario.",
+      "submit": "Archivar",
+      "done": "«{name}» archivado. Lo encontrará en «Archivados»."
+    },
+    "archived": {
+      "title": "Recursos archivados",
+      "lead": "No aparecen en el calendario. Puede restaurarlos cuando quiera."
+    },
+    "restore": {
+      "done": "«{name}» restaurado. Los servicios que lo necesitaban lo vuelven a necesitar.",
+      "taken": "No hemos podido restaurar «{name}»: ya tienes un recurso activo con este nombre."
+    },
+    "saved": "Recurso «{name}» guardado.",
+    "empty": {
+      "title": "Aún no tiene recursos",
+      "body": "Añada un recurso si un servicio necesita una sala, un puesto o un aparato. Sin recursos, las citas solo dependen del horario del equipo.",
+      "action": "Añadir primer recurso"
+    },
+    "emptyArchived": {
+      "title": "Ningún recurso archivado",
+      "body": "Cuando archive un recurso, aparecerá aquí y podrá restaurarlo."
+    }
   }
 }

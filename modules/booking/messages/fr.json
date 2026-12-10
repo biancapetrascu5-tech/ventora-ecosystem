@@ -1831,5 +1831,94 @@
     },
     "onDone": "Note de comportement activée",
     "pageLead": "Les règles générales du salon."
+  },
+  "resources": {
+    "title": "Ressources",
+    "lead": "Salles, équipements ou espaces nécessaires aux prestations. Ce sont les colonnes de la vue par ressource du calendrier.",
+    "search": "Rechercher une ressource",
+    "filter": {
+      "label": "Afficher",
+      "active": "Actives · {n}",
+      "archived": "Archivées · {n}"
+    },
+    "add": "Nouvelle ressource",
+    "col": {
+      "name": "Ressource",
+      "type": "Type",
+      "services": "Prestations qui la requièrent",
+      "capacity": "Simultané",
+      "archivedAt": "Archivée"
+    },
+    "type": {
+      "room": "Salle",
+      "space": "Espace",
+      "equipment": "Équipement"
+    },
+    "services": {
+      "none": "Aucune prestation",
+      "more": "{list} et {n} autres"
+    },
+    "capacity": {
+      "one": "1 rendez-vous",
+      "few": "{n} rendez-vous",
+      "many": "{n} rendez-vous"
+    },
+    "action": {
+      "edit": "Modifier",
+      "archive": "Archiver",
+      "restore": "Restaurer"
+    },
+    "form": {
+      "newTitle": "Nouvelle ressource",
+      "editTitle": "Modifier la ressource",
+      "name": "Nom de la ressource",
+      "nameHelp": "Par exemple : Cabine 1, Salle de massage, Appareil de pressothérapie.",
+      "type": "Type",
+      "services": "Prestations qui la requièrent",
+      "servicesHelp": "Un rendez-vous pour ces prestations nécessite une place libre dans la ressource.",
+      "servicesPlaceholder": "Rechercher une prestation",
+      "capacity": "Rendez-vous simultanés",
+      "capacityHelp": "Combien de rendez-vous peuvent utiliser la ressource en même temps. Par exemple, 3 pour un salon à 3 postes.",
+      "save": "Enregistrer la ressource",
+      "create": "Ajouter la ressource",
+      "cancel": "Annuler",
+      "archive": "Archiver la ressource"
+    },
+    "err": {
+      "nameRequired": "Saisissez le nom de la ressource.",
+      "nameDuplicate": "Vous avez déjà une ressource nommée « {name} ». Choisissez un autre nom.",
+      "capacity": "Indiquez au moins 1.",
+      "summary": "Corrigez les champs signalés, puis enregistrez.",
+      "unitsMax": "Indiquez au maximum 50.",
+      "failed": "Impossible d'enregistrer la ressource. Rien n'a été modifié.",
+      "archived": "La ressource est archivée. Restaurez-la, puis modifiez les services.",
+      "forbidden": "Seuls le propriétaire et les administrateurs peuvent modifier les ressources."
+    },
+    "archive": {
+      "title": "Archiver « {name} » ?",
+      "body": "Elle n’apparaît plus dans le calendrier et ne peut plus être choisie pour les prestations. Vous pouvez la restaurer à tout moment.",
+      "services": "{n} prestations la requièrent : {list}. Tant qu’elle est archivée, elles sont réservables sans elle ; à la restauration, elles la requièrent à nouveau.",
+      "future": "Les rendez-vous à venir qui l’utilisent restent dans le calendrier.",
+      "submit": "Archiver",
+      "done": "« {name} » archivée. Vous la trouverez dans « Archivées »."
+    },
+    "archived": {
+      "title": "Ressources archivées",
+      "lead": "Elles n’apparaissent pas dans le calendrier. Vous pouvez les restaurer à tout moment."
+    },
+    "restore": {
+      "done": "« {name} » restaurée. Les prestations qui la requéraient la requièrent à nouveau.",
+      "taken": "Impossible de restaurer « {name} » : une ressource active porte déjà ce nom."
+    },
+    "saved": "Ressource « {name} » enregistrée.",
+    "empty": {
+      "title": "Pas encore de ressources",
+      "body": "Ajoutez une ressource si une prestation nécessite une salle, un poste ou un appareil. Sans ressources, les rendez-vous dépendent uniquement du planning de l’équipe.",
+      "action": "Ajouter la première ressource"
+    },
+    "emptyArchived": {
+      "title": "Aucune ressource archivée",
+      "body": "Quand vous archivez une ressource, elle apparaît ici et vous pouvez la restaurer."
+    }
   }
 }

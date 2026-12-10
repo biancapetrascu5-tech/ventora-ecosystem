@@ -1,0 +1,12 @@
+/* BookingResources (S124): the type cell (.x-row, no wrap). The rest comes from services.module.css
+   (the design draws the page with the same sv-* classes as „Servicii”). */
+.kind {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: nowrap;
+}
+/* The summary Notice of the form (frame 4): the design leaves 8px more under it. */
+.summary {
+  margin-bottom: var(--space-2);
+}

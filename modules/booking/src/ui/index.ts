@@ -395,3 +395,21 @@ export {
   type BookingGeneralViewProps,
   type GeneralRules,
 } from './general/BookingGeneralView';
+// BookingResources (S124; Decision 7, screen 10): Setări › „Resurse”
+export {
+  BookingResourcesView,
+  ResourceDrawer,
+  ResourceArchiveDialog,
+  useServicesText,
+  RESOURCE_KINDS,
+  RESOURCE_ICON,
+  RESOURCE_UNITS_MAX,
+  RESOURCE_NAME_MAX,
+  type BookingResourcesViewProps,
+  type ResourceDrawerProps,
+  type ResourceErrors,
+  type ResourceForm,
+  type ResourceKindUi,
+  type ResourceRow,
+  type ResourceServiceOptionGroup,
+} from './resources/BookingResourcesView';
