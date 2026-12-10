@@ -1693,6 +1693,7 @@
       "lead": "Payés en ligne, via Stripe, sur le compte du salon.",
       "services": "Pour quelles prestations",
       "servicesV": "{n} prestations : {list}",
+      "servicesAll": "Toutes les prestations",
       "amount": "Montant",
       "amountV": "{percent} du prix",
       "card": "Carte enregistrée comme garantie",
@@ -1701,7 +1702,8 @@
       "feeV": "{amount}, après le délai d’annulation gratuite",
       "feeNever": "Les frais ne sont jamais prélevés automatiquement : vous les demandez depuis le rendez-vous, après avoir vu ce qui s’est passé.",
       "edit": "Modifier dans Paiements et acompte",
-      "noStripe": "L’acompte et la garantie par carte démarrent une fois Stripe connecté."
+      "noStripe": "L’acompte et la garantie par carte démarrent une fois Stripe connecté.",
+      "off": "L’acompte est désactivé. Vous l’activez dans Paramètres › Paiements et acompte."
     },
     "chg": {
       "title": "Déplacement et annulation par le client",

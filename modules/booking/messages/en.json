@@ -1693,6 +1693,7 @@
       "lead": "Paid online, through Stripe, into the salon’s account.",
       "services": "For which services",
       "servicesV": "{n} services: {list}",
+      "servicesAll": "All services",
       "amount": "How much",
       "amountV": "{percent} of the price",
       "card": "Card saved as a guarantee",
@@ -1701,7 +1702,8 @@
       "feeV": "{amount}, after the free-cancellation window",
       "feeNever": "The fee is never charged automatically: you request it from the appointment, once you see what happened.",
       "edit": "Change in Payments and deposit",
-      "noStripe": "Deposits and the card guarantee start once you connect Stripe."
+      "noStripe": "Deposits and the card guarantee start once you connect Stripe.",
+      "off": "The deposit is off. You turn it on in Settings › Payments and deposit."
     },
     "chg": {
       "title": "Moving and cancelling by the client",

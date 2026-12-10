@@ -1693,6 +1693,7 @@
       "lead": "Si pagano online, tramite Stripe, sul conto del salone.",
       "services": "Per quali servizi",
       "servicesV": "{n} servizi: {list}",
+      "servicesAll": "Tutti i servizi",
       "amount": "Quanto",
       "amountV": "{percent} del prezzo",
       "card": "Carta salvata come garanzia",
@@ -1701,7 +1702,8 @@
       "feeV": "{amount}, dopo il termine di cancellazione gratuita",
       "feeNever": "La penale non si addebita mai automaticamente: la chiede Lei dall’appuntamento, dopo aver visto cosa è successo.",
       "edit": "Modifica in Pagamenti e acconto",
-      "noStripe": "Acconto e garanzia con carta partono quando collega Stripe."
+      "noStripe": "Acconto e garanzia con carta partono quando collega Stripe.",
+      "off": "L’acconto è disattivato. Si attiva in Impostazioni › Pagamenti e acconto."
     },
     "chg": {
       "title": "Spostamento e annullamento da parte del cliente",

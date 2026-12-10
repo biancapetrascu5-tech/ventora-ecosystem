@@ -39,10 +39,13 @@ export type OnlineServiceRow = {
   on: boolean;
 };
 
-/** The deposit and the guarantee, read from „Plăți și avans”. */
+/** The deposit and the guarantee, read from „Plăți și avans”. 'off': the deposit is turned off
+   (PROPUS, not drawn in S146). A null card / fee: the row is not drawn (B.22c); the Notice about
+   the fee goes with the fee. */
 export type OnlineDeposit =
   | { kind: 'noStripe' }
-  | { kind: 'rows'; services: string; amount: string; card: string; fee: string | null };
+  | { kind: 'off' }
+  | { kind: 'rows'; services: string; amount: string; card: string | null; fee: string | null };
 
 /** „Avans obligatoriu pentru «Risc ridicat»”: the switch, or the note is off (Setări › General). */
 export type OnlineRisk = { kind: 'switch'; on: boolean } | { kind: 'noteOff' };
@@ -258,9 +261,9 @@ export function BookingOnlineSettingsView(p: BookingOnlineSettingsViewProps) {
             }
           >
             <div className={s.stack}>
-              {p.deposit.kind === 'noStripe' ? (
+              {p.deposit.kind === 'noStripe' || p.deposit.kind === 'off' ? (
                 <Notice className={sv.notice} tone="neutral" icon="info">
-                  {t('dep.noStripe')}
+                  {t(p.deposit.kind === 'off' ? 'dep.off' : 'dep.noStripe')}
                 </Notice>
               ) : (
                 <>
@@ -269,8 +272,12 @@ export function BookingOnlineSettingsView(p: BookingOnlineSettingsViewProps) {
                     <dd className="body">{p.deposit.services}</dd>
                     <dt className="caption">{t('dep.amount')}</dt>
                     <dd className="body">{p.deposit.amount}</dd>
-                    <dt className="caption">{t('dep.card')}</dt>
-                    <dd className="body">{p.deposit.card}</dd>
+                    {p.deposit.card ? (
+                      <>
+                        <dt className="caption">{t('dep.card')}</dt>
+                        <dd className="body">{p.deposit.card}</dd>
+                      </>
+                    ) : null}
                     {p.deposit.fee ? (
                       <>
                         <dt className="caption">{t('dep.fee')}</dt>
@@ -278,9 +285,11 @@ export function BookingOnlineSettingsView(p: BookingOnlineSettingsViewProps) {
                       </>
                     ) : null}
                   </dl>
-                  <Notice className={sv.notice} tone="neutral" icon="info">
-                    {t('dep.feeNever')}
-                  </Notice>
+                  {p.deposit.fee ? (
+                    <Notice className={sv.notice} tone="neutral" icon="info">
+                      {t('dep.feeNever')}
+                    </Notice>
+                  ) : null}
                 </>
               )}
               {mob && !dis && p.onDeposit ? (
