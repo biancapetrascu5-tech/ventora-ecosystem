@@ -54,7 +54,7 @@ const eslintConfig = [
         {
           patterns: [
             {
-              regex: '^@ventora/booking/(?!ui$|messages/[a-z]{2}\.json$)',
+              regex: '^@ventora/(booking|crm)/(?!ui$|messages/[a-z]{2}\.json$)',
               message:
                 '[module-entry-only] Import a module only through its exports: ".", "./ui", "./messages/*".',
             },

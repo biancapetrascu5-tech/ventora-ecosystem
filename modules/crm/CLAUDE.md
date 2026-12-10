@@ -189,3 +189,21 @@ CRM (numele afișat ClientDesk) e a doua aplicație, în pachetul cu EasyBook (D
 - **CSV-ul** se șterge din `core/files` (C.4f, auditat acolo) după final, anulare sau eșec și, oricum, după 7 zile (un draft vechi devine `failed: expired`).
 - **Auditul:** `crm.import_started` / `crm.import_completed` (`failure` cu outcome failure) / `crm.import_cancelled`, doar numere.
 - **Excel** vine după ce `exceljs` intră pe main.
+
+## Automatizările predefinite (CR.13a, D-WF-6, design S133; SQL aprobat 08.12.2026)
+- **`crm.automation_setting`:** un rând pe afacere și cod, creat la prima pornire.
+  - `settings` (jsonb) se verifică pe server, pe cod. Câmpurile publice: membrii rotației, orele, zilele.
+  - Serverul păstrează tot acolo: `enabledAt` / `enabledBy` (automatizarea se aplică de la pornire, nu înapoi), `lastUserId` (rotația), `tagId` / `segmentId`.
+- **`crm.automation_run`:** o rulare = un rând (done / skipped / failed, un cod de motiv, fără date personale), idempotent pe o cheie deterministă.
+  - Fără `UPDATE` / `DELETE`; istoricul nu se șterge (decizia din 08.12).
+  - Fiecare rulare scrie și auditul `crm.automation_ran` (actor system). Pornirea și setările scriu `crm.automation_updated`.
+- **Cine:** citește lista oricine are `crm:read`. Pornesc, configurează și văd istoricul doar proprietarul și adminii (`crm:settings` + rolul Hub, decizia din 08.12).
+- **Cele 6:**
+  - **pe rând:** la „Lead nou” fără responsabil, în aceeași tranzacție. V1 nu știe de concedii (decizia din 08.12): sare doar peste cine nu mai lucrează în ClientDesk.
+  - **fără răspuns N ore** (24): job din oră în oră; o singură sarcină pe lead.
+  - **blocat N zile** (14): job zilnic; încă o sarcină după altă perioadă de blocare.
+  - **câștigat:** eticheta „Client” + sarcina de follow-up peste N zile (7), în tranzacția câștigului.
+  - **inactiv N zile** (90): job zilnic; eticheta „Reactivare”, pe care o listează segmentul de echipă „Reactivare”. Vizitele din EasyBook vin cu CR.12.
+  - **formularul de pe site:** se arată, dar nu se poate porni până la CR.17.
+- **Job-urile** `crm.automations-hourly` / `crm.automations-daily` iau afacerile din `crm.automation_due` (`SECURITY DEFINER`, doar id-uri și setări), apoi lucrează în contextul fiecărei afaceri, cu cel mult 200 de subiecte și un lock tranzacțional pe afacere și cod.
+- **Textele:** titlurile sarcinilor și numele etichetelor / segmentului se scriu în română, ca segmentul „N-au mai venit” (designul e doar în română).

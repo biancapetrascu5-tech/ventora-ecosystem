@@ -1,0 +1,171 @@
+{
+  "settings": {
+    "title": "Setările ClientDesk"
+  },
+  "auto": {
+    "title": "Automatizări",
+    "lead": "Reguli gata făcute, pe care le pornești sau le oprești. Fiecare are câteva setări simple.",
+    "count": "{n} din {total} pornite",
+    "countOff": "Niciuna pornită",
+    "countLead": "Ordinea în care pot rula pentru același contact.",
+    "sendsMail": "Trimite e-mail",
+    "settings": "Setări",
+    "never": "Nu a rulat încă",
+    "lastRun": "Ultima rulare: {when} · {n} în 30 de zile",
+    "fixed": "Automatizările sunt predefinite de Ventora Systems; nu se pot crea reguli noi. Spune-ne ce îți lipsește din „Suport”.",
+    "none": {
+      "title": "Nicio automatizare pornită",
+      "body": "Recomandăm „Lead nou neatribuit → atribuie prin rotație” și „Lead fără răspuns 24 h → sarcină”, ca nicio cerere să nu rămână fără răspuns."
+    },
+    "when": {
+      "today": "azi, {time}",
+      "yesterday": "ieri, {time}",
+      "date": "{date}, {time}"
+    },
+    "a": {
+      "lead_round_robin": {
+        "title": "Lead nou neatribuit → atribuie prin rotație",
+        "does": "Fiecare lead nou primește un responsabil, pe rând.",
+        "trigger": "Un lead nou fără responsabil",
+        "action": "Îl atribuie următorului membru din listă",
+        "set": "{names}",
+        "setNone": "Niciun membru ales"
+      },
+      "lead_no_reply": {
+        "title": "Lead fără răspuns {hours} h → sarcină",
+        "does": "Responsabilul primește o sarcină „Răspunde leadului”.",
+        "trigger": "Un lead fără nicio activitate de {hours, plural, one {# oră} few {# ore} other {# de ore}}",
+        "action": "Creează o sarcină pentru responsabil, azi",
+        "set": "După {hours, plural, one {# oră} few {# ore} other {# de ore}}"
+      },
+      "deal_stuck": {
+        "title": "Deal blocat {days, plural, one {# zi} few {# zile} other {# de zile}} → sarcină",
+        "does": "Responsabilul primește o sarcină să mute dealul mai departe.",
+        "trigger": "Un deal fără activitate și fără schimbarea etapei",
+        "action": "Creează o sarcină pentru responsabil",
+        "set": "După {days, plural, one {# zi} few {# zile} other {# de zile}}"
+      },
+      "deal_won": {
+        "title": "Deal câștigat → etichetă „Client” și follow-up la {days, plural, one {# zi} few {# zile} other {# de zile}}",
+        "does": "Contactul primește eticheta „Client” și responsabilul o sarcină peste {days, plural, one {# zi} few {# zile} other {# de zile}}.",
+        "trigger": "Un deal marcat „Câștigat”",
+        "action": "Pune eticheta „Client”; creează o sarcină peste {days, plural, one {# zi} few {# zile} other {# de zile}}",
+        "set": "Follow-up după {days, plural, one {# zi} few {# zile} other {# de zile}}"
+      },
+      "client_inactive": {
+        "title": "Client inactiv {days, plural, one {# zi} few {# zile} other {# de zile}} → segmentul „Reactivare”",
+        "does": "Clientul intră în segmentul „Reactivare”, folosit de secvența cu același nume.",
+        "trigger": "Un client fără vizită, deal sau activitate",
+        "action": "Îl pune în segmentul „Reactivare”",
+        "set": "După {days, plural, one {# zi} few {# zile} other {# de zile}}"
+      },
+      "site_form": {
+        "title": "Formular de pe site → lead nou și e-mail de confirmare",
+        "does": "Cererea devine lead, iar persoana primește „Am primit cererea dumneavoastră”.",
+        "trigger": "O cerere trimisă din formularul de pe site",
+        "action": "Creează leadul; trimite e-mailul de confirmare",
+        "set": "Șablon: Am primit cererea dumneavoastră",
+        "soon": "Se poate porni odată cu formularele de pe site."
+      }
+    },
+    "history": "Istoricul rulărilor",
+    "histLead": "Ce a făcut fiecare automatizare, pentru cine, și ce a sărit.",
+    "histCount": "{n, plural, one {# rulare} other {# rulări}} în ultimele 30 de zile",
+    "histConsent": "Automatizările care trimit e-mailuri comerciale sar contactele fără consimțământ și pe cele de pe lista de suprimare.",
+    "histEmpty": "Nicio rulare încă.",
+    "more": "Încarcă mai multe",
+    "allAutos": "Toate automatizările",
+    "col": {
+      "contact": "Pentru",
+      "did": "Ce a făcut",
+      "when": "Când",
+      "state": "Rezultat"
+    },
+    "st": {
+      "all": "Toate rezultatele",
+      "done": "Făcut",
+      "skipped": "Sărit",
+      "failed": "Eșuat"
+    },
+    "gone": "Șters",
+    "did": {
+      "lead_round_robin": {
+        "done": "Responsabil atribuit prin rotație",
+        "skipped": "Leadul a rămas fără responsabil",
+        "failed": "Responsabilul nu a fost atribuit"
+      },
+      "lead_no_reply": {
+        "done": "Sarcină „Răspunde leadului” pentru responsabil",
+        "skipped": "Nicio sarcină creată",
+        "failed": "Sarcina nu a fost creată"
+      },
+      "deal_stuck": {
+        "done": "Sarcină „Mută dealul mai departe” pentru responsabil",
+        "skipped": "Nicio sarcină creată",
+        "failed": "Sarcina nu a fost creată"
+      },
+      "deal_won": {
+        "done": "Eticheta „Client” pusă; sarcină de follow-up",
+        "partial": "Sarcină de follow-up; eticheta „Client” nu a fost pusă",
+        "skipped": "Nimic făcut",
+        "failed": "Eticheta și sarcina nu au fost create"
+      },
+      "client_inactive": {
+        "done": "Eticheta „Reactivare” pusă",
+        "skipped": "Eticheta „Reactivare” nu a fost pusă",
+        "failed": "Eticheta „Reactivare” nu a fost pusă"
+      },
+      "site_form": {
+        "done": "Lead creat; e-mail de confirmare trimis",
+        "skipped": "Nimic făcut",
+        "failed": "Leadul nu a fost creat"
+      }
+    },
+    "why": {
+      "no_member": "Niciun membru activ în rotație",
+      "no_owner": "Fără responsabil",
+      "tag_missing": "Eticheta a fost ștearsă",
+      "too_many_tags": "Contactul are numărul maxim de etichete",
+      "no_contact": "Dealul nu are contact",
+      "consent": "Fără consimțământ pentru e-mail",
+      "bounce": "Adresa de e-mail nu există",
+      "other": "Motiv necunoscut"
+    },
+    "onLabel": "Pornită",
+    "onHelp": "Rulează de acum pentru contactele noi; nu se aplică înapoi.",
+    "k": {
+      "trigger": "Când",
+      "action": "Ce face",
+      "last": "Ultima rulare",
+      "runs": "În 30 de zile"
+    },
+    "f": {
+      "members": "Între cine se rotește",
+      "membersHelp": "Pe rând, în această ordine.",
+      "template": "Șablonul e-mailului",
+      "templateHelp": "Doar șabloane tranzacționale.",
+      "templateConf": "Am primit cererea dumneavoastră",
+      "owner": "Responsabilul leadului",
+      "ownerRot": "Prin rotație",
+      "transactional": "E-mailul de confirmare e tranzacțional: răspunde unei cereri, deci nu cere consimțământ de marketing.",
+      "log": "Fiecare rulare apare în istoricul contactului și în istoricul rulărilor."
+    },
+    "err": {
+      "members": "Alege cel puțin un membru.",
+      "failed": "Nu am putut salva. Încearcă din nou."
+    },
+    "save": "Salvează",
+    "cancel": "Renunță",
+    "onToast": "Am pornit: {name}",
+    "offToast": "Am oprit: {name}",
+    "savedToast": "Am salvat setările",
+    "onToastDesc": {
+      "lead_round_robin": "Se aplică leadurilor noi de acum încolo.",
+      "lead_no_reply": "Se aplică leadurilor noi de acum încolo.",
+      "deal_stuck": "Se aplică dealurilor care se blochează de acum încolo.",
+      "deal_won": "Se aplică dealurilor câștigate de acum încolo.",
+      "client_inactive": "Se aplică clienților care devin inactivi de acum încolo.",
+      "site_form": "Se aplică cererilor noi de acum încolo."
+    }
+  }
+}

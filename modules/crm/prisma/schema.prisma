@@ -534,3 +534,35 @@ model ImportJob {
   @@map("import_job")
   @@schema("crm")
 }
+
+/// Lot CR.13a — a predefined automation of the business (D-WF-6; design S133).
+model AutomationSetting {
+  organizationId String   @map("organization_id") @db.Uuid
+  code           String   @db.VarChar(40)
+  enabled        Boolean  @default(false)
+  settings       Json     @default("{}")
+  updatedBy      String?  @map("updated_by") @db.Uuid
+  updatedAt      DateTime @default(now()) @map("updated_at") @db.Timestamptz
+
+  @@id([organizationId, code], map: "automation_setting_pkey")
+  @@map("automation_setting")
+  @@schema("crm")
+}
+
+/// Lot CR.13a — one run of an automation (never changed or deleted).
+model AutomationRun {
+  id             String   @id @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  code           String   @db.VarChar(40)
+  subjectType    String   @map("subject_type") @db.VarChar(16)
+  subjectId      String   @map("subject_id") @db.Uuid
+  result         String   @db.VarChar(8)
+  reason         String?  @db.VarChar(40)
+  idempotencyKey String   @unique(map: "automation_run_idempotency_key") @map("idempotency_key") @db.VarChar(128)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([organizationId, createdAt(sort: Desc)], map: "automation_run_org_created_idx")
+  @@index([organizationId, code, createdAt(sort: Desc)], map: "automation_run_org_code_idx")
+  @@map("automation_run")
+  @@schema("crm")
+}

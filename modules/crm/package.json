@@ -6,7 +6,9 @@
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./ui": "./src/ui/index.ts",
+    "./messages/*": "./messages/*"
   },
   "scripts": {
     "db:migrate": "prisma migrate deploy --config prisma7.config.ts",
@@ -23,11 +25,15 @@
     "@ventora/errors": "workspace:*",
     "@ventora/files": "workspace:*",
     "@ventora/quota": "workspace:*",
+    "@ventora/ui": "workspace:*",
+    "next-intl": "4.14.9",
     "pg": "^8.0.0"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
     "@types/pg": "^8.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
     "@ventora/commercial": "workspace:*",
     "@ventora/identity": "workspace:*",
     "@ventora/organizations": "workspace:*",
@@ -35,5 +41,9 @@
     "prisma": "^7.0.0",
     "typescript": "^6.0.0",
     "vitest": "^5.0.5"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
   }
 }

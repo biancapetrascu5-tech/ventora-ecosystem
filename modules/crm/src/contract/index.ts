@@ -8,6 +8,15 @@ export type { BinJobReport } from '../server/bin';
 export { runCrmImportJob } from '../server/import-job';
 export type { ImportRunReport } from '../server/import-job';
 export type { CrmSettings } from './settings';
+// CR.13a: the predefined automations (D-WF-6) and their jobs (never request code)
+export { listAutomationRuns, listAutomations, setAutomation } from './automations';
+export type { Automation, AutomationRun } from './automations';
+export { AUTOMATION_CODES, AUTOMATION_LIMITS, runCrmAutomationJob } from '../server/automations';
+export type {
+  AutomationCode,
+  AutomationJobReport,
+  AutomationSettings,
+} from '../server/automations';
 export {
   assignContact,
   previewContactImport,

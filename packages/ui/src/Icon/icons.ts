@@ -131,6 +131,8 @@ import {
   CalendarOff,
   Timer,
   Plane,
+  Kanban,
+  Target,
 } from 'lucide-react';
 
 export const ICON_REGISTRY = {
@@ -276,6 +278,10 @@ export const ICON_REGISTRY = {
   plane: Plane,
   // S116: BookingStatuses — eticheta „DE DECIS” a notelor de design, cu numele din bundle
   lightbulb: Lightbulb,
+  // S133: ClientDeskAutomations — „Deal blocat 14 zile → sarcină”, cu numele din bundle
+  kanban: Kanban,
+  // S133: ClientDesk — „Leaduri” în Spine, cu numele din bundle
+  target: Target,
 } as const satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICON_REGISTRY;

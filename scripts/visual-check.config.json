@@ -152,7 +152,8 @@
     "BookingLocations",
     "BookingOnlineSettings",
     "BookingBehaviorNote",
-    "BookingSettings"
+    "BookingSettings",
+    "ClientDeskAutomations"
   ],
   "exceptions": {
     "BookingMessageTemplates": "S148 — selectorul de limbă, lotul main",

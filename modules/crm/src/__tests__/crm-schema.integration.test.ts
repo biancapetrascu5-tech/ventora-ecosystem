@@ -153,9 +153,11 @@ describe('CR.1 — the role crm_rw and the schema', () => {
     // CR.2: company, contact; CR.3: custom_field; CR.4: segment, tag; CR.5: contact_merge,
     // duplicate_dismissal; CR.6: note; CR.7: activity; CR.8: lead;
     // CR.9: deal, deal_stage_change, loss_reason, pipeline, stage; CR.8b: lead_source;
-    // CR.11b: import_job
+    // CR.11b: import_job; CR.13a: automation_run, automation_setting
     expect(tables.map((t) => t.relname)).toEqual([
       'activity',
+      'automation_run',
+      'automation_setting',
       'company',
       'contact',
       'contact_merge',
