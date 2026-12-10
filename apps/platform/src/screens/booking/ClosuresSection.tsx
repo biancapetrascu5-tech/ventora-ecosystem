@@ -6,10 +6,8 @@ import { useTranslations } from 'next-intl';
 import { DialogTrigger } from '@ventora/ui';
 import {
   BookingClosuresView,
-  BookingSettingsHeader,
   ClosureDialog,
   RemoveClosureDialog,
-  SETTINGS_TABS_APP,
   SettingsToast,
   type ClosureForm,
   type ClosureFormError,
@@ -27,8 +25,8 @@ import { useMode } from './useMode';
    and the actions of the page. The list and the dialogs are in modules/booking/src/ui (the same
    components as the gallery). The end before the start is shown before saving; the overlap comes
    from the server (B.10b) and names the day off it touches. The appointments already in those days
-   are only counted („Ai 3 programări în aceste zile”), never cancelled. The rest of Setări › General
-   (the business's hours) is another screen (NEFĂCUT in this lot). */
+   are only counted („Ai 3 programări în aceste zile”), never cancelled. The header and the other
+   sections of Setări › General are GeneralScreen (screen 9). */
 
 type FormState = {
   id: string | null;
@@ -47,11 +45,11 @@ const overlaps = (a: ClosureRow, f: ClosureForm, id: string | null) =>
   f.startsOn <= a.endsOn &&
   (a.locationId === null || f.locationId === null || a.locationId === f.locationId);
 
-export function ClosuresScreen({ initial }: { initial: ClosuresPageData }) {
+/** „Zile libere”, drawn under the other sections of Setări › General (screen 9). */
+export function ClosuresSection({ initial }: { initial: ClosuresPageData }) {
   const mode = useMode();
   const router = useRouter();
   const t = useTranslations('booking.closures');
-  const settings = useTranslations('booking.settings');
   const ui = useTranslations('ui');
   const [data, setData] = useState(initial);
   const [tab, setTab] = useState<'upcoming' | 'past'>('upcoming');
@@ -118,16 +116,6 @@ export function ClosuresScreen({ initial }: { initial: ClosuresPageData }) {
 
   return (
     <>
-      <BookingSettingsHeader
-        mode={mode}
-        tab="general"
-        tabs={SETTINGS_TABS_APP}
-        title={settings('tabs.general')}
-        description={null}
-        onTabChange={(next) => {
-          if (next !== 'general') router.push(`/booking/settings/${next}`);
-        }}
-      />
       <BookingClosuresView
         mode={mode}
         tab={tab}

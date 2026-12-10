@@ -1,16 +1,18 @@
 import { notFound, redirect } from 'next/navigation';
 import { readClosuresPage } from '@/server/booking-closures-actions';
-import { ClosuresScreen } from '@/screens/booking/ClosuresScreen';
+import { readGeneralPage } from '@/server/booking-general-actions';
+import { GeneralScreen } from '@/screens/booking/GeneralScreen';
 
 export const dynamic = 'force-dynamic';
 
-/* EasyBook · Setări › General › „Zile libere” (BookingClosures S150; screen 7, lot C). Only for
-   booking:settings (owner, admin, application_manager); the others get 404. The business's hours
-   of „General” are another screen (NEFĂCUT in this lot). */
+/* EasyBook · Setări › General (Decision 7, screen 9): the business's hours, the booking rules, the
+   behaviour note (S139) and „Zile libere” (BookingClosures S150, lot C). Only for booking:settings
+   (owner, admin, application_manager); the others get 404. */
 export default async function BookingGeneralPage() {
-  const page = await readClosuresPage();
-  if (page.kind === 'signedOut') redirect('/sign-in');
-  if (page.kind === 'notEnabled') redirect('/applications/booking');
-  if (page.kind === 'forbidden') notFound();
-  return <ClosuresScreen initial={page.data} />;
+  const [page, closures] = await Promise.all([readGeneralPage(), readClosuresPage()]);
+  if (page.kind === 'signedOut' || closures.kind === 'signedOut') redirect('/sign-in');
+  if (page.kind === 'notEnabled' || closures.kind === 'notEnabled')
+    redirect('/applications/booking');
+  if (page.kind === 'forbidden' || closures.kind === 'forbidden') notFound();
+  return <GeneralScreen initial={page.data} closures={closures.data} />;
 }

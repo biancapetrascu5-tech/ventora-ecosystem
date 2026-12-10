@@ -1,0 +1,165 @@
+/* BookingSettings / BookingBehaviorNote (S139): preview.html .hours, .hrow, .hrange, .g2f, .x-stack,
+   .fn-list, .fn-row, .cd-fic, .cd-autobody, .kv, .mk-checks / .x-line, .unsaved — 1:1. */
+
+.page {
+  padding-bottom: var(--space-4);
+}
+
+.hours {
+  display: flex;
+  flex-direction: column;
+}
+
+.hrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-2) 0;
+  border-bottom: var(--border-width) solid var(--line);
+  min-height: var(--touch-target);
+  flex-wrap: wrap;
+}
+
+.day {
+  display: flex;
+  min-width: 160px;
+}
+
+.time {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-1);
+}
+
+.hrange {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.picker {
+  width: 120px;
+}
+
+.err {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--danger);
+}
+
+.g2f {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: var(--space-4) var(--space-6);
+}
+
+.g2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+.g2.m {
+  grid-template-columns: 1fr;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.fnList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.fnRow {
+  display: grid;
+  grid-template-columns: var(--space-8) minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-3) 0;
+  border-bottom: var(--border-width) solid var(--line);
+}
+.fnRow:last-child {
+  border-bottom: 0;
+}
+
+.fic {
+  width: var(--space-8);
+  height: var(--space-8);
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--sunken);
+  color: var(--ink-secondary);
+}
+
+.fbody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.kv {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+}
+.kv dt {
+  color: var(--ink-muted);
+  padding-top: var(--space-0-5);
+}
+.kv dd {
+  margin: 0;
+  color: var(--ink);
+}
+
+.checks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.checks > li {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  color: var(--ink-secondary);
+}
+
+/* the design's bar is fixed to the bottom of the frame; here it stays at the bottom of the view */
+.unsaved {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-6);
+  background: var(--raised);
+  border-top: var(--border-width) solid var(--line-strong);
+  box-shadow: var(--shadow-2);
+  z-index: var(--z-sticky);
+  flex-wrap: wrap;
+}
+.unsaved.m {
+  padding: var(--space-3) var(--space-4);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: nowrap;
+}
