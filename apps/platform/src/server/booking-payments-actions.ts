@@ -34,6 +34,8 @@ export type PaymentRowData = {
   paidOn: string;
   date: string;
   time: string;
+  /** B.22b/B.22c: paid online (the deposit) or refunded to the card through Stripe. */
+  online: boolean;
 };
 
 export type MoneyData = {
@@ -44,6 +46,8 @@ export type MoneyData = {
   paidMinor: number;
   refundedMinor: number;
   netMinor: number;
+  /** B.22c: the fees of a cancelled / „Nu a venit” appointment (then what is due is the fees). */
+  feesMinor: number;
   /** Fixed price: what is still due; „de la” / interval: null. */
   outstandingMinor: number | null;
   /** Paid from a package (B.9e): nothing is collected. */
@@ -82,6 +86,7 @@ function rowsOf(items: AppointmentPayment[], timeZone: string): PaymentRowData[]
         refundOf: p.refundOfPaymentId,
         refundedMinor: refunded.get(p.id) ?? 0,
         paidOn: p.paidOn,
+        online: p.online,
         date: at.date,
         time: at.time,
       };
@@ -116,6 +121,7 @@ export async function readAppointmentMoney(appointmentId: string): Promise<Money
         paidMinor: b.paidMinor,
         refundedMinor: b.refundedMinor,
         netMinor: b.netMinor,
+        feesMinor: b.feesMinor,
         outstandingMinor: b.outstandingMinor,
         fromPackage: b.packageSaleId !== null,
         canRefund: admin,
@@ -128,7 +134,9 @@ export async function readAppointmentMoney(appointmentId: string): Promise<Money
   }
 }
 
-export type MoneyActionError = 'amount' | 'date' | 'cancelled' | 'exceeds' | 'forbidden' | 'failed';
+/** B.22c: 'stripe_failed' — Stripe did not make the refund to the card; nothing was written. */
+export type MoneyActionError =
+  'amount' | 'date' | 'cancelled' | 'exceeds' | 'stripe_failed' | 'forbidden' | 'failed';
 export type MoneyActionResult = { ok: true } | { ok: false; error: MoneyActionError };
 
 function errorOf(err: unknown): MoneyActionError {
@@ -141,6 +149,7 @@ function errorOf(err: unknown): MoneyActionError {
   if (code === 'CONFLICT') {
     if (reasonOf(err) === 'appointment_cancelled') return 'cancelled';
     if (reasonOf(err) === 'refund_exceeds_paid') return 'exceeds';
+    if (reasonOf(err) === 'stripe_refund_failed') return 'stripe_failed';
   }
   return 'failed';
 }

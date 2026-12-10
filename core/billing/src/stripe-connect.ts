@@ -102,12 +102,17 @@ export interface DepositGateway {
   retrieveDepositCheckout(accountId: string, sessionId: string): Promise<DepositCheckoutState>;
   /** Ends an open session (the time ran out); a session already complete is returned as it is. */
   expireDepositCheckout(accountId: string, sessionId: string): Promise<DepositCheckoutState>;
-  /** The whole payment back (a deposit paid after its time ran out). */
+  /**
+   * The payment back on the client's card: the whole of it (a deposit paid after its time ran out)
+   * or `amountMinor` of it (B.22c: a cancellation, the part of a deposit above a fee, „Rambursează…”).
+   * The same idempotency key returns the same refund. Returns the id of the Stripe refund.
+   */
   refundDeposit(input: {
     accountId: string;
     paymentIntentId: string;
+    amountMinor?: number;
     idempotencyKey: string;
-  }): Promise<void>;
+  }): Promise<{ refundId: string }>;
   /** Verifies the signature of a Connect webhook event; throws on a bad one. */
   parseDepositEvent(rawBody: string, signature: string, secret: string): DepositEvent;
 }
@@ -308,12 +313,17 @@ export class SdkConnectGateway implements ConnectGateway, DepositGateway {
   async refundDeposit(input: {
     accountId: string;
     paymentIntentId: string;
+    amountMinor?: number;
     idempotencyKey: string;
-  }): Promise<void> {
-    await this.stripe.refunds.create(
-      { payment_intent: input.paymentIntentId },
+  }): Promise<{ refundId: string }> {
+    const refund = await this.stripe.refunds.create(
+      {
+        payment_intent: input.paymentIntentId,
+        ...(input.amountMinor === undefined ? {} : { amount: input.amountMinor }),
+      },
       { stripeAccount: input.accountId, idempotencyKey: input.idempotencyKey },
     );
+    return { refundId: refund.id };
   }
 
   parseDepositEvent(rawBody: string, signature: string, secret: string): DepositEvent {

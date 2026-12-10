@@ -230,6 +230,9 @@ export {
   DEPOSIT_LIMITS,
   DEPOSIT_MINIMUM_MINOR,
   depositAmount,
+  // B.22c: the fees (pure: the example of the percentage, „se reține {suma}”)
+  FEE_LIMITS,
+  feeAmount,
   type DepositCurrency,
   type DepositRule,
 } from '../server/deposit-amount';

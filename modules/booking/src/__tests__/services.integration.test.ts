@@ -750,6 +750,8 @@ describe('B.1 — the role and the grants (§2.3)', () => {
       // B.12: the answers to the salon's questions
       'appointment_answer',
       'appointment_counter',
+      // B.22c: the fees of an appointment
+      'appointment_fee',
       'appointment_history',
       'appointment_payment',
       'appointment_resource',
@@ -768,6 +770,8 @@ describe('B.1 — the role and the grants (§2.3)', () => {
       // B.22b: the deposit (its checkout and its settings)
       'deposit_checkout',
       'deposit_settings',
+      // B.22c: the late-cancellation and no-show fees
+      'fee_settings',
       // B.12: the salon's questions
       'form_question',
       // B.10b: the location's week
@@ -801,6 +805,8 @@ describe('B.1 — the role and the grants (§2.3)', () => {
       'staff_weekly_hours',
       // B.22a: the salon's Stripe account
       'stripe_account',
+      // B.22c: the refunds to the card waiting for Stripe
+      'stripe_refund',
       'time_block',
       // B.9c: the waiting list
       'waitlist_entry',
