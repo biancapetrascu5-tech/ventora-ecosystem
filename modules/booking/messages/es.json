@@ -1693,6 +1693,7 @@
       "lead": "Se pagan online, a través de Stripe, en la cuenta del salón.",
       "services": "En qué servicios",
       "servicesV": "{n} servicios: {list}",
+      "servicesAll": "Todos los servicios",
       "amount": "Cuánto",
       "amountV": "{percent} del precio",
       "card": "Tarjeta guardada como garantía",
@@ -1701,7 +1702,8 @@
       "feeV": "{amount}, después del plazo de cancelación gratuita",
       "feeNever": "El cargo nunca se cobra automáticamente: lo pide usted desde la cita, después de ver qué ha pasado.",
       "edit": "Cambiar en Pagos y señal",
-      "noStripe": "La señal y la garantía con tarjeta se activan cuando conecte Stripe."
+      "noStripe": "La señal y la garantía con tarjeta se activan cuando conecte Stripe.",
+      "off": "La señal está desactivada. Se activa en Ajustes › Pagos y señal."
     },
     "chg": {
       "title": "Cambios y cancelaciones del cliente",

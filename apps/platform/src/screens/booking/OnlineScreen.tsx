@@ -8,6 +8,7 @@ import {
   BookingSettingsHeader,
   SETTINGS_TABS_APP,
   SettingsToast,
+  useNewTexts,
 } from '@ventora/booking/ui';
 import {
   saveOnlineSettings,
@@ -23,6 +24,7 @@ import {
   type OnlineErrors,
   type OnlineForm,
 } from './online-format';
+import { depositRows, riskOf } from './online-deposit';
 import { downloadQr } from './online-qr';
 import { useMode } from './useMode';
 
@@ -30,14 +32,17 @@ import { useMode } from './useMode';
    state and the actions of the page. The view is in modules/booking/src/ui (the same component as
    the gallery). A member without booking:settings sees it read only (frame 4).
    „Descarcă codul QR” saves the link as an SVG, with the repo's encoder (online-qr.ts).
-   Not drawn here, for lack of data (the gallery draws them; the report lists them): the setup
-   state (the S140 guide is not built), the deposit rows and „Avans obligatoriu pentru «Risc ridicat»” (B.22b). */
+   „Avansul și garanția” and „Avans obligatoriu pentru «Risc ridicat»” come from „Plăți și avans”
+   (B.22b, online-deposit.ts). Not drawn here, for lack of data (the gallery draws them; the report
+   lists them): the setup state (the S140 guide is not built), the card saved as a guarantee and
+   the late-cancellation fee (B.22c). */
 
 const formOf = (d: OnlinePageData): OnlineForm => ({
   enabled: d.enabled,
   cutoff: String(d.manageCutoffHours),
   message: d.afterBookingMessage,
   services: Object.fromEntries(d.services.map((x) => [x.id, x.on])),
+  highRisk: d.deposit?.highRisk ?? false,
 });
 
 export function OnlineScreen({ initial }: { initial: OnlinePageData }) {
@@ -46,6 +51,7 @@ export function OnlineScreen({ initial }: { initial: OnlinePageData }) {
   const locale = useLocale();
   const t = useTranslations('booking.online');
   const ui = useTranslations('ui');
+  const nx = useNewTexts();
   const [data, setData] = useState(initial);
   const [form, setForm] = useState(() => formOf(initial));
   const [errors, setErrors] = useState<OnlineErrors>({});
@@ -82,6 +88,7 @@ export function OnlineScreen({ initial }: { initial: OnlinePageData }) {
       manageCutoffHours: Number(form.cutoff.trim()),
       afterBookingMessage: form.message,
       services: changedServices(form, saved),
+      highRisk: form.highRisk !== saved.highRisk ? form.highRisk : undefined,
     });
     setBusy(false);
     if (!res.ok) {
@@ -133,7 +140,13 @@ export function OnlineScreen({ initial }: { initial: OnlinePageData }) {
         }))}
         onServiceToggle={(id, on) => change({ services: { ...form.services, [id]: on } })}
         onFixService={() => go('/booking/settings/services')}
-        deposit={data.stripeReady === false ? { kind: 'noStripe' } : null}
+        deposit={depositRows(data.deposit, data.stripeReady, {
+          servicesV: (n, list) => t('dep.servicesV', { n, list }),
+          servicesAll: t('dep.servicesAll'),
+          amountV: (percent) => t('dep.amountV', { percent }),
+          percent: (n) => new Intl.NumberFormat(locale, { style: 'percent' }).format(n / 100),
+          money: nx.money,
+        })}
         onDeposit={() => go('/booking/settings/payments')}
         cutoff={form.cutoff}
         cutoffError={errors.cutoff ? t('chg.err') : null}
@@ -143,7 +156,8 @@ export function OnlineScreen({ initial }: { initial: OnlinePageData }) {
         onQuestions={() => go('/booking/settings/online/questions')}
         blocked={data.blocked}
         onBlocked={() => go('/booking/clients?filter=blocked')}
-        risk={data.behaviorNote ? null : { kind: 'noteOff' }}
+        risk={riskOf(data.behaviorNote, data.deposit, form.highRisk)}
+        onRisk={(highRisk) => change({ highRisk })}
         message={form.message}
         messageError={errors.message ? t('msg.err') : null}
         onMessage={(message) => change({ message })}

@@ -12,6 +12,8 @@ export type OnlineForm = {
   message: string;
   /** service id → shown online */
   services: Record<string, boolean>;
+  /** „Avans obligatoriu pentru «Risc ridicat»” (B.22b). */
+  highRisk: boolean;
 };
 
 export type OnlineErrors = { cutoff?: true; message?: true };
@@ -41,6 +43,7 @@ export function isDirty(form: OnlineForm, saved: OnlineForm): boolean {
     form.enabled !== saved.enabled ||
     form.cutoff.trim() !== saved.cutoff.trim() ||
     form.message !== saved.message ||
+    form.highRisk !== saved.highRisk ||
     changedServices(form, saved).length > 0
   );
 }

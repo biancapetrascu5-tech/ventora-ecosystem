@@ -1693,6 +1693,7 @@
       "lead": "Se plătesc online, prin Stripe, în contul salonului.",
       "services": "La ce servicii",
       "servicesV": "{n} servicii: {list}",
+      "servicesAll": "Toate serviciile",
       "amount": "Cât",
       "amountV": "{percent} din preț",
       "card": "Cardul salvat ca garanție",
@@ -1701,7 +1702,8 @@
       "feeV": "{amount}, după termenul de anulare gratuită",
       "feeNever": "Taxa nu se ia niciodată automat: o ceri tu, din programare, după ce vezi ce s-a întâmplat.",
       "edit": "Schimbă în Plăți și avans",
-      "noStripe": "Avansul și cardul ca garanție pornesc după ce conectezi Stripe."
+      "noStripe": "Avansul și cardul ca garanție pornesc după ce conectezi Stripe.",
+      "off": "Avansul e oprit. Îl pornești din Setări › Plăți și avans."
     },
     "chg": {
       "title": "Mutarea și anularea de către client",

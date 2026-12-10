@@ -1693,6 +1693,7 @@
       "lead": "Online bezahlt, über Stripe, auf das Konto des Salons.",
       "services": "Bei welchen Leistungen",
       "servicesV": "{n} Leistungen: {list}",
+      "servicesAll": "Alle Leistungen",
       "amount": "Höhe",
       "amountV": "{percent} vom Preis",
       "card": "Karte als Garantie hinterlegt",
@@ -1701,7 +1702,8 @@
       "feeV": "{amount}, nach Ablauf der Frist für kostenlose Stornierung",
       "feeNever": "Die Gebühr wird nie automatisch belastet: Sie fordern sie im Termin an, nachdem Sie gesehen haben, was passiert ist.",
       "edit": "In Zahlungen und Anzahlung ändern",
-      "noStripe": "Anzahlung und Kartengarantie starten, sobald Sie Stripe verbinden."
+      "noStripe": "Anzahlung und Kartengarantie starten, sobald Sie Stripe verbinden.",
+      "off": "Die Anzahlung ist aus. Sie schalten sie unter Einstellungen › Zahlungen und Anzahlung ein."
     },
     "chg": {
       "title": "Verschieben und Stornieren durch Kunden",

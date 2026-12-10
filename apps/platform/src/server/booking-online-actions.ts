@@ -6,6 +6,7 @@ import { authorize } from '@ventora/access';
 import {
   getBehaviorNoteSettings,
   getBookingSettings,
+  getDepositSettings,
   getService,
   getStripeConnection,
   listBlockedClients,
@@ -13,6 +14,7 @@ import {
   listServices,
   listStaff,
   setBookingSettings,
+  setDepositSettings,
   updateService,
   ONLINE_SETTINGS_LIMITS,
 } from '@ventora/booking';
@@ -61,6 +63,21 @@ export type OnlinePageData = {
   behaviorNote: boolean;
   /** Stripe can take deposits; null when unknown (no booking:settings). */
   stripeReady: boolean | null;
+  deposit: OnlineDepositData | null;
+};
+
+/** „Avansul și garanția” (B.22b), read from „Plăți și avans”; null without booking:settings. */
+export type OnlineDepositData = {
+  enabled: boolean;
+  kind: 'fixed' | 'percent';
+  amountMinor: number | null;
+  percent: number | null;
+  /** 'all': every service; 'chosen': only `services` (the active ones, by name). */
+  scope: 'all' | 'chosen';
+  services: string[];
+  currency: 'RON' | 'EUR';
+  /** „Avans obligatoriu pentru «Risc ridicat»”. */
+  highRisk: boolean;
 };
 
 export type OnlinePage =
@@ -75,6 +92,8 @@ export type OnlineSave = {
   afterBookingMessage: string;
   /** Only the services whose „Online” changed. */
   services: { id: string; on: boolean }[];
+  /** „Avans obligatoriu pentru «Risc ridicat»”, only when it changed. */
+  highRisk?: boolean;
 };
 
 export type OnlineSaveError = 'cutoff' | 'message' | 'forbidden' | 'failed';
@@ -101,7 +120,7 @@ async function load(
     () => true,
     () => false,
   );
-  const [settings, services, staff, org, timeZone, blocked, questions, note, stripe] =
+  const [settings, services, staff, org, timeZone, blocked, questions, note, stripe, deposit] =
     await Promise.all([
       getBookingSettings({ sessionToken: token }),
       listServices({ sessionToken: token }),
@@ -114,6 +133,7 @@ async function load(
       canSettings
         ? getStripeConnection({ sessionToken: token }).catch(() => null)
         : Promise.resolve(null),
+      canSettings ? getDepositSettings({ sessionToken: token }) : Promise.resolve(null),
     ]);
   const names = new Map(staff.members.map((m) => [m.id, m.displayName]));
   const active = services.filter((x) => !x.archivedAt);
@@ -151,6 +171,18 @@ async function load(
     blocked: blocked.length,
     behaviorNote: note.enabled,
     stripeReady: stripe ? stripe.canTakeDeposits : null,
+    deposit: deposit
+      ? {
+          enabled: deposit.enabled,
+          kind: deposit.kind,
+          amountMinor: deposit.amountMinor,
+          percent: deposit.percent,
+          scope: deposit.scope,
+          services: active.filter((x) => deposit.serviceIds.includes(x.id)).map((x) => x.name),
+          currency: deposit.currency,
+          highRisk: deposit.highRisk,
+        }
+      : null,
   };
 }
 
@@ -204,6 +236,8 @@ export async function saveOnlineSettings(input: OnlineSave): Promise<OnlineSaveR
       afterBookingMessage:
         input.afterBookingMessage.trim() === '' ? null : input.afterBookingMessage,
     });
+    if (input.highRisk !== undefined)
+      await setDepositSettings({ sessionToken: token, highRisk: input.highRisk });
     for (const change of input.services) {
       const x = await getService({ sessionToken: token, serviceId: change.id });
       if (x.bookableOnline === change.on) continue;
