@@ -76,6 +76,37 @@ export interface DepositCheckoutState {
   clientSecret: string | null;
 }
 
+/** B.22d: the brand and the last 4 digits of the card of a payment. */
+export interface DepositCard {
+  /** „Visa”, „Mastercard”, … (Stripe's brand, capitalized). */
+  brand: string;
+  last4: string;
+}
+
+/** B.22d: what the client's e-mails show of a payment; null when Stripe has none. */
+export interface DepositPayment {
+  card: DepositCard | null;
+  /** The receipt page Stripe keeps for the charge („Vezi chitanța Stripe”). */
+  receiptUrl: string | null;
+}
+
+/** Stripe's card brands as they are written on the card. */
+const CARD_BRANDS: Record<string, string> = {
+  amex: 'American Express',
+  cartes_bancaires: 'Cartes Bancaires',
+  diners: 'Diners Club',
+  discover: 'Discover',
+  eftpos_au: 'eftpos',
+  jcb: 'JCB',
+  mastercard: 'Mastercard',
+  unionpay: 'UnionPay',
+  visa: 'Visa',
+};
+
+export function cardBrandName(brand: string): string {
+  return CARD_BRANDS[brand] ?? (brand ? brand.charAt(0).toUpperCase() + brand.slice(1) : brand);
+}
+
 /** A payment event of a connected account (snapshot v1 event, the Connect endpoint). */
 export interface DepositEvent {
   eventId: string;
@@ -113,6 +144,11 @@ export interface DepositGateway {
     amountMinor?: number;
     idempotencyKey: string;
   }): Promise<{ refundId: string }>;
+  /**
+   * B.22d: the card of a payment („Visa ···· 4242”) and its Stripe receipt, for the client's
+   * e-mails, read from Stripe when the e-mail is sent (nothing of the card is stored).
+   */
+  depositPayment(accountId: string, paymentIntentId: string): Promise<DepositPayment>;
   /** Verifies the signature of a Connect webhook event; throws on a bad one. */
   parseDepositEvent(rawBody: string, signature: string, secret: string): DepositEvent;
 }
@@ -324,6 +360,21 @@ export class SdkConnectGateway implements ConnectGateway, DepositGateway {
       { stripeAccount: input.accountId, idempotencyKey: input.idempotencyKey },
     );
     return { refundId: refund.id };
+  }
+
+  async depositPayment(accountId: string, paymentIntentId: string): Promise<DepositPayment> {
+    const pi = await this.stripe.paymentIntents.retrieve(
+      paymentIntentId,
+      { expand: ['latest_charge'] },
+      { stripeAccount: accountId },
+    );
+    const charge =
+      pi.latest_charge && typeof pi.latest_charge !== 'string' ? pi.latest_charge : null;
+    const card = charge?.payment_method_details?.card ?? null;
+    return {
+      card: card?.last4 ? { brand: cardBrandName(card.brand ?? ''), last4: card.last4 } : null,
+      receiptUrl: charge?.receipt_url ?? null,
+    };
   }
 
   parseDepositEvent(rawBody: string, signature: string, secret: string): DepositEvent {

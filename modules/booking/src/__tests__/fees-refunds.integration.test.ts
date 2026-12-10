@@ -8,7 +8,13 @@ import {
   type DepositGateway,
 } from '@ventora/billing';
 import { Conflict, InvalidInput } from '@ventora/errors';
-import { CaptureEmailAdapter, setEmailChannel } from '@ventora/notifications';
+import {
+  CaptureEmailAdapter,
+  emailMessages,
+  fill,
+  formatMoney,
+  setEmailChannel,
+} from '@ventora/notifications';
 import {
   cancelAppointment,
   chargeAppointmentFee,
@@ -21,6 +27,7 @@ import {
   markNoShow,
   recordPayment,
   recordRefund,
+  runClientEmailJob,
   runDepositExpiryJob,
   setBusinessHours,
   setDepositSettings,
@@ -122,6 +129,14 @@ class FakeDeposit implements DepositGateway {
       refundId,
     });
     return { refundId };
+  }
+  /** B.22d: the card and the receipt of the e-mails; null to test an e-mail without them. */
+  card: { brand: string; last4: string } | null = { brand: 'Visa', last4: '4242' };
+  receiptUrl: string | null = 'https://pay.stripe.com/receipts/test';
+  failCard = false;
+  async depositPayment() {
+    if (this.failCard) throw new Error('stripe down');
+    return { card: this.card, receiptUrl: this.receiptUrl };
   }
   parseDepositEvent(): never {
     throw new Error('not used');
@@ -334,6 +349,8 @@ afterAll(async () => {
   configurePublicBooking({});
   setDepositGatewayForTests(null);
   for (const table of [
+    // B.22d: the deposit e-mails queued
+    'client_message',
     'stripe_refund',
     'appointment_fee',
     'fee_settings',
@@ -370,12 +387,12 @@ afterAll(async () => {
 
 /** A deposit of 70 lei (20% of 350 lei) asked, the client books and pays: „Confirmată”. */
 async function paidBooking(b: Business, hourUtc: number) {
-  const { result } = await book(b, hourUtc);
+  const { result, who } = await book(b, hourUtc);
   expect(result.status).toBe('awaiting_payment');
   const c = (await checkout(result.appointmentId))!;
   const pi = stripe.pay(c.checkout_session_id);
   expect(await handleDepositEvent(paidEvent(b, c.checkout_session_id, pi))).toBe('paid');
-  return { id: result.appointmentId, pi };
+  return { id: result.appointmentId, pi, who };
 }
 
 const refundsOf = (appointmentId: string) =>
@@ -709,5 +726,115 @@ describe('B.22c — „Rambursează…” on the deposit, and Stripe down', () =
     );
     expect(rls).toHaveLength(3);
     expect(rls.every((r) => r.relrowsecurity)).toBe(true);
+  });
+});
+
+describe('B.22d — the deposit e-mails', () => {
+  const t = emailMessages('ro').booking;
+  const lei = (minor: number) => formatMoney(minor, 'RON', 'ro');
+  const messagesOf = (appointmentId: string) =>
+    adminQuery<{ kind: string; dedupe_key: string; state: string; reason: string | null }>(
+      `SELECT kind, dedupe_key, state, reason FROM booking.client_message
+        WHERE appointment_id = $1 ORDER BY created_at, kind`,
+      [appointmentId],
+    );
+
+  beforeEach(() => {
+    stripe.card = { brand: 'Visa', last4: '4242' };
+    stripe.failCard = false;
+  });
+
+  it('paid → „Am primit avansul” with the amount, the card and the rest; no second confirmation', async () => {
+    const { id, who } = await paidBooking(B, 12);
+    await runClientEmailJob();
+    await runClientEmailJob();
+    // the e-mails after the code: only „Am primit avansul” (once), never „Programarea e confirmată”
+    const mails = mailbox.to(who.email).filter((m) => !/\d{6}$/.test(m.subject));
+    expect(mails).toHaveLength(1);
+    expect(mails[0]!.subject.startsWith(fill(t.paid.title, { amount: lei(7000) }))).toBe(true);
+    const text = mails[0]!.text;
+    expect(text).toContain(`${t.k.amount}: ${lei(7000)}`);
+    expect(text).toContain(`${t.k.card}: Visa ···· 4242`);
+    expect(text).toContain(`${t.k.rest}: ${lei(28000)}`);
+    expect(text).toContain(`${t.paid.receipt}: https://pay.stripe.com/receipts/test`);
+    expect(text).toContain(`${t.manage}: `);
+    expect(await messagesOf(id)).toEqual([
+      { kind: 'deposit_paid', dedupe_key: `deposit_paid:${id}`, state: 'sent', reason: null },
+    ]);
+  });
+
+  it('the salon cancels → „Avansul a fost rambursat”, with the card; without it when Stripe fails', async () => {
+    const { id, who } = await paidBooking(B, 13);
+    await runClientEmailJob();
+    await cancelAppointment({ sessionToken: B.admin.token, appointmentId: id, by: 'business' });
+    stripe.failCard = true;
+    await runClientEmailJob();
+    const refunded = mailbox
+      .to(who.email)
+      .filter((m) => m.subject.startsWith(fill(t.refunded.title, { amount: lei(7000) })));
+    expect(refunded).toHaveLength(1);
+    // Stripe did not give the card: the lead without the digits, no card row
+    expect(refunded[0]!.text).toContain(t.refunded.leadNoCard);
+    expect(refunded[0]!.text).not.toContain('····');
+    const [r] = await adminQuery<{ id: string }>(
+      `SELECT id FROM booking.stripe_refund WHERE appointment_id = $1`,
+      [id],
+    );
+    expect((await messagesOf(id)).map((m) => [m.kind, m.dedupe_key, m.state])).toEqual(
+      expect.arrayContaining([
+        ['deposit_paid', `deposit_paid:${id}`, 'sent'],
+        ['deposit_refunded', `deposit_refunded:r:${r!.id}`, 'sent'],
+      ]),
+    );
+  });
+
+  it('a partial refund (late, the 50-lei fee kept) names the 20 lei refunded and the card', async () => {
+    const { id, who } = await paidBooking(A, 16);
+    await startIn(id, 60);
+    await cancelAppointment({ sessionToken: A.admin.token, appointmentId: id, by: 'client' });
+    expect(await refundsOf(id)).toMatchObject([
+      { amount_minor: 2000, reason: 'fee_excess', state: 'done' },
+    ]);
+    await runClientEmailJob();
+    const refunded = mailbox
+      .to(who.email)
+      .filter((m) => m.subject.startsWith(fill(t.refunded.title, { amount: lei(2000) })));
+    expect(refunded).toHaveLength(1);
+    expect(refunded[0]!.text).toContain(fill(t.refunded.lead, { last4: '4242' }));
+    expect(refunded[0]!.text).toContain(`${t.k.card}: Visa ···· 4242`);
+  });
+
+  it('not paid in time → „Timpul pentru plată a expirat”; paid later → refunded, its own e-mail', async () => {
+    const { result, who } = await book(B, 15);
+    const c = (await checkout(result.appointmentId))!;
+    await adminQuery(
+      `UPDATE booking.deposit_checkout SET due_at = now() - interval '1 minute' WHERE id = $1`,
+      [c.id],
+    );
+    await adminQuery(
+      `UPDATE booking.appointment SET payment_due_at = now() - interval '1 minute' WHERE id = $1`,
+      [result.appointmentId],
+    );
+    await runDepositExpiryJob();
+    // the money comes after the time ran out: refunded in full by the job
+    const pi = stripe.pay(c.checkout_session_id);
+    expect(await handleDepositEvent(paidEvent(B, c.checkout_session_id, pi))).toBe('refund_due');
+    await runDepositExpiryJob();
+    await runClientEmailJob();
+    const subjects = mailbox.to(who.email).map((m) => m.subject);
+    expect(subjects.filter((x) => x.startsWith(t.expired.title))).toHaveLength(1);
+    expect(
+      subjects.filter((x) => x.startsWith(fill(t.refunded.title, { amount: lei(7000) }))),
+    ).toHaveLength(1);
+    expect(subjects.filter((x) => x.startsWith(t.confirmed.title))).toHaveLength(0);
+    const expired = mailbox.to(who.email).find((m) => m.subject.startsWith(t.expired.title))!;
+    expect(expired.text).toContain(t.expired.lead);
+    expect(expired.text).toContain(`${t.cancelSalon.cta}: `);
+    expect((await messagesOf(result.appointmentId)).map((m) => [m.kind, m.dedupe_key])).toEqual(
+      expect.arrayContaining([
+        ['deposit_expired', `deposit_expired:${result.appointmentId}`],
+        ['deposit_refunded', `deposit_refunded:c:${c.id}`],
+      ]),
+    );
   });
 });

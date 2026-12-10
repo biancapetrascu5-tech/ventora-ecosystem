@@ -4,6 +4,7 @@ import { getDepositGateway } from '@ventora/billing';
 import { BookingPaymentRecordedV1 } from '@ventora/contracts';
 import { uuidv7, writeOutboxEvent } from '@ventora/db-kit';
 import { getOrganizationTimeZone } from '@ventora/organizations';
+import { queueDepositEmail } from './client-emails';
 import { withBookingJobTx, withBookingTx } from './db';
 import {
   feeAmount,
@@ -400,6 +401,10 @@ export async function sendRefund(
         WHERE id = $1`,
       [row.id, stripeRefundId, paymentId],
     );
+    // B.22d: the e-mail „Avansul a fost rambursat” (the card read when it is sent)
+    await queueDepositEmail(client, row.appointment_id, 'deposit_refunded', {
+      stripeRefundId: row.id,
+    });
     // the appointment's own audit code; the amount and the reason, never the note
     await appendAuditEventInTx(exec, {
       category: 'booking',

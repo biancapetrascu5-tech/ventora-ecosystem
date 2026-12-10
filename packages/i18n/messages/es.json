@@ -176,7 +176,10 @@
         "member": "Con",
         "when": "Cuándo",
         "where": "Dónde",
-        "before": "Antes"
+        "before": "Antes",
+        "amount": "Importe",
+        "card": "Tarjeta",
+        "rest": "A pagar en el salón"
       },
       "why": "Recibe este correo porque reservó una cita en {business}.",
       "sentBy": "Enviado con EasyBook, Ventora Systems",
@@ -218,6 +221,20 @@
         "title": "¡Gracias, {name}!",
         "lead": "Gracias por su visita a {business} para {service}.",
         "after": "Le esperamos con gusto la próxima vez."
+      },
+      "paid": {
+        "title": "Hemos recibido su señal de {amount}",
+        "lead": "Su cita del {when} está confirmada. El resto lo paga en el salón.",
+        "receipt": "Ver el recibo de Stripe"
+      },
+      "refunded": {
+        "title": "Le hemos devuelto la señal de {amount}",
+        "lead": "El dinero llega a la tarjeta ···· {last4} en 5–10 días laborables, según su banco.",
+        "leadNoCard": "El dinero llega a su tarjeta en 5–10 días laborables, según su banco."
+      },
+      "expired": {
+        "title": "Se ha agotado el tiempo para pagar",
+        "lead": "No se ha cobrado nada y la hora ya no está reservada. Puede elegir de nuevo."
       }
     }
   },
