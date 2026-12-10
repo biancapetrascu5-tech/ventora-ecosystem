@@ -23,6 +23,13 @@
   padding-bottom: var(--space-1);
 }
 
+/* Pe telefon, ca .control din Input (--touch-target): .multi.multi o bătea cu --control-md. */
+@media (pointer: coarse), (max-width: 767px) {
+  .multi.multi {
+    min-height: var(--touch-target);
+  }
+}
+
 .multi input {
   min-width: calc(var(--space-12) * 2);
   height: var(--control-sm);
