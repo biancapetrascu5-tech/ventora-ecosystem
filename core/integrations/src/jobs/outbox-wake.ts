@@ -33,3 +33,17 @@ export function wakeDispatcherOnOutboxWrite(
   });
   return () => onOutboxWritten(null);
 }
+
+/**
+ * Whether this deployment sends the wake-up at all. The Inngest SDK sends the branch name of the
+ * deployment (`VERCEL_GIT_COMMIT_REF`) as the environment unless `INNGEST_ENV` says otherwise; on a
+ * Vercel preview with no Inngest branch environment, every send ends in „404 Branch environment
+ * does not exist” (seen in the Vercel logs). A preview wakes the dispatcher only with `INNGEST_ENV`
+ * set; production and local (the dev server) as before. Nothing is lost: the cron delivers.
+ */
+export function outboxWakeEnabled(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): boolean {
+  if (env.INNGEST_ENV?.trim()) return true;
+  return env.VERCEL_ENV !== 'preview';
+}

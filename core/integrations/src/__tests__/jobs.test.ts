@@ -10,6 +10,7 @@ import {
   JobRegistry,
   runJob,
   toInngestFunctions,
+  outboxWakeEnabled,
   wakeDispatcherOnOutboxWrite,
   type JobDefinition,
   type JobErrorReport,
@@ -262,5 +263,21 @@ describe('the dispatcher wake-up after an outbox write', () => {
     } finally {
       stop();
     }
+  });
+});
+
+// Vercel logs (02.12): „Inngest 404 Branch environment does not exist” on every wake-up from a
+// preview, where the SDK sends the branch name as the Inngest environment.
+describe('outboxWakeEnabled: where the wake-up is sent', () => {
+  it('production, local and a preview with INNGEST_ENV send; a preview without it does not', () => {
+    expect(outboxWakeEnabled({ VERCEL_ENV: 'production', VERCEL_GIT_COMMIT_REF: 'main' })).toBe(
+      true,
+    );
+    expect(outboxWakeEnabled({})).toBe(true);
+    expect(outboxWakeEnabled({ VERCEL_ENV: 'preview', VERCEL_GIT_COMMIT_REF: 'feat/x' })).toBe(
+      false,
+    );
+    expect(outboxWakeEnabled({ VERCEL_ENV: 'preview', INNGEST_ENV: '  ' })).toBe(false);
+    expect(outboxWakeEnabled({ VERCEL_ENV: 'preview', INNGEST_ENV: 'staging' })).toBe(true);
   });
 });
